@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">logit</string>
+    <string name="tab_explore">Explore</string>
+    <string name="tab_log">Log</string>
+    <string name="tab_feed">Feed</string>
+    <string name="tab_profile">Profile</string>
 </resources>

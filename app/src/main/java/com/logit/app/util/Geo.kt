@@ -32,7 +32,3 @@ fun routeLength(route: List<GeoPoint>): Double {
     return total
 }
 
-object Geo {
-    fun distanceMeters(a: GeoPoint, b: GeoPoint): Double = com.logit.app.util.distanceMeters(a, b)
-    fun routeLength(route: List<GeoPoint>): Double = com.logit.app.util.routeLength(route)
-}

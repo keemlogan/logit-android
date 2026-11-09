@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- Team Colours -->
+    <color name="navy">#1E2A4A</color>
+    <color name="amber">#FFB547</color>
+    <color name="light">#F5F6FA</color>
+
+    <!-- Helper Tones -->
+    <color name="navy_muted">#4B5675</color>
+    <color name="navy_soft">#E8EBF3</color>
+    <color name="line">#DCE0EA</color>
 </resources>

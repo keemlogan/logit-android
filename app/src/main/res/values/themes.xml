@@ -1,8 +1,17 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.Logit" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <style name="Base.Theme.Logit" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">@color/navy</item>
+        <item name="colorOnPrimary">@color/light</item>
+
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">@color/amber</item>
+        <item name="colorOnSecondary">@color/navy</item>
+
+        <!-- Background and surface colors -->
+        <item name="android:colorBackground">@color/light</item>
+        <item name="colorSurface">@color/white</item>
     </style>
 
     <style name="Theme.Logit" parent="Base.Theme.Logit" />

@@ -18,3 +18,4 @@ local.properties
 secrets.properties
 google-services.json
 keys/
+.kotlin/

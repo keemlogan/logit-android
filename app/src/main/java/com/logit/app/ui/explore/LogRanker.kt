@@ -66,14 +66,17 @@ object LogRanker {
             SortOrder.LATEST -> logs.sortedByDescending { it.createdAt }
             SortOrder.FEWEST_SAVES -> logs.sortedWith(compareBy<LogEntry> { it.saveCount }.thenByDescending { it.createdAt })
             SortOrder.MOST_SAVES -> logs.sortedWith(compareByDescending<LogEntry> { it.saveCount }.thenByDescending { it.createdAt })
-            SortOrder.LESSER_KNOWN -> {
-                val lesserIds = lesserKnownIds(logs).toSet()
-                logs.sortedByDescending { log ->
-                    val weight = if (log.id in lesserIds) LESSER_KNOWN_WEIGHT else 1.0
-                    random.nextDouble().pow(1.0 / weight)
-                }
-            }
+            SortOrder.LESSER_KNOWN -> weightedShuffle(logs, random)
         }
+    }
+
+    private fun weightedShuffle(logs: List<LogEntry>, random: Random): List<LogEntry> {
+        val lesserIds = lesserKnownIds(logs).toSet()
+        return logs.map { log ->
+            val weight = if (log.id in lesserIds) LESSER_KNOWN_WEIGHT else 1.0
+            log to random.nextDouble().pow(1.0 / weight)
+        }.sortedByDescending { it.second }
+            .map { it.first }
     }
 }
 

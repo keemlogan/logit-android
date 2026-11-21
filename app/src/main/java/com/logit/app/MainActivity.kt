@@ -54,11 +54,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun applySystemBarInsets(): WindowInsetsCompat? {
+    private fun applySystemBarInsets() {
         // Apply system bar insets to prevent UI elements from being obscured by status bar and navigation gesture bar
-        var windowInsets: WindowInsetsCompat? = null
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            windowInsets = insets
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.fragmentContainer.setPadding(
                 binding.fragmentContainer.paddingLeft,
@@ -74,7 +72,6 @@ class MainActivity : AppCompatActivity() {
             )
             insets
         }
-        return windowInsets ?: ViewCompat.getRootWindowInsets(binding.root)
     }
 
     private fun showFragmentFor(itemId: Int) {

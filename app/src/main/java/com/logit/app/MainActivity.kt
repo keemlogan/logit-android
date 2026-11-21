@@ -22,11 +22,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
-            insets
-        }
+        applySystemBarInsets()
 
         exploreFragment = supportFragmentManager.findFragmentByTag(TAG_EXPLORE) as? ExploreFragment ?: ExploreFragment()
         logFragment = supportFragmentManager.findFragmentByTag(TAG_LOG) as? LogFragment ?: LogFragment()
@@ -35,27 +31,50 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
-                .add(R.id.navHostFragment, exploreFragment, TAG_EXPLORE)
-                .add(R.id.navHostFragment, logFragment, TAG_LOG)
-                .add(R.id.navHostFragment, feedFragment, TAG_FEED)
-                .add(R.id.navHostFragment, profileFragment, TAG_PROFILE)
+                .add(R.id.fragmentContainer, exploreFragment, TAG_EXPLORE)
+                .add(R.id.fragmentContainer, logFragment, TAG_LOG)
+                .add(R.id.fragmentContainer, feedFragment, TAG_FEED)
+                .add(R.id.fragmentContainer, profileFragment, TAG_PROFILE)
                 .hide(logFragment)
                 .hide(feedFragment)
                 .hide(profileFragment)
                 .show(exploreFragment)
                 .commit()
         } else {
-            showFragmentFor(binding.bottomNavigationView.selectedItemId)
+            showFragmentFor(binding.bottomNav.selectedItemId)
         }
 
-        binding.bottomNavigationView.setOnItemSelectedListener { item ->
+        binding.bottomNav.setOnItemSelectedListener { item ->
             showFragmentFor(item.itemId)
             true
         }
 
-        binding.bottomNavigationView.setOnItemReselectedListener {
+        binding.bottomNav.setOnItemReselectedListener {
             // Do nothing on reselection to maintain state
         }
+    }
+
+    private fun applySystemBarInsets(): WindowInsetsCompat? {
+        // Apply system bar insets to prevent UI elements from being obscured by status bar and navigation gesture bar
+        var windowInsets: WindowInsetsCompat? = null
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            windowInsets = insets
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.fragmentContainer.setPadding(
+                binding.fragmentContainer.paddingLeft,
+                systemBars.top,
+                binding.fragmentContainer.paddingRight,
+                binding.fragmentContainer.paddingBottom,
+            )
+            binding.bottomNav.setPadding(
+                binding.bottomNav.paddingLeft,
+                binding.bottomNav.paddingTop,
+                binding.bottomNav.paddingRight,
+                systemBars.bottom,
+            )
+            insets
+        }
+        return windowInsets ?: ViewCompat.getRootWindowInsets(binding.root)
     }
 
     private fun showFragmentFor(itemId: Int) {

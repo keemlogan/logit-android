@@ -8,8 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.logit.app.data.model.LogEntry
 import com.logit.app.databinding.ItemLogCardBinding
-import java.util.Locale
-import java.util.concurrent.TimeUnit
+import com.logit.app.util.Format
 
 class LogCardAdapter(
     private val lesserKnownIds: Set<String>,
@@ -39,23 +38,11 @@ class LogCardAdapter(
 
             // Distance stat
             binding.statDistance.label.text = "Distance"
-            val distanceKm = log.distanceMeters / 1000.0
-            binding.statDistance.value.text = if (distanceKm >= 1.0) {
-                String.format(Locale.getDefault(), "%.1f km", distanceKm)
-            } else {
-                String.format(Locale.getDefault(), "%.0f m", log.distanceMeters)
-            }
+            binding.statDistance.value.text = Format.distance(log.distanceMeters)
 
             // Time stat (duration)
             binding.statTime.label.text = "Time"
-            val durationMillis = log.durationMillis
-            val hours = TimeUnit.MILLISECONDS.toHours(durationMillis)
-            val minutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis) % 60
-            binding.statTime.value.text = if (hours > 0) {
-                String.format(Locale.getDefault(), "%dh %02dm", hours, minutes)
-            } else {
-                String.format(Locale.getDefault(), "%d min", minutes.coerceAtLeast(1))
-            }
+            binding.statTime.value.text = Format.duration(log.durationMillis)
 
             // Spots stat
             binding.statSpots.label.text = "Spots"

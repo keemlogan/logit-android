@@ -28,6 +28,8 @@ class LogCardAdapter(
 
     inner class LogCardViewHolder(val binding: ItemLogCardBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(log: LogEntry) {
+            binding.routePreview.setRoute(log.route, log.spots.map { it.location })
+
             binding.author.text = log.authorName
             binding.title.text = log.title
             binding.caption.text = log.caption

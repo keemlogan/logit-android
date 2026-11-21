@@ -17,11 +17,10 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <View
+        <com.logit.app.ui.common.RouteView
             android:id="@+id/routePreview"
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:background="@color/navy_soft" />
+            android:layout_height="180dp" />
 
         <LinearLayout
             android:layout_width="match_parent"

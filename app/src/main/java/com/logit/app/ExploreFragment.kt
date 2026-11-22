@@ -24,7 +24,6 @@ class ExploreFragment : Fragment() {
 
     private val repository = SampleLogRepository()
     private var allLogs: List<LogEntry> = emptyList()
-    private var lesserKnownIds: Set<String> = emptySet()
     private var currentSortOrder: SortOrder = SortOrder.LESSER_KNOWN
     private lateinit var adapter: LogCardAdapter
 
@@ -40,11 +39,6 @@ class ExploreFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.list.layoutManager = LinearLayoutManager(requireContext())
-
-        adapter = LogCardAdapter(emptySet()) { clickedLog ->
-            Toast.makeText(requireContext(), clickedLog.title, Toast.LENGTH_SHORT).show()
-        }
-        binding.list.adapter = adapter
 
         binding.sort.setOnClickListener { v ->
             val popup = PopupMenu(requireContext(), v)
@@ -83,7 +77,8 @@ class ExploreFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             allLogs = repository.publicLogs("KR")
-            lesserKnownIds = LogRanker.lesserKnownIds(allLogs).toSet()
+            val lesserKnownIds = LogRanker.lesserKnownIds(allLogs).toSet()
+
             adapter = LogCardAdapter(lesserKnownIds) { clickedLog ->
                 Toast.makeText(requireContext(), clickedLog.title, Toast.LENGTH_SHORT).show()
             }
@@ -95,7 +90,9 @@ class ExploreFragment : Fragment() {
     private fun applySort() {
         if (allLogs.isEmpty()) return
         val sortedLogs = LogRanker.sort(allLogs, currentSortOrder)
-        adapter.submitList(sortedLogs)
+        adapter.submitList(sortedLogs) {
+            binding.list.scrollToPosition(0)
+        }
     }
 
     override fun onDestroyView() {

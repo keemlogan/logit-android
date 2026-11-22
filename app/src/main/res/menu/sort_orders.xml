@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/sort_lesser_known"
+        android:title="@string/sort_lesser_known" />
+    <item
+        android:id="@+id/sort_latest"
+        android:title="@string/sort_latest" />
+    <item
+        android:id="@+id/sort_fewest_saves"
+        android:title="@string/sort_fewest_saves" />
+    <item
+        android:id="@+id/sort_most_saves"
+        android:title="@string/sort_most_saves" />
+</menu>

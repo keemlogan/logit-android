@@ -21,6 +21,7 @@ import com.logit.app.ui.explore.LogCardAdapter
 import com.logit.app.ui.explore.LogRanker
 import com.logit.app.ui.explore.SortOrder
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class ExploreFragment : Fragment() {
 
@@ -31,7 +32,11 @@ class ExploreFragment : Fragment() {
     private var allLogs: List<LogEntry> = emptyList()
     private var currentSortOrder: SortOrder = SortOrder.LESSER_KNOWN
     private lateinit var adapter: LogCardAdapter
-    private var currentCountryCode: String = "KR"
+    private var currentCountryCode: String = run {
+        val defaultRegion = Locale.getDefault().country
+        val country = if (defaultRegion.isNotEmpty()) Countries.byCode(defaultRegion) else null
+        country?.code ?: "KR"
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -109,6 +114,14 @@ class ExploreFragment : Fragment() {
     private fun loadLogs(countryCode: String) {
         viewLifecycleOwner.lifecycleScope.launch {
             allLogs = repository.publicLogs(countryCode)
+            val country = Countries.byCode(countryCode)
+            val countryName = country?.english ?: countryCode
+            binding.empty.text = getString(R.string.no_public_logs, countryName)
+
+            val isEmpty = allLogs.isEmpty()
+            binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+            binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE
+
             val lesserKnownIds = LogRanker.lesserKnownIds(allLogs).toSet()
 
             adapter = LogCardAdapter(lesserKnownIds) { clickedLog ->
@@ -120,7 +133,11 @@ class ExploreFragment : Fragment() {
     }
 
     private fun applySort() {
-        if (allLogs.isEmpty()) {
+        val isEmpty = allLogs.isEmpty()
+        binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE
+
+        if (isEmpty) {
             if (::adapter.isInitialized) {
                 adapter.submitList(emptyList())
             }

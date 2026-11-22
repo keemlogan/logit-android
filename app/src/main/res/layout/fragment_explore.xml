@@ -26,7 +26,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        android:hint="Search a country"
+        android:hint="@string/search_country"
         app:boxBackgroundColor="@color/white"
         app:boxStrokeColor="@color/navy"
         app:startIconDrawable="@drawable/ic_explore">
@@ -50,6 +50,17 @@
         android:text="@string/sort_lesser_known"
         android:textColor="@color/navy"
         app:strokeColor="@color/line" />
+
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="64dp"
+        android:gravity="center"
+        android:textColor="@color/navy_muted"
+        android:textSize="16sp"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/list"

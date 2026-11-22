@@ -20,38 +20,39 @@ class CountriesTest {
     }
 
     @Test
-    fun testCountriesAllNonEmpty() {
-        assertTrue(Countries.all.isNotEmpty())
-        val southKorea = Countries.byCode("KR")
-        assertNotNull(southKorea)
-        assertEquals("South Korea", southKorea?.english)
-        assertEquals("대한민국", southKorea?.korean)
+    fun findsKoreaInEnglishKoreanAndByCode() {
+        val korCode = Countries.byCode("kr")
+        assertNotNull(korCode)
+        assertEquals("South Korea", korCode?.english)
+
+        val byKor = Countries.search("kor")
+        assertTrue(byKor.any { it.code == "KR" })
+
+        val bySouth = Countries.search("south")
+        assertTrue(bySouth.any { it.code == "KR" })
+
+        val byKorean = Countries.search("대한")
+        assertTrue(byKorean.any { it.code == "KR" })
+
+        val byCode = Countries.search("KR")
+        assertTrue(byCode.any { it.code == "KR" })
     }
 
     @Test
-    fun testByCodeIgnoreCase() {
-        val kr1 = Countries.byCode("kr")
-        val kr2 = Countries.byCode("KR")
-        assertNotNull(kr1)
-        assertEquals(kr1, kr2)
-        assertEquals("KR", kr1?.code)
+    fun findsThePhilippines() {
+        val byPhil = Countries.search("phil")
+        assertTrue(byPhil.any { it.code == "PH" })
+
+        val byKoreanPhil = Countries.search("필리")
+        assertTrue(byKoreanPhil.any { it.code == "PH" })
     }
 
     @Test
-    fun testSearchQueries() {
-        val searchResultsKor = Countries.search("kor")
-        assertTrue(searchResultsKor.any { it.code == "KR" })
+    fun emptyQueryReturnsEverything() {
+        val results = Countries.search("")
+        assertEquals(Countries.all.size, results.size)
 
-        val searchResultsSouth = Countries.search("south")
-        assertTrue(searchResultsSouth.any { it.code == "KR" })
-
-        val searchResultsDae = Countries.search("대한")
-        assertTrue(searchResultsDae.any { it.code == "KR" })
-
-        val searchResultsKR = Countries.search("KR")
-        assertTrue(searchResultsKR.any { it.code == "KR" })
-
-        val emptySearch = Countries.search("")
-        assertEquals(Countries.all.size, emptySearch.size)
+        val blankResults = Countries.search("   ")
+        assertEquals(Countries.all.size, blankResults.size)
     }
 }

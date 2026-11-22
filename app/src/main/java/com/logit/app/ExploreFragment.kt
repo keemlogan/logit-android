@@ -53,6 +53,12 @@ class ExploreFragment : Fragment() {
             binding.country.setText(defaultCountry.toString(), false)
         }
 
+        binding.country.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) {
+                binding.country.selectAll()
+            }
+        }
+
         binding.country.setOnItemClickListener { parent, _, position, _ ->
             val country = parent.getItemAtPosition(position) as Country
             currentCountryCode = country.code
@@ -105,12 +111,10 @@ class ExploreFragment : Fragment() {
             allLogs = repository.publicLogs(countryCode)
             val lesserKnownIds = LogRanker.lesserKnownIds(allLogs).toSet()
 
-            if (!::adapter.isInitialized) {
-                adapter = LogCardAdapter(lesserKnownIds) { clickedLog ->
-                    Toast.makeText(requireContext(), clickedLog.title, Toast.LENGTH_SHORT).show()
-                }
-                binding.list.adapter = adapter
+            adapter = LogCardAdapter(lesserKnownIds) { clickedLog ->
+                Toast.makeText(requireContext(), clickedLog.title, Toast.LENGTH_SHORT).show()
             }
+            binding.list.adapter = adapter
             applySort()
         }
     }

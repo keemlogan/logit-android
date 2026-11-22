@@ -29,7 +29,7 @@
         android:hint="Search a country"
         app:boxBackgroundColor="@color/white"
         app:boxStrokeColor="@color/navy"
-        app:startIconDrawable="@drawable/ic_tab_explore">
+        app:startIconDrawable="@drawable/ic_explore">
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/country"

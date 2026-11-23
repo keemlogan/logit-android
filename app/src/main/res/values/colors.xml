@@ -12,4 +12,8 @@
     <color name="navy_muted">#4B5675</color>
     <color name="navy_soft">#E8EBF3</color>
     <color name="line">#DCE0EA</color>
+    <color name="navy_hint">#7A839B</color>
+    <color name="map_bg">#EEF0F4</color>
+    <color name="navy_overlay">#BF1E2A4A</color>
+    <color name="radio_off">#B9C0D2</color>
 </resources>

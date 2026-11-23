@@ -60,6 +60,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applySystemBarInsets() {
+        // Apply system bar insets to prevent UI elements from being obscured by status bar and navigation gesture bar
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.fragmentContainer.setPadding(

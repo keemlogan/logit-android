@@ -20,4 +20,5 @@
     <string name="lesser_known_note_suffix">. Lesser-known logs get 3× the chance to come first, reshuffled every visit.</string>
     <string name="save">Save</string>
     <string name="saved">Saved</string>
+    <string name="share">Share</string>
 </resources>

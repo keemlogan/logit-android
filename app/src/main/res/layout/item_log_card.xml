@@ -157,7 +157,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="16dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@null"
+            android:contentDescription="@string/share"
             android:src="@drawable/ic_send"
             android:tint="@color/navy"
             tools:ignore="UseAppTint" />

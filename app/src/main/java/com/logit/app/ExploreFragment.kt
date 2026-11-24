@@ -2,7 +2,6 @@ package com.logit.app
 
 import android.content.Context
 import android.os.Bundle
-import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -116,13 +115,12 @@ class ExploreFragment : Fragment() {
             binding.tagChips.removeAllViews()
             val distinctTags = allLogs.flatMap { it.tags }.distinct().sorted()
             for (tag in distinctTags) {
-                val chip = com.google.android.material.chip.Chip(ContextThemeWrapper(requireContext(), R.style.Widget_Logit_Chip)).apply {
-                    id = View.generateViewId()
-                    text = "#$tag"
-                    this.tag = tag
-                    isCheckable = true
-                    isCheckedIconVisible = false
-                }
+                val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as com.google.android.material.chip.Chip
+                chip.id = View.generateViewId()
+                chip.text = "#$tag"
+                chip.tag = tag
+                chip.isCheckable = true
+                chip.isCheckedIconVisible = false
                 binding.tagChips.addView(chip)
             }
 
@@ -154,11 +152,11 @@ class ExploreFragment : Fragment() {
         val country = Countries.byCode(currentCountryCode)
         val countryName = country?.english ?: currentCountryCode
         val count = filteredLogs.size
-        val firstSentence = "$count public logs in $countryName."
+        val countText = resources.getQuantityString(R.plurals.public_logs_count, count, count, countryName)
         binding.note.text = if (currentSortOrder == SortOrder.LESSER_KNOWN) {
-            "$firstSentence Lesser-known logs get 3× the chance to come first, reshuffled every visit."
+            countText + getString(R.string.lesser_known_note_suffix)
         } else {
-            firstSentence
+            "$countText."
         }
         binding.shuffle.visibility = if (currentSortOrder == SortOrder.LESSER_KNOWN) View.VISIBLE else View.GONE
 

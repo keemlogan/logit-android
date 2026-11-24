@@ -33,6 +33,7 @@ object SampleLogs {
         caption: String = "",
         tags: List<String> = emptyList(),
         countryCode: String,
+        area: String = "",
         spots: List<Spot>,
         startedAt: Long,
         endedAt: Long,
@@ -59,6 +60,7 @@ object SampleLogs {
             caption = caption,
             tags = tags,
             countryCode = countryCode,
+            area = area,
             route = route,
             segments = emptyList(),
             spots = timedSpots,
@@ -81,6 +83,7 @@ object SampleLogs {
             caption = "Strolling through history in the heart of Seoul.",
             tags = listOf("history", "culture", "walking"),
             countryCode = "KR",
+            area = "Jongno-gu",
             spots = listOf(
                 Spot(title = "Gyeongbokgung Palace", location = GeoPoint(37.5796, 126.9770)),
                 Spot(title = "Bukchon Hanok Village", location = GeoPoint(37.5826, 126.9830)),
@@ -98,6 +101,7 @@ object SampleLogs {
             caption = "Live busking and cozy cafes in Hongdae.",
             tags = listOf("music", "nightlife", "cafe"),
             countryCode = "KR",
+            area = "Mapo-gu",
             spots = listOf(
                 Spot(title = "Hongik Univ Station", location = GeoPoint(37.5572, 126.9245)),
                 Spot(title = "Yeonnam-dong Park", location = GeoPoint(37.5623, 126.9234))
@@ -114,6 +118,7 @@ object SampleLogs {
             caption = "Tasting street snacks and viewing the night skyline.",
             tags = listOf("food", "cityview", "shopping"),
             countryCode = "KR",
+            area = "Jung-gu",
             spots = listOf(
                 Spot(title = "Myeongdong Station", location = GeoPoint(37.5609, 126.9863)),
                 Spot(title = "N Seoul Tower", location = GeoPoint(37.5512, 126.9882))
@@ -130,6 +135,7 @@ object SampleLogs {
             caption = "Chilling by the Han river with ramyeon and sunset.",
             tags = listOf("nature", "sunset", "relax"),
             countryCode = "KR",
+            area = "Yeongdeungpo-gu",
             spots = listOf(
                 Spot(title = "Yeouinaru Park", location = GeoPoint(37.5273, 126.9328)),
                 Spot(title = "Somvitseom Islands", location = GeoPoint(37.5118, 126.9918))
@@ -146,6 +152,7 @@ object SampleLogs {
             caption = "Ocean breeze and Haeundae blue line park.",
             tags = listOf("beach", "ocean", "walk"),
             countryCode = "KR",
+            area = "Haeundae",
             spots = listOf(
                 Spot(title = "Haeundae Beach", location = GeoPoint(35.1587, 129.1603)),
                 Spot(title = "Dalmaji Hill", location = GeoPoint(35.1614, 129.1764)),
@@ -163,6 +170,7 @@ object SampleLogs {
             caption = "Colorful alleys and fresh seafood at Jagalchi.",
             tags = listOf("art", "culture", "seafood"),
             countryCode = "KR",
+            area = "Jung-gu",
             spots = listOf(
                 Spot(title = "Gamcheon Culture Village", location = GeoPoint(35.0975, 129.0107)),
                 Spot(title = "Jagalchi Fish Market", location = GeoPoint(35.0978, 129.0305)),
@@ -180,6 +188,7 @@ object SampleLogs {
             caption = "Quick tour of modern Busan hubs.",
             tags = listOf("city", "transit"),
             countryCode = "KR",
+            area = "Busanjin-gu",
             spots = listOf(
                 Spot(title = "Busan Station", location = GeoPoint(35.1150, 129.0422)),
                 Spot(title = "Centum City Shinsegae", location = GeoPoint(35.1693, 129.1328))
@@ -196,6 +205,7 @@ object SampleLogs {
             caption = "Breathtaking volcanic crater sunrise on Jeju island.",
             tags = listOf("island", "sunrise", "hiking"),
             countryCode = "KR",
+            area = "Seogwipo",
             spots = listOf(
                 Spot(title = "Seongsan Ilchulbong", location = GeoPoint(33.4587, 126.9426)),
                 Spot(title = "Seopjikoji Coast", location = GeoPoint(33.4243, 126.9287))
@@ -212,6 +222,7 @@ object SampleLogs {
             caption = "Emerald waters and relaxing seaside cafes.",
             tags = listOf("cafe", "beach", "drive"),
             countryCode = "KR",
+            area = "Aewol-eup",
             spots = listOf(
                 Spot(title = "Hyeopjae Beach", location = GeoPoint(33.3941, 126.2394)),
                 Spot(title = "Aewol Cafe Street", location = GeoPoint(33.4651, 126.3117))
@@ -230,6 +241,7 @@ object SampleLogs {
             caption = "From Spanish colonial history in Intramuros to modern Bonifacio Global City.",
             tags = listOf("history", "modern", "city"),
             countryCode = "PH",
+            area = "Intramuros",
             spots = listOf(
                 Spot(title = "Intramuros", location = GeoPoint(14.5995, 120.9794)),
                 Spot(title = "Rizal Park", location = GeoPoint(14.5826, 120.9785)),
@@ -247,6 +259,7 @@ object SampleLogs {
             caption = "Exploring Magellan's cross and overlooking Cebu from Temple of Leah.",
             tags = listOf("culture", "view", "heritage"),
             countryCode = "PH",
+            area = "Cebu City",
             spots = listOf(
                 Spot(title = "Magellan's Cross", location = GeoPoint(10.2933, 123.9015)),
                 Spot(title = "Basilica del Santo Niño", location = GeoPoint(10.2938, 123.9008)),
@@ -264,6 +277,7 @@ object SampleLogs {
             caption = "An epic two-week expedition across Palawan from Puerto Princesa to El Nido and Coron.",
             tags = listOf("adventure", "island", "nature", "expedition"),
             countryCode = "PH",
+            area = "Palawan",
             spots = listOf(
                 Spot(title = "Puerto Princesa Subterranean River", location = GeoPoint(10.1927, 118.9272)),
                 Spot(title = "El Nido Nacpan Beach", location = GeoPoint(11.2721, 119.4087)),

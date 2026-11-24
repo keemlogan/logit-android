@@ -1,6 +1,7 @@
-package com.logit.app
+package com.logit.app.ui.explore
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,15 +10,11 @@ import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.chip.Chip
+import com.logit.app.R
 import com.logit.app.data.model.LogEntry
 import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.databinding.FragmentExploreBinding
-import com.logit.app.ui.explore.Countries
-import com.logit.app.ui.explore.Country
-import com.logit.app.ui.explore.CountryAdapter
-import com.logit.app.ui.explore.LogCardAdapter
-import com.logit.app.ui.explore.LogRanker
-import com.logit.app.ui.explore.SortOrder
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -50,6 +47,30 @@ class ExploreFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.list.layoutManager = LinearLayoutManager(requireContext())
+
+        adapter = LogCardAdapter(
+            emptySet(),
+            savedLogIds,
+            onSave = { clickedLog ->
+                if (clickedLog.id in savedLogIds) {
+                    savedLogIds.remove(clickedLog.id)
+                } else {
+                    savedLogIds.add(clickedLog.id)
+                }
+                val position = adapter.currentList.indexOf(clickedLog)
+                if (position != -1) {
+                    adapter.notifyItemChanged(position)
+                }
+            },
+            onShare = { clickedLog ->
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, clickedLog.title)
+                }
+                startActivity(Intent.createChooser(intent, null))
+            }
+        )
+        binding.list.adapter = adapter
 
         val countryAdapter = CountryAdapter(requireContext())
         binding.country.setAdapter(countryAdapter)
@@ -86,21 +107,22 @@ class ExploreFragment : Fragment() {
                 R.id.chipMostSaves -> SortOrder.MOST_SAVES
                 else -> SortOrder.LESSER_KNOWN
             }
-            applySort()
+            refreshList()
         }
 
         binding.tagChips.setOnCheckedStateChangeListener { _, checkedIds ->
             val checkedId = checkedIds.firstOrNull()
             selectedTag = if (checkedId != null && checkedId != View.NO_ID) {
-                binding.tagChips.findViewById<com.google.android.material.chip.Chip>(checkedId)?.tag as? String
+                binding.tagChips.findViewById<Chip>(checkedId)?.tag as? String
             } else {
                 null
             }
-            applySort()
+            refreshList()
         }
 
+        // Shuffle calls refreshList; reshuffles because LogRanker's Lesser-known sort is random.
         binding.shuffle.setOnClickListener {
-            applySort()
+            refreshList()
         }
 
         loadLogs(currentCountryCode)
@@ -115,7 +137,7 @@ class ExploreFragment : Fragment() {
             binding.tagChips.removeAllViews()
             val distinctTags = allLogs.flatMap { it.tags }.distinct().sorted()
             for (tag in distinctTags) {
-                val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as com.google.android.material.chip.Chip
+                val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as Chip
                 chip.id = View.generateViewId()
                 chip.text = "#$tag"
                 chip.tag = tag
@@ -124,53 +146,27 @@ class ExploreFragment : Fragment() {
                 binding.tagChips.addView(chip)
             }
 
-            val isEmpty = allLogs.isEmpty()
-            binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
-            binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE
-
-            val lesserKnownIds = LogRanker.lesserKnownIds(allLogs).toSet()
-
-            adapter = LogCardAdapter(
-                lesserKnownIds,
-                savedLogIds,
-                onSave = { clickedLog ->
-                    if (clickedLog.id in savedLogIds) {
-                        savedLogIds.remove(clickedLog.id)
-                    } else {
-                        savedLogIds.add(clickedLog.id)
-                    }
-                    val position = adapter.currentList.indexOf(clickedLog)
-                    if (position != -1) {
-                        adapter.notifyItemChanged(position)
-                    }
-                },
-                onShare = { clickedLog ->
-                    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(android.content.Intent.EXTRA_TEXT, clickedLog.title)
-                    }
-                    startActivity(android.content.Intent.createChooser(intent, null))
-                }
-            )
-            binding.list.adapter = adapter
-            applySort()
+            refreshList()
         }
     }
 
-    private fun applySort() {
-        val filteredLogs = if (selectedTag != null) {
-            allLogs.filter { log -> selectedTag in log.tags }
+    private fun refreshList() {
+        val filtered = filterByTag(allLogs)
+        updateNote(filtered.size)
+        showLogs(filtered)
+    }
+
+    private fun filterByTag(logs: List<LogEntry>): List<LogEntry> {
+        return if (selectedTag != null) {
+            logs.filter { log -> selectedTag in log.tags }
         } else {
-            allLogs
+            logs
         }
+    }
 
-        val isEmpty = filteredLogs.isEmpty()
-        binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
-        binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE
-
+    private fun updateNote(count: Int) {
         val country = Countries.byCode(currentCountryCode)
         val countryName = country?.english ?: currentCountryCode
-        val count = filteredLogs.size
         val countText = resources.getQuantityString(R.plurals.public_logs_count, count, count, countryName)
         binding.note.text = if (currentSortOrder == SortOrder.LESSER_KNOWN) {
             countText + getString(R.string.lesser_known_note_suffix)
@@ -178,25 +174,24 @@ class ExploreFragment : Fragment() {
             "$countText."
         }
         binding.shuffle.visibility = if (currentSortOrder == SortOrder.LESSER_KNOWN) View.VISIBLE else View.GONE
+    }
+
+    private fun showLogs(logs: List<LogEntry>) {
+        val isEmpty = logs.isEmpty()
+        binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE
 
         if (isEmpty) {
-            if (::adapter.isInitialized) {
-                adapter.submitList(emptyList())
-            }
+            adapter.submitList(emptyList())
             return
         }
 
-        val lesserKnownIds = LogRanker.lesserKnownIds(filteredLogs).toSet()
-        if (::adapter.isInitialized) {
-            adapter.lesserKnownIds = lesserKnownIds
-            adapter.savedLogIds = savedLogIds
-        }
+        adapter.lesserKnownIds = LogRanker.lesserKnownIds(logs).toSet()
+        adapter.savedLogIds = savedLogIds
 
-        val sortedLogs = LogRanker.sort(filteredLogs, currentSortOrder)
-        if (::adapter.isInitialized) {
-            adapter.submitList(sortedLogs) {
-                binding.list.scrollToPosition(0)
-            }
+        val sortedLogs = LogRanker.sort(logs, currentSortOrder)
+        adapter.submitList(sortedLogs) {
+            binding.list.scrollToPosition(0)
         }
     }
 

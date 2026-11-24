@@ -11,7 +11,7 @@ import com.logit.app.databinding.ItemLogCardBinding
 import com.logit.app.util.Format
 
 class LogCardAdapter(
-    private val lesserKnownIds: Set<String>,
+    var lesserKnownIds: Set<String>,
     private val onClick: (LogEntry) -> Unit
 ) : ListAdapter<LogEntry, LogCardAdapter.LogCardViewHolder>(DiffCallback()) {
 

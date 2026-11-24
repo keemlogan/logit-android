@@ -29,7 +29,17 @@ class LogCardAdapter(
         fun bind(log: LogEntry) {
             binding.routePreview.setRoute(log.route, log.spots.map { it.location })
 
+            val initials = log.authorName.split(" ")
+                .mapNotNull { it.firstOrNull()?.toString() }
+                .take(2)
+                .joinToString("")
+                .uppercase()
+            binding.avatar.text = initials
+
             binding.author.text = log.authorName
+            binding.area.text = log.area
+            binding.area.visibility = if (log.area.isEmpty()) View.GONE else View.VISIBLE
+
             binding.title.text = log.title
             binding.caption.text = log.caption
             binding.caption.visibility = if (log.caption.isEmpty()) View.GONE else View.VISIBLE

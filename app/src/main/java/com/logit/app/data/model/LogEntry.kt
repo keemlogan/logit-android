@@ -10,6 +10,7 @@ data class LogEntry(
     val caption: String = "",
     val tags: List<String> = emptyList(),
     val countryCode: String = "",
+    val area: String = "",
     val route: List<GeoPoint> = emptyList(),
     val segments: List<Segment> = emptyList(),
     val spots: List<Spot> = emptyList(),

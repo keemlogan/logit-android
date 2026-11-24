@@ -22,13 +22,13 @@ class RouteView @JvmOverloads constructor(
     private var spotPoints: List<GeoPoint> = emptyList()
 
     private val navyColor = ContextCompat.getColor(context, R.color.navy)
-    private val navySoftColor = ContextCompat.getColor(context, R.color.navy_soft)
+    private val mapBgColor = ContextCompat.getColor(context, R.color.map_bg)
     private val amberColor = ContextCompat.getColor(context, R.color.amber)
 
     private val routePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = navyColor
         style = Paint.Style.STROKE
-        strokeWidth = 4f * resources.displayMetrics.density
+        strokeWidth = 5f * resources.displayMetrics.density
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
@@ -62,7 +62,7 @@ class RouteView @JvmOverloads constructor(
 
         val allPoints = routePoints + spotPoints
         if (allPoints.isEmpty()) {
-            canvas.drawColor(navySoftColor)
+            canvas.drawColor(mapBgColor)
             return
         }
 
@@ -87,7 +87,7 @@ class RouteView @JvmOverloads constructor(
         val availableHeight = height - 2 * paddingPx
 
         if (availableWidth <= 0 || availableHeight <= 0) {
-            canvas.drawColor(navySoftColor)
+            canvas.drawColor(mapBgColor)
             return
         }
 
@@ -106,7 +106,7 @@ class RouteView @JvmOverloads constructor(
             return Pair(px, py)
         }
 
-        canvas.drawColor(navySoftColor)
+        canvas.drawColor(mapBgColor)
 
         // Draw route line
         if (routeProjected.size >= 2) {

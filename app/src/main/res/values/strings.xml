@@ -13,4 +13,9 @@
     <string name="search_country">Search a country</string>
     <string name="sort">Sort</string>
     <string name="shuffle">Shuffle</string>
+    <plurals name="public_logs_count">
+        <item quantity="one">%1$d public log in %2$s</item>
+        <item quantity="other">%1$d public logs in %2$s</item>
+    </plurals>
+    <string name="lesser_known_note_suffix">. Lesser-known logs get 3× the chance to come first, reshuffled every visit.</string>
 </resources>

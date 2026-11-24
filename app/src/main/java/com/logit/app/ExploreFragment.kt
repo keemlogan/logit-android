@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -73,39 +72,15 @@ class ExploreFragment : Fragment() {
             loadLogs(currentCountryCode)
         }
 
-        binding.sort.setOnClickListener { v ->
-            val popup = PopupMenu(requireContext(), v)
-            popup.menuInflater.inflate(R.menu.sort_orders, popup.menu)
-            popup.setOnMenuItemClickListener { menuItem ->
-                when (menuItem.itemId) {
-                    R.id.sort_lesser_known -> {
-                        currentSortOrder = SortOrder.LESSER_KNOWN
-                        binding.sort.text = menuItem.title
-                        applySort()
-                        true
-                    }
-                    R.id.sort_latest -> {
-                        currentSortOrder = SortOrder.LATEST
-                        binding.sort.text = menuItem.title
-                        applySort()
-                        true
-                    }
-                    R.id.sort_fewest_saves -> {
-                        currentSortOrder = SortOrder.FEWEST_SAVES
-                        binding.sort.text = menuItem.title
-                        applySort()
-                        true
-                    }
-                    R.id.sort_most_saves -> {
-                        currentSortOrder = SortOrder.MOST_SAVES
-                        binding.sort.text = menuItem.title
-                        applySort()
-                        true
-                    }
-                    else -> false
-                }
+        binding.sortChips.setOnCheckedStateChangeListener { _, checkedIds ->
+            val checkedId = checkedIds.firstOrNull()
+            currentSortOrder = when (checkedId) {
+                R.id.chipLatest -> SortOrder.LATEST
+                R.id.chipFewestSaves -> SortOrder.FEWEST_SAVES
+                R.id.chipMostSaves -> SortOrder.MOST_SAVES
+                else -> SortOrder.LESSER_KNOWN
             }
-            popup.show()
+            applySort()
         }
 
         loadLogs(currentCountryCode)

@@ -6,13 +6,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.logit.app.R
 import com.logit.app.data.model.LogEntry
 import com.logit.app.databinding.ItemLogCardBinding
 import com.logit.app.util.Format
 
 class LogCardAdapter(
     var lesserKnownIds: Set<String>,
-    private val onClick: (LogEntry) -> Unit
+    var savedLogIds: Set<String>,
+    private val onSave: (LogEntry) -> Unit,
+    private val onShare: (LogEntry) -> Unit
 ) : ListAdapter<LogEntry, LogCardAdapter.LogCardViewHolder>(DiffCallback()) {
 
     class DiffCallback : DiffUtil.ItemCallback<LogEntry>() {
@@ -58,8 +61,21 @@ class LogCardAdapter(
             binding.statSpots.label.text = "Spots"
             binding.statSpots.value.text = log.spots.size.toString()
 
-            binding.root.setOnClickListener {
-                onClick(log)
+            // Tags
+            binding.tags.text = log.tags.joinToString(" ") { "#$it" }
+            binding.tags.visibility = if (log.tags.isEmpty()) View.GONE else View.VISIBLE
+
+            // Share
+            binding.share.setOnClickListener {
+                onShare(log)
+            }
+
+            // Save
+            val isSaved = log.id in savedLogIds
+            binding.save.text = if (isSaved) binding.root.context.getString(R.string.saved) else binding.root.context.getString(R.string.save)
+            binding.save.setIconResource(if (isSaved) R.drawable.ic_save_filled else R.drawable.ic_save)
+            binding.save.setOnClickListener {
+                onSave(log)
             }
         }
     }

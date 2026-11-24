@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -31,6 +30,7 @@ class ExploreFragment : Fragment() {
     private var allLogs: List<LogEntry> = emptyList()
     private var currentSortOrder: SortOrder = SortOrder.LESSER_KNOWN
     private var selectedTag: String? = null
+    private val savedLogIds = mutableSetOf<String>()
     private lateinit var adapter: LogCardAdapter
     private var currentCountryCode: String = run {
         val defaultRegion = Locale.getDefault().country
@@ -130,9 +130,28 @@ class ExploreFragment : Fragment() {
 
             val lesserKnownIds = LogRanker.lesserKnownIds(allLogs).toSet()
 
-            adapter = LogCardAdapter(lesserKnownIds) { clickedLog ->
-                Toast.makeText(requireContext(), clickedLog.title, Toast.LENGTH_SHORT).show()
-            }
+            adapter = LogCardAdapter(
+                lesserKnownIds,
+                savedLogIds,
+                onSave = { clickedLog ->
+                    if (clickedLog.id in savedLogIds) {
+                        savedLogIds.remove(clickedLog.id)
+                    } else {
+                        savedLogIds.add(clickedLog.id)
+                    }
+                    val position = adapter.currentList.indexOf(clickedLog)
+                    if (position != -1) {
+                        adapter.notifyItemChanged(position)
+                    }
+                },
+                onShare = { clickedLog ->
+                    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(android.content.Intent.EXTRA_TEXT, clickedLog.title)
+                    }
+                    startActivity(android.content.Intent.createChooser(intent, null))
+                }
+            )
             binding.list.adapter = adapter
             applySort()
         }
@@ -170,6 +189,7 @@ class ExploreFragment : Fragment() {
         val lesserKnownIds = LogRanker.lesserKnownIds(filteredLogs).toSet()
         if (::adapter.isInitialized) {
             adapter.lesserKnownIds = lesserKnownIds
+            adapter.savedLogIds = savedLogIds
         }
 
         val sortedLogs = LogRanker.sort(filteredLogs, currentSortOrder)

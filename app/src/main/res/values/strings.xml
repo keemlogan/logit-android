@@ -18,4 +18,6 @@
         <item quantity="other">%1$d public logs in %2$s</item>
     </plurals>
     <string name="lesser_known_note_suffix">. Lesser-known logs get 3× the chance to come first, reshuffled every visit.</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
 </resources>

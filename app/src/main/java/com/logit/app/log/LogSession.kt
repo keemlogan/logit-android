@@ -49,10 +49,19 @@ object LogSession {
     }
 
     fun addSpot(spot: Spot) {
-        val current = _recording.value ?: return
-        _recording.value = current.copy(
-            spots = current.spots + spot
-        )
+        val current = _recording.value
+        if (current != null) {
+            _recording.value = current.copy(
+                spots = current.spots + spot
+            )
+        } else {
+            val finishedRec = finished
+            if (finishedRec != null) {
+                finished = finishedRec.copy(
+                    spots = finishedRec.spots + spot
+                )
+            }
+        }
     }
 
     fun stop(): Recording? {

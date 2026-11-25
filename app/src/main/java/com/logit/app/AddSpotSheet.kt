@@ -41,6 +41,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     private var googleMap: GoogleMap? = null
     private var marker: Marker? = null
     private var currentGeoPoint: GeoPoint = LogSession.recording.value?.points?.lastOrNull()
+        ?: LogSession.finished?.points?.lastOrNull()
         ?: GeoPoint(37.6254, 127.0731)
 
     private var photoUri: Uri? = null

@@ -71,10 +71,14 @@ class LogFragment : Fragment() {
 
         binding.metricTime.metricLabel.text = "Time"
         binding.metricDistance.metricLabel.text = "Distance"
-        binding.metricPoints.metricLabel.text = "Points"
+        binding.metricSpots.metricLabel.text = "Spots"
 
         binding.btnStart.setOnClickListener {
             checkAndRequestPermissions()
+        }
+
+        binding.btnAddSpot.setOnClickListener {
+            AddSpotSheet().show(parentFragmentManager, "AddSpotSheet")
         }
 
         binding.btnFinish.setOnClickListener {
@@ -103,7 +107,7 @@ class LogFragment : Fragment() {
                         binding.idlePanel.visibility = View.GONE
                         binding.recordingPanel.visibility = View.VISIBLE
                         startTimer(recording.startedAt)
-                        updateMetrics(recording.startedAt, recording.distanceMeters, recording.points.size)
+                        updateMetrics(recording.startedAt, recording.distanceMeters, recording.spots.size)
                     } else {
                         stopTimer()
                         binding.recordingPanel.visibility = View.GONE
@@ -226,11 +230,11 @@ class LogFragment : Fragment() {
         timerJob = null
     }
 
-    private fun updateMetrics(startedAt: Long, distanceMeters: Double, pointsCount: Int) {
+    private fun updateMetrics(startedAt: Long, distanceMeters: Double, spotsCount: Int) {
         val elapsedMillis = System.currentTimeMillis() - startedAt
         binding.metricTime.metricValue.text = formatHms(elapsedMillis)
         binding.metricDistance.metricValue.text = Format.distance(distanceMeters)
-        binding.metricPoints.metricValue.text = pointsCount.toString()
+        binding.metricSpots.metricValue.text = spotsCount.toString()
     }
 
     private fun formatHms(millis: Long): String {

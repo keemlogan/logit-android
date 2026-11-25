@@ -95,26 +95,6 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             binding.btnAdd.setTextColor(textColor)
         }
 
-        binding.toggleGroupType.addOnButtonCheckedListener { _, checkedId, _ ->
-            val buttons = listOf(binding.btnEat, binding.btnCafe, binding.btnDo, binding.btnSpot)
-            val whiteColor = ContextCompat.getColor(requireContext(), R.color.white)
-            val transparentColor = Color.TRANSPARENT
-            val navyColor = ContextCompat.getColor(requireContext(), R.color.navy)
-            val mutedColor = ContextCompat.getColor(requireContext(), R.color.navy_muted)
-
-            for (btn in buttons) {
-                if (btn.id == checkedId) {
-                    ViewCompat.setBackgroundTintList(btn, ColorStateList.valueOf(whiteColor))
-                    btn.setTextColor(navyColor)
-                    btn.elevation = 2f
-                } else {
-                    ViewCompat.setBackgroundTintList(btn, ColorStateList.valueOf(transparentColor))
-                    btn.setTextColor(mutedColor)
-                    btn.elevation = 0f
-                }
-            }
-        }
-
         binding.mapView.onCreate(savedInstanceState)
         binding.mapView.getMapAsync { map ->
             googleMap = map

@@ -11,17 +11,21 @@ data class Recording(
     val startedAt: Long,
     val points: List<GeoPoint>,
     val distanceMeters: Double,
-    val spots: List<Spot> = emptyList()
+    val spots: List<Spot> = emptyList(),
+    val finishedAt: Long = System.currentTimeMillis()
 )
 
 object LogSession {
     private val _recording = MutableStateFlow<Recording?>(null)
     val recording: StateFlow<Recording?> = _recording.asStateFlow()
 
+    var finished: Recording? = null
+
     val isRecording: Boolean
         get() = _recording.value != null
 
     fun start() {
+        finished = null
         _recording.value = Recording(
             startedAt = System.currentTimeMillis(),
             points = emptyList(),
@@ -52,7 +56,8 @@ object LogSession {
     }
 
     fun stop(): Recording? {
-        val rec = _recording.value
+        val rec = _recording.value?.copy(finishedAt = System.currentTimeMillis())
+        finished = rec
         _recording.value = null
         return rec
     }

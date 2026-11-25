@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -163,7 +164,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    internal fun push(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .hide(exploreFragment)
+            .hide(logFragment)
+            .hide(feedFragment)
+            .hide(profileFragment)
+            .add(R.id.fragmentContainer, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
+
     internal fun selectTab(tabId: Int) {
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            supportFragmentManager.popBackStack()
+        }
         currentTabId = tabId
         binding.tabExplore.isSelected = (tabId == R.id.tabExplore)
         binding.tabLog.isSelected = (tabId == R.id.tabLog)

@@ -87,6 +87,7 @@ class LogFragment : Fragment() {
             lastRecordedPoint = recording?.points?.lastOrNull() ?: lastRecordedPoint
             LocationService.stop(requireContext())
             LogSession.stop()
+            (requireActivity() as? MainActivity)?.push(PublishFragment())
         }
 
         binding.pillFeed.setOnClickListener {

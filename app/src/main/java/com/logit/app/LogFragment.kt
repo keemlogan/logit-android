@@ -1,22 +1,144 @@
 package com.logit.app
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.snackbar.Snackbar
+import com.logit.app.databinding.FragmentLogBinding
+import com.logit.app.log.LocationService
+import com.logit.app.log.LogSession
+import com.logit.app.util.Format
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class LogFragment : Fragment() {
+
+    private var _binding: FragmentLogBinding? = null
+    private val binding get() = _binding!!
+
+    private var timerJob: Job? = null
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+        if (fineGranted || coarseGranted) {
+            LocationService.start(requireContext())
+        } else {
+            showLocationDeniedSnackbar()
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_tab, container, false)
+    ): View {
+        _binding = FragmentLogBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.findViewById<TextView>(R.id.textViewTabName).text = getString(R.string.tab_log)
+
+        binding.metricTime.metricLabel.text = "Time"
+        binding.metricDistance.metricLabel.text = "Distance"
+        binding.metricPoints.metricLabel.text = "Points"
+
+        binding.btnStart.setOnClickListener {
+            checkAndRequestPermissions()
+        }
+
+        binding.btnFinish.setOnClickListener {
+            LocationService.stop(requireContext())
+            LogSession.stop()
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                LogSession.recording.collect { recording ->
+                    if (recording != null) {
+                        binding.idlePanel.visibility = View.GONE
+                        binding.recordingPanel.visibility = View.VISIBLE
+                        startTimer(recording.startedAt)
+                        updateMetrics(recording.startedAt, recording.distanceMeters, recording.points.size)
+                    } else {
+                        stopTimer()
+                        binding.recordingPanel.visibility = View.GONE
+                        binding.idlePanel.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+    }
+
+    private fun checkAndRequestPermissions() {
+        val requiredPermissions = mutableListOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requiredPermissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        val missing = requiredPermissions.any {
+            ContextCompat.checkSelfPermission(requireContext(), it) != PackageManager.PERMISSION_GRANTED
+        }
+
+        if (missing) {
+            permissionLauncher.launch(requiredPermissions.toTypedArray())
+        } else {
+            LocationService.start(requireContext())
+        }
+    }
+
+    private fun showLocationDeniedSnackbar() {
+        Snackbar.make(binding.root, "logit needs your location to record a Log.", Snackbar.LENGTH_SHORT)
+            .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+            .setTextColor(Color.WHITE)
+            .show()
+    }
+
+    private fun startTimer(startedAt: Long) {
+        timerJob?.cancel()
+        timerJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (true) {
+                val recording = LogSession.recording.value
+                if (recording != null) {
+                    updateMetrics(recording.startedAt, recording.distanceMeters, recording.points.size)
+                }
+                delay(1000L)
+            }
+        }
+    }
+
+    private fun stopTimer() {
+        timerJob?.cancel()
+        timerJob = null
+    }
+
+    private fun updateMetrics(startedAt: Long, distanceMeters: Double, pointsCount: Int) {
+        val elapsedMillis = System.currentTimeMillis() - startedAt
+        binding.metricTime.metricValue.text = Format.duration(elapsedMillis)
+        binding.metricDistance.metricValue.text = Format.distance(distanceMeters)
+        binding.metricPoints.metricValue.text = pointsCount.toString()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        stopTimer()
+        _binding = null
     }
 }

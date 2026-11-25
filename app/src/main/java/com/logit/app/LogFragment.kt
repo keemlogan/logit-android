@@ -44,6 +44,7 @@ class LogFragment : Fragment() {
     private var googleMap: GoogleMap? = null
     private var polyline: Polyline? = null
     private var meMarker: Marker? = null
+    private val spotMarkers = mutableMapOf<String, Marker>()
     private var lastRecordedPoint: GeoPoint? = null
 
     private val permissionLauncher = registerForActivityResult(
@@ -146,6 +147,21 @@ class LogFragment : Fragment() {
                 }
                 map.animateCamera(CameraUpdateFactory.newLatLngZoom(latestLatLng, 16f))
             }
+            val spots = recording.spots
+            spots.forEachIndexed { index, spot ->
+                if (!spotMarkers.containsKey(spot.id)) {
+                    val latLng = LatLng(spot.location.lat, spot.location.lng)
+                    val marker = map.addMarker(
+                        MarkerOptions()
+                            .position(latLng)
+                            .icon(MapStyle.spotPin(requireContext(), index + 1))
+                            .anchor(0.5f, 0.5f)
+                    )
+                    if (marker != null) {
+                        spotMarkers[spot.id] = marker
+                    }
+                }
+            }
         } else {
             updatePills(false)
             if (polyline != null) {
@@ -156,6 +172,8 @@ class LogFragment : Fragment() {
                 meMarker?.remove()
                 meMarker = null
             }
+            spotMarkers.values.forEach { it.remove() }
+            spotMarkers.clear()
             val target = lastRecordedPoint?.let { LatLng(it.lat, it.lng) } ?: LatLng(37.6254, 127.0731)
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, 16f))
         }
@@ -252,6 +270,8 @@ class LogFragment : Fragment() {
         polyline = null
         meMarker?.remove()
         meMarker = null
+        spotMarkers.values.forEach { it.remove() }
+        spotMarkers.clear()
         googleMap = null
         _binding = null
     }

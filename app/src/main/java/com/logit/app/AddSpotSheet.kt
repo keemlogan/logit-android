@@ -109,8 +109,8 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             marker = map.addMarker(
                 MarkerOptions()
                     .position(latLng)
-                    .icon(MapStyle.meDot(requireContext()))
-                    .anchor(0.5f, 0.5f)
+                    .icon(MapStyle.draggablePin(requireContext()))
+                    .anchor(0.5f, 26f / 28f)
                     .draggable(true)
             )
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))

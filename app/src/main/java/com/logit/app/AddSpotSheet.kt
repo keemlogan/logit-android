@@ -1,7 +1,6 @@
 package com.logit.app
 
 import android.app.Dialog
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -9,13 +8,13 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import coil.load
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.LatLng
@@ -31,9 +30,7 @@ import com.logit.app.log.LogSession
 import com.logit.app.log.NearbyNames
 import com.logit.app.log.SpotSuggestion
 import com.logit.app.ui.common.MapStyle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 
 class AddSpotSheet : BottomSheetDialogFragment() {
@@ -195,39 +192,17 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         if (photoUri != null) {
             binding.layoutPhotoPreview.visibility = View.VISIBLE
             binding.cardChosenPhoto.visibility = View.VISIBLE
-            loadUriIntoImageView(photoUri, binding.ivPhotoPreview)
-            loadUriIntoImageView(photoUri, binding.ivChosenPhotoThumb)
+            binding.ivPhotoPreview.load(photoUri) {
+                crossfade(true)
+            }
+            binding.ivChosenPhotoThumb.load(photoUri) {
+                crossfade(true)
+            }
         } else {
             binding.layoutPhotoPreview.visibility = View.GONE
             binding.cardChosenPhoto.visibility = View.GONE
             binding.ivPhotoPreview.setImageURI(null)
             binding.ivChosenPhotoThumb.setImageURI(null)
-        }
-    }
-
-    private fun loadUriIntoImageView(uri: Uri?, imageView: ImageView) {
-        if (uri == null) {
-            imageView.setImageURI(null)
-            return
-        }
-        val context = context ?: return
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val inputStream = context.contentResolver.openInputStream(uri)
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                inputStream?.close()
-                withContext(Dispatchers.Main) {
-                    if (_binding != null) {
-                        imageView.setImageBitmap(bitmap)
-                    }
-                }
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    try {
-                        imageView.setImageURI(uri)
-                    } catch (_: Exception) {}
-                }
-            }
         }
     }
 

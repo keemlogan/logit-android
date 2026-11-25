@@ -44,9 +44,18 @@
         <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
-    <style name="Widget.Logit.Chip.Pill" parent="Widget.Logit.Chip">
+    <style name="Widget.Logit.Chip.Pill" parent="Widget.Material3.Chip.Filter">
+        <item name="chipMinHeight">32dp</item>
         <item name="chipCornerRadius">16dp</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="chipSurfaceColor">@color/chip_bg</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="checkedIconVisible">false</item>
         <item name="android:textSize">13sp</item>
+        <item name="android:textFontWeight" tools:ignore="NewApi">500</item>
+        <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
     <!-- Button Styles -->

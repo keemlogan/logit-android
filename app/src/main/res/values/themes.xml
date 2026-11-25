@@ -41,6 +41,7 @@
         <item name="checkedIconVisible">false</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textFontWeight" tools:ignore="NewApi">500</item>
+        <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
     <!-- Button Styles -->

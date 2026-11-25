@@ -44,6 +44,12 @@
         <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
+    <style name="ThemeOverlay.Logit.ChipPill" parent="">
+        <item name="colorOnSurface">@android:color/transparent</item>
+        <item name="colorPrimary">@android:color/transparent</item>
+        <item name="colorControlHighlight">@android:color/transparent</item>
+    </style>
+
     <style name="Widget.Logit.Chip.Pill" parent="Widget.Material3.Chip.Filter">
         <item name="chipMinHeight">32dp</item>
         <item name="chipCornerRadius">16dp</item>
@@ -56,6 +62,7 @@
         <item name="android:textSize">13sp</item>
         <item name="android:textFontWeight" tools:ignore="NewApi">500</item>
         <item name="ensureMinTouchTargetSize">false</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Logit.ChipPill</item>
     </style>
 
     <!-- Button Styles -->

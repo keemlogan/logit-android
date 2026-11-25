@@ -196,18 +196,6 @@ class PublishFragment : Fragment() {
                 "KR"
             }
 
-            val timedSpots = if (recording.spots.isEmpty()) {
-                emptyList()
-            } else if (recording.spots.size == 1) {
-                listOf(recording.spots[0].copy(time = recording.startedAt))
-            } else {
-                val duration = (recording.finishedAt - recording.startedAt).coerceAtLeast(1L)
-                recording.spots.mapIndexed { index, spot ->
-                    val time = recording.startedAt + (duration * index / (recording.spots.size - 1))
-                    spot.copy(time = time)
-                }
-            }
-
             val logEntry = LogEntry(
                 id = "log_${System.currentTimeMillis()}",
                 authorId = SampleUsers.ME.id,
@@ -217,7 +205,7 @@ class PublishFragment : Fragment() {
                 tags = tags,
                 countryCode = countryCode,
                 route = recording.points,
-                spots = timedSpots,
+                spots = recording.spots,
                 startedAt = recording.startedAt,
                 endedAt = recording.finishedAt,
                 distanceMeters = recording.distanceMeters,

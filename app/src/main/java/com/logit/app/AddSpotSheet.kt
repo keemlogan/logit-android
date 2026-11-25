@@ -22,7 +22,11 @@ import com.logit.app.data.model.Spot
 import com.logit.app.data.model.SpotType
 import com.logit.app.databinding.SheetAddSpotBinding
 import com.logit.app.log.LogSession
+import com.logit.app.log.NearbyNames
+import com.logit.app.log.SpotSuggestion
 import com.logit.app.ui.common.MapStyle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class AddSpotSheet : BottomSheetDialogFragment() {
 
@@ -117,9 +121,52 @@ class AddSpotSheet : BottomSheetDialogFragment() {
                 override fun onMarkerDragEnd(m: Marker) {
                     currentGeoPoint = GeoPoint(m.position.latitude, m.position.longitude)
                     binding.tvLocationHint.text = "Moved by hand. The spot is pinned here."
+                    loadSuggestions()
                 }
             })
         }
+
+        loadSuggestions()
+    }
+
+    private fun loadSuggestions() {
+        val binding = _binding ?: return
+        val chipGroup = binding.chipGroupSuggestions
+        chipGroup.removeAllViews()
+
+        val nearbySpots = NearbyNames.getNearbyPinnedSpots(currentGeoPoint)
+        val addedTitles = mutableSetOf<String>()
+
+        for (suggestion in nearbySpots) {
+            if (addedTitles.add(suggestion.title.lowercase())) {
+                addSuggestionChip(suggestion)
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val streetSuggestion = NearbyNames.getStreetNameSuggestion(requireContext(), currentGeoPoint)
+            if (streetSuggestion != null && addedTitles.add(streetSuggestion.title.lowercase())) {
+                if (_binding != null) {
+                    addSuggestionChip(streetSuggestion)
+                }
+            }
+        }
+    }
+
+    private fun addSuggestionChip(suggestion: SpotSuggestion) {
+        val binding = _binding ?: return
+        val chip = LayoutInflater.from(requireContext())
+            .inflate(R.layout.item_pill_chip, binding.chipGroupSuggestions, false) as com.google.android.material.chip.Chip
+        chip.id = View.generateViewId()
+        chip.text = suggestion.displayText
+        chip.isCheckable = true
+        chip.isCheckedIconVisible = false
+        chip.setOnClickListener {
+            binding.etTitle.setText(suggestion.title)
+            binding.etTitle.setSelection(suggestion.title.length)
+            chip.isChecked = true
+        }
+        binding.chipGroupSuggestions.addView(chip)
     }
 
     override fun onResume() {

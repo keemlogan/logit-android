@@ -106,4 +106,44 @@ object MapStyle {
 
         return BitmapDescriptorFactory.fromBitmap(bitmap)
     }
+
+    fun draggablePin(context: Context): BitmapDescriptor {
+        val density = context.resources.displayMetrics.density
+        val sizePx = (28f * density).toInt()
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        canvas.save()
+        canvas.translate(2f * density, 2f * density)
+        canvas.scale(density, density)
+
+        val path = android.graphics.Path().apply {
+            moveTo(12f, 1f)
+            cubicTo(6.5f, 1f, 2f, 5.5f, 2f, 11f)
+            cubicTo(2f, 16.5f, 12f, 24f, 12f, 24f)
+            cubicTo(12f, 24f, 22f, 16.5f, 22f, 11f)
+            cubicTo(22f, 5.5f, 17.5f, 1f, 12f, 1f)
+            close()
+        }
+
+        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.amber)
+            style = Paint.Style.FILL
+        }
+
+        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.navy)
+            style = Paint.Style.STROKE
+            strokeWidth = 2.5f
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
+        }
+
+        canvas.drawPath(path, fillPaint)
+        canvas.drawPath(path, strokePaint)
+
+        canvas.restore()
+
+        return BitmapDescriptorFactory.fromBitmap(bitmap)
+    }
 }

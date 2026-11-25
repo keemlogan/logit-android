@@ -3,11 +3,17 @@ package com.logit.app
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -27,6 +33,7 @@ import com.logit.app.log.SpotSuggestion
 import com.logit.app.ui.common.MapStyle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import java.io.File
 
 class AddSpotSheet : BottomSheetDialogFragment() {
 
@@ -37,6 +44,23 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     private var marker: Marker? = null
     private var currentGeoPoint: GeoPoint = LogSession.recording.value?.points?.lastOrNull()
         ?: GeoPoint(37.6254, 127.0731)
+
+    private var photoUri: Uri? = null
+    private var pendingCameraUri: Uri? = null
+
+    private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            photoUri = uri
+            updatePhotoUI()
+        }
+    }
+
+    private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        if (success && pendingCameraUri != null) {
+            photoUri = pendingCameraUri
+            updatePhotoUI()
+        }
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
@@ -60,6 +84,11 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        savedInstanceState?.let { bundle ->
+            photoUri = bundle.getParcelableCompat("photo_uri")
+            pendingCameraUri = bundle.getParcelableCompat("pending_camera_uri")
+        }
+
         binding.btnCancel.setOnClickListener {
             dismiss()
         }
@@ -79,7 +108,8 @@ class AddSpotSheet : BottomSheetDialogFragment() {
                     title = title,
                     location = currentGeoPoint,
                     type = spotType,
-                    note = note
+                    note = note,
+                    photoUrl = photoUri?.toString()
                 )
                 LogSession.addSpot(spot)
                 dismiss()
@@ -98,6 +128,25 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             )
             binding.btnAdd.setTextColor(textColor)
         }
+
+        binding.btnChoosePhoto.setOnClickListener {
+            pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+
+        binding.btnTakePhoto.setOnClickListener {
+            val photosDir = File(requireContext().cacheDir, "photos").apply { mkdirs() }
+            val photoFile = File(photosDir, "spot_${System.currentTimeMillis()}.jpg")
+            val authority = "${requireContext().packageName}.fileprovider"
+            pendingCameraUri = FileProvider.getUriForFile(requireContext(), authority, photoFile)
+            takePicture.launch(pendingCameraUri!!)
+        }
+
+        binding.btnRemovePhoto.setOnClickListener {
+            photoUri = null
+            updatePhotoUI()
+        }
+
+        updatePhotoUI()
 
         binding.mapView.onCreate(savedInstanceState)
         binding.mapView.getMapAsync { map ->
@@ -127,6 +176,34 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         }
 
         loadSuggestions()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable("photo_uri", photoUri)
+        outState.putParcelable("pending_camera_uri", pendingCameraUri)
+    }
+
+    private fun updatePhotoUI() {
+        val binding = _binding ?: return
+        if (photoUri != null) {
+            binding.layoutPhotoButtons.visibility = View.GONE
+            binding.layoutPhotoPreview.visibility = View.VISIBLE
+            binding.ivPhotoPreview.setImageURI(photoUri)
+        } else {
+            binding.layoutPhotoButtons.visibility = View.VISIBLE
+            binding.layoutPhotoPreview.visibility = View.GONE
+            binding.ivPhotoPreview.setImageURI(null)
+        }
+    }
+
+    private inline fun <reified T : Parcelable> Bundle.getParcelableCompat(key: String): T? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getParcelable(key, T::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            getParcelable(key) as? T
+        }
     }
 
     private fun loadSuggestions() {

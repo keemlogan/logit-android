@@ -1,5 +1,7 @@
 # AGENTS.md - Logit Android App Guidelines for Android Studio Agent Mode
 
+@./DESIGN.md
+
 This document outlines the architectural patterns, rules, package structures, and design guidelines for the Logit Android project. All AI agents and developers must adhere to these standards.
 
 ## Project Structure & Architecture

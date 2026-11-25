@@ -58,8 +58,7 @@
     </style>
 
     <style name="Widget.Logit.Button.Key.Round" parent="Widget.Logit.Button.Key">
-        <item name="shapeAppearance">@style/ShapeAppearance.Logit.Circle</item>
-        <item name="cornerRadius">0dp</item>
+        <item name="cornerRadius">42dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="android:padding">0dp</item>
@@ -73,8 +72,7 @@
         <item name="backgroundTint">@color/navy_soft</item>
         <item name="android:textColor">@color/navy</item>
         <item name="iconTint">@color/navy</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Logit.Circle</item>
-        <item name="cornerRadius">0dp</item>
+        <item name="cornerRadius">28dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="android:padding">0dp</item>

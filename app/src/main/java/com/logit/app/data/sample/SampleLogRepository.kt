@@ -19,6 +19,10 @@ class SampleLogRepository : LogRepository {
     override suspend fun log(id: String): LogEntry? {
         return SampleLogs.all.find { it.id == id }
     }
+
+    override suspend fun publish(log: LogEntry) {
+        SampleLogs.add(log)
+    }
 }
 
 object SampleLogs {
@@ -73,7 +77,7 @@ object SampleLogs {
         )
     }
 
-    val all: List<LogEntry> = listOf(
+    private val initialLogs: List<LogEntry> = listOf(
         // --- KOREA (9 logs: Seoul, Jeju, Busan) ---
         log(
             id = "kr-seoul-1",
@@ -288,4 +292,13 @@ object SampleLogs {
             saveCount = 0
         )
     )
+
+    private val mutableAll = initialLogs.toMutableList()
+
+    val all: List<LogEntry>
+        get() = mutableAll
+
+    fun add(log: LogEntry) {
+        mutableAll.add(0, log)
+    }
 }

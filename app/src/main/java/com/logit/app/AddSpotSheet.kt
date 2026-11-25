@@ -1,12 +1,14 @@
 package com.logit.app
 
 import android.app.Dialog
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -80,20 +82,34 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             }
         }
 
+        binding.btnAdd.isEnabled = false
+        binding.btnAdd.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_hint))
+
         binding.etTitle.doAfterTextChanged { text ->
-            binding.btnAdd.isEnabled = !text.isNullOrBlank()
+            val isEnabled = !text.isNullOrBlank()
+            binding.btnAdd.isEnabled = isEnabled
+            val textColor = ContextCompat.getColor(
+                requireContext(),
+                if (isEnabled) R.color.navy else R.color.navy_hint
+            )
+            binding.btnAdd.setTextColor(textColor)
         }
 
         binding.toggleGroupType.addOnButtonCheckedListener { _, checkedId, _ ->
             val buttons = listOf(binding.btnEat, binding.btnCafe, binding.btnDo, binding.btnSpot)
+            val whiteColor = ContextCompat.getColor(requireContext(), R.color.white)
+            val transparentColor = Color.TRANSPARENT
+            val navyColor = ContextCompat.getColor(requireContext(), R.color.navy)
+            val mutedColor = ContextCompat.getColor(requireContext(), R.color.navy_muted)
+
             for (btn in buttons) {
                 if (btn.id == checkedId) {
-                    btn.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white))
-                    btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy))
+                    ViewCompat.setBackgroundTintList(btn, ColorStateList.valueOf(whiteColor))
+                    btn.setTextColor(navyColor)
                     btn.elevation = 2f
                 } else {
-                    btn.setBackgroundColor(Color.TRANSPARENT)
-                    btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_muted))
+                    ViewCompat.setBackgroundTintList(btn, ColorStateList.valueOf(transparentColor))
+                    btn.setTextColor(mutedColor)
                     btn.elevation = 0f
                 }
             }

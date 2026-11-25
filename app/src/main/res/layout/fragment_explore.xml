@@ -44,12 +44,12 @@
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="10dp"
                 app:boxBackgroundColor="@color/white"
                 app:boxCornerRadiusBottomEnd="10dp"
                 app:boxCornerRadiusBottomStart="10dp"
@@ -65,7 +65,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:completionThreshold="1"
-                    android:inputType="text" />
+                    android:inputType="text"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldInput"
+                    android:textColor="@color/navy" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -79,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="6dp">
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/sortChips"
@@ -91,6 +93,8 @@
                     app:chipSpacingHorizontal="8dp"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
                     android:clipToPadding="false">
 
                     <com.google.android.material.chip.Chip
@@ -141,6 +145,8 @@
                     app:chipSpacingHorizontal="8dp"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
                     android:clipToPadding="false" />
             </HorizontalScrollView>
 

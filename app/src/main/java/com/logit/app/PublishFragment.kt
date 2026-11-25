@@ -1,5 +1,6 @@
 package com.logit.app
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,13 +8,22 @@ import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
+import com.logit.app.data.model.LogEntry
 import com.logit.app.data.model.Visibility
+import com.logit.app.data.sample.SampleLogRepository
+import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentPublishBinding
 import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.log.LogSession
 import com.logit.app.util.Format
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -23,6 +33,7 @@ class PublishFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var selectedVisibility = Visibility.FOLLOWERS
+    private val repository = SampleLogRepository()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -54,7 +65,7 @@ class PublishFragment : Fragment() {
         }
 
         binding.btnDiscard.setOnClickListener {
-            showDiscardDialog()
+            discardLog()
         }
 
         binding.btnAddSpot.setOnClickListener {
@@ -149,8 +160,99 @@ class PublishFragment : Fragment() {
     }
 
     private fun publishLog() {
+        val title = binding.etTitle.text.toString().trim()
+        if (title.isEmpty()) {
+            Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
+                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                .setTextColor(Color.WHITE)
+                .show()
+            return
+        }
+
+        val recording = LogSession.finished ?: return
+        val caption = binding.etCaption.text.toString().trim()
+
+        val tags = mutableListOf<String>()
+        for (i in 0 until binding.chipGroupTags.childCount) {
+            val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
+            if (chip?.isChecked == true) {
+                tags.add(chip.text.toString())
+            }
+        }
+
+        lifecycleScope.launch {
+            val firstPoint = recording.points.firstOrNull()
+            val countryCode = if (firstPoint != null) {
+                withContext(Dispatchers.IO) {
+                    try {
+                        val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
+                        val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
+                        addresses?.firstOrNull()?.countryCode ?: "KR"
+                    } catch (_: Exception) {
+                        "KR"
+                    }
+                }
+            } else {
+                "KR"
+            }
+
+            val timedSpots = if (recording.spots.isEmpty()) {
+                emptyList()
+            } else if (recording.spots.size == 1) {
+                listOf(recording.spots[0].copy(time = recording.startedAt))
+            } else {
+                val duration = (recording.finishedAt - recording.startedAt).coerceAtLeast(1L)
+                recording.spots.mapIndexed { index, spot ->
+                    val time = recording.startedAt + (duration * index / (recording.spots.size - 1))
+                    spot.copy(time = time)
+                }
+            }
+
+            val logEntry = LogEntry(
+                id = "log_${System.currentTimeMillis()}",
+                authorId = SampleUsers.ME.id,
+                authorName = SampleUsers.ME.displayName,
+                title = title,
+                caption = caption,
+                tags = tags,
+                countryCode = countryCode,
+                route = recording.points,
+                spots = timedSpots,
+                startedAt = recording.startedAt,
+                endedAt = recording.finishedAt,
+                distanceMeters = recording.distanceMeters,
+                visibility = selectedVisibility,
+                saveCount = 0,
+                createdAt = System.currentTimeMillis()
+            )
+
+            repository.publish(logEntry)
+            LogSession.finished = null
+
+            val fm = requireActivity().supportFragmentManager
+            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
+            (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
+
+            val visibilityName = when (selectedVisibility) {
+                Visibility.FRIENDS -> "Friends"
+                Visibility.FOLLOWERS -> "Followers"
+                Visibility.PUBLIC -> "Public"
+                Visibility.ONLY_ME -> "Only me"
+            }
+
+            Snackbar.make(requireActivity().findViewById(android.R.id.content), "Log posted · Visible to: $visibilityName", Snackbar.LENGTH_LONG)
+                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                .setTextColor(Color.WHITE)
+                .show()
+        }
+    }
+
+    private fun discardLog() {
         LogSession.finished = null
-        requireActivity().supportFragmentManager.popBackStack()
+        val fm = requireActivity().supportFragmentManager
+        fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        (requireActivity() as? MainActivity)?.selectTab(R.id.tabLog)
     }
 
     private fun showDiscardDialog() {
@@ -161,8 +263,7 @@ class PublishFragment : Fragment() {
             }
             .setPositiveButton("Discard") { dialog, _ ->
                 dialog.dismiss()
-                LogSession.finished = null
-                requireActivity().supportFragmentManager.popBackStack()
+                discardLog()
             }
             .show()
     }

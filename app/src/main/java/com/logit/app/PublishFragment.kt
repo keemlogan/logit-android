@@ -61,6 +61,10 @@ class PublishFragment : Fragment() {
             AddSpotSheet().show(parentFragmentManager, "AddSpotSheet")
         }
 
+        parentFragmentManager.setFragmentResultListener("add_spot_request", viewLifecycleOwner) { _, _ ->
+            updateSpotsUI()
+        }
+
         setupVisibilityRows()
 
         val recording = LogSession.finished
@@ -96,6 +100,7 @@ class PublishFragment : Fragment() {
         val recording = LogSession.finished ?: return
         binding.spotsContainer.removeAllViews()
 
+        binding.statDistance.value.text = Format.distance(recording.distanceMeters)
         binding.statSpots.value.text = recording.spots.size.toString()
         binding.routePreview.setRoute(recording.points, recording.spots.map { it.location })
 

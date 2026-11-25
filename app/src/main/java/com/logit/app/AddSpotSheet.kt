@@ -111,6 +111,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
                     photoUrl = photoUri?.toString()
                 )
                 LogSession.addSpot(spot)
+                parentFragmentManager.setFragmentResult("add_spot_request", Bundle())
                 dismiss()
             }
         }

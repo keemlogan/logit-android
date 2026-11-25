@@ -81,7 +81,7 @@ class ExploreFragment : Fragment() {
 
         binding.country.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) {
-                binding.country.post { binding.country.selectAll() }
+                binding.country.post { _binding?.country?.selectAll() }
             }
         }
 

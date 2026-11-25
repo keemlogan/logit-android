@@ -220,27 +220,47 @@
                     android:background="@color/line" />
 
                 <include
-                    android:id="@+id/metricPoints"
+                    android:id="@+id/metricSpots"
                     layout="@layout/view_metric"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1" />
             </LinearLayout>
 
-            <!-- Finish Button -->
-            <Button
-                android:id="@+id/btnFinish"
-                style="@style/Widget.Logit.Button.Soft.Round"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:layout_gravity="center_horizontal"
+            <!-- Buttons Row (Add spot + Finish) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Finish"
-                app:icon="@drawable/ic_stop"
-                app:iconGravity="top"
-                app:iconPadding="0dp"
-                app:iconSize="18dp"
-                app:iconTint="@color/navy" />
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnAddSpot"
+                    style="@style/Widget.Logit.Button.Key.Round"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:text="Add spot"
+                    android:textSize="13sp"
+                    app:icon="@drawable/ic_pin"
+                    app:iconGravity="top"
+                    app:iconPadding="0dp"
+                    app:iconSize="26dp" />
+
+                <Button
+                    android:id="@+id/btnFinish"
+                    style="@style/Widget.Logit.Button.Soft.Round"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="28dp"
+                    android:text="Finish"
+                    android:textSize="11sp"
+                    app:icon="@drawable/ic_stop"
+                    app:iconGravity="top"
+                    app:iconPadding="0dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/navy" />
+            </LinearLayout>
 
         </LinearLayout>
 

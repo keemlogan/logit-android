@@ -1,6 +1,7 @@
 package com.logit.app.log
 
 import com.logit.app.data.model.GeoPoint
+import com.logit.app.data.model.Spot
 import com.logit.app.util.distanceMeters
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -9,7 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 data class Recording(
     val startedAt: Long,
     val points: List<GeoPoint>,
-    val distanceMeters: Double
+    val distanceMeters: Double,
+    val spots: List<Spot> = emptyList()
 )
 
 object LogSession {
@@ -23,7 +25,8 @@ object LogSession {
         _recording.value = Recording(
             startedAt = System.currentTimeMillis(),
             points = emptyList(),
-            distanceMeters = 0.0
+            distanceMeters = 0.0,
+            spots = emptyList()
         )
     }
 
@@ -38,6 +41,13 @@ object LogSession {
         _recording.value = current.copy(
             points = newPoints,
             distanceMeters = current.distanceMeters + distanceDelta
+        )
+    }
+
+    fun addSpot(spot: Spot) {
+        val current = _recording.value ?: return
+        _recording.value = current.copy(
+            spots = current.spots + spot
         )
     }
 

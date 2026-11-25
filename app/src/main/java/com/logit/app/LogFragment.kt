@@ -218,7 +218,7 @@ class LogFragment : Fragment() {
             while (true) {
                 val recording = LogSession.recording.value
                 if (recording != null) {
-                    updateMetrics(recording.startedAt, recording.distanceMeters, recording.points.size)
+                    updateMetrics(recording.startedAt, recording.distanceMeters, recording.spots.size)
                 }
                 delay(1000L)
             }

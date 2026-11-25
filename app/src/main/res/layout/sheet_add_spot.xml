@@ -222,63 +222,35 @@
 
                     <Button
                         android:id="@+id/btnEat"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Logit.SegmentButton"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:insetLeft="0dp"
-                        android:insetRight="0dp"
-                        android:text="Eat"
-                        android:textAllCaps="false"
-                        android:textColor="@color/navy_muted"
-                        android:textSize="14sp" />
+                        android:text="Eat" />
 
                     <Button
                         android:id="@+id/btnCafe"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Logit.SegmentButton"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:insetLeft="0dp"
-                        android:insetRight="0dp"
-                        android:text="Café"
-                        android:textAllCaps="false"
-                        android:textColor="@color/navy_muted"
-                        android:textSize="14sp" />
+                        android:text="Café" />
 
                     <Button
                         android:id="@+id/btnDo"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Logit.SegmentButton"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:insetLeft="0dp"
-                        android:insetRight="0dp"
-                        android:text="Do"
-                        android:textAllCaps="false"
-                        android:textColor="@color/navy_muted"
-                        android:textSize="14sp" />
+                        android:text="Do" />
 
                     <Button
                         android:id="@+id/btnSpot"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Logit.SegmentButton"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:insetLeft="0dp"
-                        android:insetRight="0dp"
-                        android:text="Spot"
-                        android:textAllCaps="false"
-                        android:textColor="@color/navy_muted"
-                        android:textSize="14sp" />
+                        android:text="Spot" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
             </com.google.android.material.card.MaterialCardView>
 

@@ -1,7 +1,5 @@
 # DESIGN.md - Logit Design System & Architecture Specifications
 
-@./DESIGN.md
-
 ## Part 1: Screen Flow and Navigation
 
 ### Navigation Architecture
@@ -100,66 +98,78 @@
 ### 1. Explore
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=explore](https://logit-jet.vercel.app/?s=explore)
 - **Elements (Top to Bottom)**:
-  1. Header with Screen Title ("Explore") and search/globe action
-  2. Country / Region horizontal selector chips
-  3. Filter bar (Public logs filter)
-  4. Ranked Public Log Cards feed (Author info, title, distance, duration, stats, Save reaction, no dates)
+  1. Logo + "Explore" title
+  2. Country search field
+  3. "SORT" label
+  4. Sort chips (Lesser-known first, Latest, Fewest saves, Most saves)
+  5. Tag chips
+  6. Note row with count and Shuffle
+  7. Log cards
 
 ### 2. Feed
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=feed](https://logit-jet.vercel.app/?s=feed)
 - **Elements (Top to Bottom)**:
-  1. Header with Screen Title ("Feed")
-  2. Activity filter / status banner
-  3. Chronological Feed Cards (friend activity, public logs, route preview, Save reaction, no dates)
+  1. Navy peek bar "Logging · time" (only visible while recording)
+  2. Logo + "Feed" title
+  3. Log cards
+  4. "You're all caught up."
 
 ### 3. Log (Idle)
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=log](https://logit-jet.vercel.app/?s=log)
 - **Elements (Top to Bottom)**:
-  1. Header with Title and compass / settings
-  2. Map container view (`map_bg`) showing current location
-  3. Quick stats card (0.0 km, 0:00)
-  4. Amber Key Button ("Start Log") (`Widget.Logit.Button.Key`)
+  1. Full map with my location dot
+  2. "GPS ready" pill
+  3. Bottom panel with "New log" title
+  4. Two hint rows
+  5. Round amber Start button (`Widget.Logit.Button.Key.Round`)
 
 ### 4. Log (Tracking)
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=tracking](https://logit-jet.vercel.app/?s=tracking)
 - **Elements (Top to Bottom)**:
-  1. Live recording indicator banner with pulsing dot and active timer
-  2. Interactive RouteView map with navy route lines
-  3. Live metrics dashboard (Distance, Duration, Pace, Elevation)
-  4. Secondary action buttons (Add Spot, Pause/Resume)
-  5. Amber Key Button ("Finish Log") (`Widget.Logit.Button.Key`)
+  1. Map with navy route and numbered amber pins
+  2. "Logging" and "Feed" pills
+  3. Panel with Time, Distance, Spots stats
+  4. Round amber Add spot button in the middle
+  5. Soft round Finish button on the right (`Widget.Logit.Button.Soft.Round`)
 
-### 5. Add Spot Sheet
+### 5. Add Spot
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=add_spot](https://logit-jet.vercel.app/?s=add_spot)
 - **Elements (Top to Bottom)**:
-  1. Bottom Sheet Header ("Add Spot" with drag handle)
-  2. Nearby Name Suggestion Pill Chips (`Widget.Logit.Chip.Pill` with 16dp corners)
-  3. Spot Title / Note input field (`TextAppearance.Logit.FieldInput`)
-  4. Category selector chips / buttons
-  5. Primary Button ("Save Spot") (`Widget.Logit.Button.Primary`)
+  1. Header row: Cancel · Add spot · Add
+  2. Title field with suggestion pills under it
+  3. Location field with mini map and amber pin
+  4. "OPTIONAL · SKIP ANY OF THESE" label/divider
+  5. Type segments (Eat, Café, Do, Spot)
+  6. One line field / notes
 
 ### 6. Publish
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=publish](https://logit-jet.vercel.app/?s=publish)
 - **Elements (Top to Bottom)**:
-  1. Screen Title ("Publish Log") & back navigation
-  2. Route map preview snapshot & summary stats
-  3. Title input field
-  4. Description / notes input field
-  5. Visibility selector (Public / Private toggle)
-  6. Amber Key Button ("Publish") (`Widget.Logit.Button.Key`)
+  1. Route preview map
+  2. Summary stats
+  3. Title field
+  4. Caption field
+  5. Tag chips
+  6. Visibility rows (default Followers)
+  7. Spots list
+  8. Amber "Publish log" button (`Widget.Logit.Button.Key`) & "Discard log" ghost button
 
 ### 7. Log Detail
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=detail](https://logit-jet.vercel.app/?s=detail)
 - **Elements (Top to Bottom)**:
-  1. Header bar with back action & author profile
-  2. Route map view with navy route line
-  3. Key statistics summary row (Distance, Duration, Pace)
-  4. Spots & highlights timeline
-  5. Save reaction button & interaction bar (no likes, no dates)
+  1. Hero map with back and share buttons
+  2. Author row
+  3. Title
+  4. Caption
+  5. Stats row
+  6. Save button
+  7. Spot timeline
 
 ### 8. Profile
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=profile](https://logit-jet.vercel.app/?s=profile)
 - **Elements (Top to Bottom)**:
-  1. User Header (Avatar, name, handle, followers count)
-  2. Tab segment selector (My Logs, Saved)
-  3. User's Log Cards list (saved items / public logs, no dates)
+  1. Avatar
+  2. Name and handle
+  3. Follow button
+  4. Stats overview
+  5. The person's logs list

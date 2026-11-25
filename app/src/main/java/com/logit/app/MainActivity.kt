@@ -163,7 +163,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun selectTab(tabId: Int) {
+    internal fun selectTab(tabId: Int) {
         currentTabId = tabId
         binding.tabExplore.isSelected = (tabId == R.id.tabExplore)
         binding.tabLog.isSelected = (tabId == R.id.tabLog)

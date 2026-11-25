@@ -3,6 +3,7 @@ package com.logit.app
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,10 +15,18 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.Polyline
+import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.snackbar.Snackbar
+import com.logit.app.data.model.GeoPoint
 import com.logit.app.databinding.FragmentLogBinding
 import com.logit.app.log.LocationService
 import com.logit.app.log.LogSession
+import com.logit.app.log.Recording
 import com.logit.app.util.Format
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -30,6 +39,9 @@ class LogFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var timerJob: Job? = null
+    private var googleMap: GoogleMap? = null
+    private var polyline: Polyline? = null
+    private var lastRecordedPoint: GeoPoint? = null
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -63,8 +75,22 @@ class LogFragment : Fragment() {
         }
 
         binding.btnFinish.setOnClickListener {
+            val recording = LogSession.recording.value
+            lastRecordedPoint = recording?.points?.lastOrNull() ?: lastRecordedPoint
             LocationService.stop(requireContext())
             LogSession.stop()
+        }
+
+        binding.pillFeed.setOnClickListener {
+            (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
+        }
+
+        val mapFragment = childFragmentManager.findFragmentById(R.id.map) as? SupportMapFragment
+        mapFragment?.getMapAsync { map ->
+            googleMap = map
+            map.uiSettings.isMapToolbarEnabled = false
+            map.uiSettings.isZoomControlsEnabled = false
+            renderMapAndPills(LogSession.recording.value)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -80,8 +106,64 @@ class LogFragment : Fragment() {
                         binding.recordingPanel.visibility = View.GONE
                         binding.idlePanel.visibility = View.VISIBLE
                     }
+                    renderMapAndPills(recording)
                 }
             }
+        }
+    }
+
+    private fun renderMapAndPills(recording: Recording?) {
+        val map = googleMap ?: return
+        if (recording != null) {
+            updatePills(true)
+            val points = recording.points
+            if (points.isNotEmpty()) {
+                val latLngs = points.map { LatLng(it.lat, it.lng) }
+                if (polyline == null) {
+                    polyline = map.addPolyline(
+                        PolylineOptions()
+                            .addAll(latLngs)
+                            .color(ContextCompat.getColor(requireContext(), R.color.navy))
+                            .width(12f)
+                    )
+                } else {
+                    polyline?.points = latLngs
+                }
+                val latest = points.last()
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latest.lat, latest.lng), 16f))
+            }
+        } else {
+            updatePills(false)
+            if (polyline != null) {
+                polyline?.remove()
+                polyline = null
+            }
+            val target = lastRecordedPoint?.let { LatLng(it.lat, it.lng) } ?: LatLng(37.6254, 127.0731)
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, 16f))
+        }
+    }
+
+    private fun updatePills(isRecording: Boolean) {
+        if (isRecording) {
+            binding.pillStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.navy))
+            binding.pillStatusText.text = "Logging"
+            binding.pillStatusText.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+            val dotDrawable = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(ContextCompat.getColor(requireContext(), R.color.amber))
+            }
+            binding.pillStatusDot.background = dotDrawable
+            binding.pillFeed.visibility = View.VISIBLE
+        } else {
+            binding.pillStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white))
+            binding.pillStatusText.text = "GPS ready"
+            binding.pillStatusText.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy))
+            val dotDrawable = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(ContextCompat.getColor(requireContext(), R.color.navy))
+            }
+            binding.pillStatusDot.background = dotDrawable
+            binding.pillFeed.visibility = View.GONE
         }
     }
 
@@ -148,6 +230,9 @@ class LogFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         stopTimer()
+        polyline?.remove()
+        polyline = null
+        googleMap = null
         _binding = null
     }
 }

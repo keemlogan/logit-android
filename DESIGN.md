@@ -115,7 +115,7 @@
   4. "You're all caught up."
 
 ### 3. Log (Idle)
-- **Prototype Link**: [https://logit-jet.vercel.app/?s=log](https://logit-jet.vercel.app/?s=log)
+- **Prototype Link**: [https://logit-jet.vercel.app/?s=start](https://logit-jet.vercel.app/?s=start)
 - **Elements (Top to Bottom)**:
   1. Full map with my location dot
   2. "GPS ready" pill
@@ -124,7 +124,7 @@
   5. Round amber Start button (`Widget.Logit.Button.Key.Round`)
 
 ### 4. Log (Tracking)
-- **Prototype Link**: [https://logit-jet.vercel.app/?s=tracking](https://logit-jet.vercel.app/?s=tracking)
+- **Prototype Link**: [https://logit-jet.vercel.app/?s=track](https://logit-jet.vercel.app/?s=track)
 - **Elements (Top to Bottom)**:
   1. Map with navy route and numbered amber pins
   2. "Logging" and "Feed" pills
@@ -133,7 +133,7 @@
   5. Soft round Finish button on the right (`Widget.Logit.Button.Soft.Round`)
 
 ### 5. Add Spot
-- **Prototype Link**: [https://logit-jet.vercel.app/?s=add_spot](https://logit-jet.vercel.app/?s=add_spot)
+- **Prototype Link**: [https://logit-jet.vercel.app/?s=addspot](https://logit-jet.vercel.app/?s=addspot)
 - **Elements (Top to Bottom)**:
   1. Header row: Cancel · Add spot · Add
   2. Title field with suggestion pills under it
@@ -155,7 +155,7 @@
   8. Amber "Publish log" button (`Widget.Logit.Button.Key`) & "Discard log" ghost button
 
 ### 7. Log Detail
-- **Prototype Link**: [https://logit-jet.vercel.app/?s=detail](https://logit-jet.vercel.app/?s=detail)
+- **Prototype Link**: [https://logit-jet.vercel.app/?s=log](https://logit-jet.vercel.app/?s=log)
 - **Elements (Top to Bottom)**:
   1. Hero map with back and share buttons
   2. Author row

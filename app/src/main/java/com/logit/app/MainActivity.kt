@@ -1,12 +1,24 @@
 package com.logit.app
 
+import android.animation.ObjectAnimator
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.logit.app.databinding.ActivityMainBinding
+import com.logit.app.log.LogSession
 import com.logit.app.ui.explore.ExploreFragment
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -18,6 +30,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var profileFragment: ProfileFragment
 
     private var currentTabId = R.id.tabExplore
+
+    private var liveAnim: ObjectAnimator? = null
+    private var liveTimerJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +58,8 @@ class MainActivity : AppCompatActivity() {
                 .hide(profileFragment)
                 .show(exploreFragment)
                 .commit()
-            selectTab(R.id.tabExplore)
+            val initialTab = if (LogSession.isRecording) R.id.tabLog else R.id.tabExplore
+            selectTab(initialTab)
         } else {
             currentTabId = savedInstanceState.getInt(KEY_SELECTED_TAB, R.id.tabExplore)
             selectTab(currentTabId)
@@ -53,11 +69,78 @@ class MainActivity : AppCompatActivity() {
         binding.tabLog.setOnClickListener { selectTab(R.id.tabLog) }
         binding.tabFeed.setOnClickListener { selectTab(R.id.tabFeed) }
         binding.tabProfile.setOnClickListener { selectTab(R.id.tabProfile) }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                LogSession.recording.collect { recording ->
+                    if (recording != null) {
+                        binding.logButtonIcon.visibility = View.GONE
+                        binding.logButtonLive.visibility = View.VISIBLE
+                        val px9 = (9 * resources.displayMetrics.density).toInt()
+                        binding.logButton.setPadding(px9, binding.logButton.paddingTop, px9, binding.logButton.paddingBottom)
+                        binding.logButton.updateLayoutParams {
+                            width = ViewGroup.LayoutParams.WRAP_CONTENT
+                        }
+                        startLiveAnimation()
+                        startLiveTimer(recording.startedAt)
+                    } else {
+                        stopLiveTimer()
+                        stopLiveAnimation()
+                        binding.logButtonLive.visibility = View.GONE
+                        binding.logButtonIcon.visibility = View.VISIBLE
+                        binding.logButton.setPadding(0, binding.logButton.paddingTop, 0, binding.logButton.paddingBottom)
+                        binding.logButton.updateLayoutParams {
+                            width = (46 * resources.displayMetrics.density).toInt()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_SELECTED_TAB, currentTabId)
+    }
+
+    private fun startLiveAnimation() {
+        if (liveAnim == null) {
+            liveAnim = ObjectAnimator.ofFloat(binding.liveDot, View.ALPHA, 1f, 0.3f, 1f).apply {
+                duration = 1100L
+                repeatCount = ObjectAnimator.INFINITE
+            }
+        }
+        if (liveAnim?.isRunning == false) {
+            liveAnim?.start()
+        }
+    }
+
+    private fun stopLiveAnimation() {
+        liveAnim?.cancel()
+        binding.liveDot.alpha = 1f
+    }
+
+    private fun startLiveTimer(startedAt: Long) {
+        liveTimerJob?.cancel()
+        liveTimerJob = lifecycleScope.launch {
+            while (true) {
+                val elapsedMillis = System.currentTimeMillis() - startedAt
+                binding.liveTime.text = formatHm(elapsedMillis)
+                delay(1000L)
+            }
+        }
+    }
+
+    private fun stopLiveTimer() {
+        liveTimerJob?.cancel()
+        liveTimerJob = null
+    }
+
+    private fun formatHm(millis: Long): String {
+        val totalMinutes = (millis / 60000).coerceAtLeast(0)
+        val hours = totalMinutes / 60
+        val minutes = totalMinutes % 60
+        return String.format(Locale.US, "%d:%02d", hours, minutes)
     }
 
     private fun applySystemBarInsets() {

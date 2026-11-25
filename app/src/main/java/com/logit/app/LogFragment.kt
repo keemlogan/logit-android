@@ -22,6 +22,7 @@ import com.logit.app.util.Format
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class LogFragment : Fragment() {
 
@@ -131,9 +132,17 @@ class LogFragment : Fragment() {
 
     private fun updateMetrics(startedAt: Long, distanceMeters: Double, pointsCount: Int) {
         val elapsedMillis = System.currentTimeMillis() - startedAt
-        binding.metricTime.metricValue.text = Format.duration(elapsedMillis)
+        binding.metricTime.metricValue.text = formatHms(elapsedMillis)
         binding.metricDistance.metricValue.text = Format.distance(distanceMeters)
         binding.metricPoints.metricValue.text = pointsCount.toString()
+    }
+
+    private fun formatHms(millis: Long): String {
+        val totalSeconds = (millis / 1000).coerceAtLeast(0)
+        val hours = totalSeconds / 3600
+        val minutes = (totalSeconds % 3600) / 60
+        val seconds = totalSeconds % 60
+        return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
     }
 
     override fun onDestroyView() {

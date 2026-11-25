@@ -38,7 +38,7 @@
             android:textAppearance="@style/TextAppearance.Logit.NavTitle" />
 
         <Button
-            android:id="@+id/btnPublish"
+            android:id="@+id/btnPublishTop"
             style="@style/Widget.Logit.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
@@ -60,7 +60,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
 
             <com.logit.app.ui.common.RouteView
                 android:id="@+id/routePreview"
@@ -74,7 +75,6 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
-                android:layout_marginBottom="24dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -103,6 +103,226 @@
                 <include
                     android:id="@+id/statSpots"
                     layout="@layout/view_stat" />
+
+            </LinearLayout>
+
+            <!-- Form Container with 16dp side margins -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical">
+
+                <!-- TITLE -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TITLE"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
+
+                <EditText
+                    android:id="@+id/etTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@null"
+                    android:inputType="text"
+                    android:text="Afternoon walk"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldInput"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="8dp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- CAPTION -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CAPTION"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
+
+                <EditText
+                    android:id="@+id/etCaption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@null"
+                    android:hint="What made this day worth it?"
+                    android:inputType="textMultiLine"
+                    android:lines="2"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldInput"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="8dp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- TAGS -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TAGS"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupTags"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="4dp"
+                    app:selectionRequired="false"
+                    app:singleSelection="false">
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Logit.Chip.Soft"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Food" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Logit.Chip.Soft"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cafe" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Logit.Chip.Soft"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nature" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Logit.Chip.Soft"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Heritage" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Logit.Chip.Soft"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Night" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Logit.Chip.Soft"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Rainy day" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- WHO CAN SEE THIS LOG -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="WHO CAN SEE THIS LOG"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
+                    android:layout_marginBottom="4dp" />
+
+                <include
+                    android:id="@+id/rowFriends"
+                    layout="@layout/item_visibility_row" />
+
+                <include
+                    android:id="@+id/rowFollowers"
+                    layout="@layout/item_visibility_row" />
+
+                <include
+                    android:id="@+id/rowPublic"
+                    layout="@layout/item_visibility_row" />
+
+                <include
+                    android:id="@+id/rowOnlyMe"
+                    layout="@layout/item_visibility_row" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- SPOTS -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SPOTS"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
+                    android:layout_marginBottom="4dp" />
+
+                <LinearLayout
+                    android:id="@+id/spotsContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <!-- Add a spot row -->
+                <LinearLayout
+                    android:id="@+id/btnAddSpot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_plus"
+                        android:tint="@color/navy"
+                        android:contentDescription="@null"
+                        tools:ignore="UseAppTint" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:text="Add a spot"
+                        android:textAppearance="@style/TextAppearance.Logit.Name" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="24dp" />
+
+                <!-- Bottom Buttons -->
+                <Button
+                    android:id="@+id/btnPublish"
+                    style="@style/Widget.Logit.Button.Key"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="Publish log" />
+
+                <Button
+                    android:id="@+id/btnDiscard"
+                    style="@style/Widget.Logit.Button.Ghost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Discard log" />
 
             </LinearLayout>
 

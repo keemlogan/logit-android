@@ -5,9 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.logit.app.data.model.Visibility
 import com.logit.app.databinding.FragmentPublishBinding
+import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.log.LogSession
 import com.logit.app.util.Format
 import java.util.Locale
@@ -17,6 +21,8 @@ class PublishFragment : Fragment() {
 
     private var _binding: FragmentPublishBinding? = null
     private val binding get() = _binding!!
+
+    private var selectedVisibility = Visibility.FOLLOWERS
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -39,10 +45,23 @@ class PublishFragment : Fragment() {
             showDiscardDialog()
         }
 
-        binding.btnPublish.setOnClickListener {
-            LogSession.finished = null
-            requireActivity().supportFragmentManager.popBackStack()
+        binding.btnPublishTop.setOnClickListener {
+            publishLog()
         }
+
+        binding.btnPublish.setOnClickListener {
+            publishLog()
+        }
+
+        binding.btnDiscard.setOnClickListener {
+            showDiscardDialog()
+        }
+
+        binding.btnAddSpot.setOnClickListener {
+            AddSpotSheet().show(parentFragmentManager, "AddSpotSheet")
+        }
+
+        setupVisibilityRows()
 
         val recording = LogSession.finished
         if (recording != null) {
@@ -64,6 +83,69 @@ class PublishFragment : Fragment() {
             binding.statSpots.value.text = recording.spots.size.toString()
             binding.statSpots.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
         }
+
+        updateSpotsUI()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateSpotsUI()
+    }
+
+    private fun updateSpotsUI() {
+        val recording = LogSession.finished ?: return
+        binding.spotsContainer.removeAllViews()
+
+        binding.statSpots.value.text = recording.spots.size.toString()
+        binding.routePreview.setRoute(recording.points, recording.spots.map { it.location })
+
+        recording.spots.forEachIndexed { index, spot ->
+            val spotBinding = ItemPublishSpotBinding.inflate(layoutInflater, binding.spotsContainer, false)
+            spotBinding.tvSpotTitle.text = "${index + 1}. ${spot.title}"
+
+            val typeStr = spot.type?.name?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Spot"
+            val metaStr = if (!spot.note.isNullOrEmpty()) "$typeStr · ${spot.note}" else typeStr
+            spotBinding.tvSpotMeta.text = metaStr
+
+            if (!spot.photoUrl.isNullOrEmpty()) {
+                spotBinding.ivSpotPhoto.load(spot.photoUrl) {
+                    crossfade(true)
+                }
+            } else {
+                spotBinding.ivSpotPhoto.setImageResource(R.drawable.ic_pin)
+                spotBinding.ivSpotPhoto.setColorFilter(ContextCompat.getColor(requireContext(), R.color.navy))
+            }
+
+            binding.spotsContainer.addView(spotBinding.root)
+        }
+    }
+
+    private fun setupVisibilityRows() {
+        val rows = listOf(
+            Triple(binding.rowFriends, Visibility.FRIENDS, Triple("Friends", "People you follow each other with", R.drawable.ic_users)),
+            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple("Followers", "Anyone who follows you", R.drawable.ic_user)),
+            Triple(binding.rowPublic, Visibility.PUBLIC, Triple("Public", "Everyone, and shown in Explore", R.drawable.ic_globe)),
+            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple("Only me", "Just you", R.drawable.ic_lock))
+        )
+
+        rows.forEach { (row, visibility, data) ->
+            row.tvName.text = data.first
+            row.tvDescription.text = data.second
+            row.ivIcon.setImageResource(data.third)
+            row.ivRadio.isSelected = (visibility == selectedVisibility)
+
+            row.root.setOnClickListener {
+                selectedVisibility = visibility
+                rows.forEach { (r, v, _) ->
+                    r.ivRadio.isSelected = (v == selectedVisibility)
+                }
+            }
+        }
+    }
+
+    private fun publishLog() {
+        LogSession.finished = null
+        requireActivity().supportFragmentManager.popBackStack()
     }
 
     private fun showDiscardDialog() {

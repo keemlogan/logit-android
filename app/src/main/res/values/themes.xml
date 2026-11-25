@@ -65,6 +65,18 @@
         <item name="materialThemeOverlay">@style/ThemeOverlay.Logit.ChipPill</item>
     </style>
 
+    <style name="Widget.Logit.Chip.Soft" parent="Widget.Material3.Chip.Filter">
+        <item name="chipMinHeight">32dp</item>
+        <item name="chipCornerRadius">10dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipBackgroundColor">@color/chip_soft_bg</item>
+        <item name="android:textColor">@color/chip_soft_text</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textFontWeight" tools:ignore="NewApi">500</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+    </style>
+
     <!-- Button Styles -->
     <style name="Widget.Logit.Button.Key" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/key_button_bg</item>

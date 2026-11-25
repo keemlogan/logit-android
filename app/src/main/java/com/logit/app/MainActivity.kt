@@ -165,11 +165,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun push(fragment: Fragment) {
+        val currentTabFragment = when (currentTabId) {
+            R.id.tabExplore -> exploreFragment
+            R.id.tabLog -> logFragment
+            R.id.tabFeed -> feedFragment
+            R.id.tabProfile -> profileFragment
+            else -> exploreFragment
+        }
         supportFragmentManager.beginTransaction()
-            .hide(exploreFragment)
-            .hide(logFragment)
-            .hide(feedFragment)
-            .hide(profileFragment)
+            .hide(currentTabFragment)
             .add(R.id.fragmentContainer, fragment)
             .addToBackStack(null)
             .commit()

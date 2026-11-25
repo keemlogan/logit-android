@@ -11,6 +11,7 @@ local.properties
 # Secrets and keys
 secrets.properties
 google-services.json
+mcp.json
 keys/
 .kotlin/
 

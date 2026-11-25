@@ -19,14 +19,16 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.Marker
+import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.Polyline
-import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.snackbar.Snackbar
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.databinding.FragmentLogBinding
 import com.logit.app.log.LocationService
 import com.logit.app.log.LogSession
 import com.logit.app.log.Recording
+import com.logit.app.ui.common.MapStyle
 import com.logit.app.util.Format
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -41,6 +43,7 @@ class LogFragment : Fragment() {
     private var timerJob: Job? = null
     private var googleMap: GoogleMap? = null
     private var polyline: Polyline? = null
+    private var meMarker: Marker? = null
     private var lastRecordedPoint: GeoPoint? = null
 
     private val permissionLauncher = registerForActivityResult(
@@ -118,25 +121,36 @@ class LogFragment : Fragment() {
             updatePills(true)
             val points = recording.points
             if (points.isNotEmpty()) {
-                val latLngs = points.map { LatLng(it.lat, it.lng) }
+                val routeOptions = MapStyle.routeLine(requireContext(), points)
                 if (polyline == null) {
-                    polyline = map.addPolyline(
-                        PolylineOptions()
-                            .addAll(latLngs)
-                            .color(ContextCompat.getColor(requireContext(), R.color.navy))
-                            .width(12f)
-                    )
+                    polyline = map.addPolyline(routeOptions)
                 } else {
-                    polyline?.points = latLngs
+                    polyline?.points = routeOptions.points
                 }
                 val latest = points.last()
-                map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latest.lat, latest.lng), 16f))
+                val latestLatLng = LatLng(latest.lat, latest.lng)
+                if (meMarker == null) {
+                    meMarker = map.addMarker(
+                        MarkerOptions()
+                            .position(latestLatLng)
+                            .icon(MapStyle.meDot(requireContext()))
+                            .anchor(0.5f, 0.5f)
+                            .flat(true)
+                    )
+                } else {
+                    meMarker?.position = latestLatLng
+                }
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(latestLatLng, 16f))
             }
         } else {
             updatePills(false)
             if (polyline != null) {
                 polyline?.remove()
                 polyline = null
+            }
+            if (meMarker != null) {
+                meMarker?.remove()
+                meMarker = null
             }
             val target = lastRecordedPoint?.let { LatLng(it.lat, it.lng) } ?: LatLng(37.6254, 127.0731)
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, 16f))
@@ -232,6 +246,8 @@ class LogFragment : Fragment() {
         stopTimer()
         polyline?.remove()
         polyline = null
+        meMarker?.remove()
+        meMarker = null
         googleMap = null
         _binding = null
     }

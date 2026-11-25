@@ -46,6 +46,39 @@
         android:layout_height="1dp"
         android:background="@color/line" />
 
+    <!-- Full-width 200dp ImageView photoPreview at the very top under nav row -->
+    <RelativeLayout
+        android:id="@+id/layoutPhotoPreview"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivPhotoPreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/btnRemovePhoto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
+            android:layout_margin="10dp"
+            android:background="@drawable/bg_remove_pill"
+            android:text="Remove photo"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:clickable="true"
+            android:focusable="true" />
+    </RelativeLayout>
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -276,7 +309,7 @@
                 android:layout_height="1dp"
                 android:background="@color/line" />
 
-            <!-- Photo Row -->
+            <!-- Photo Field Row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -296,75 +329,99 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
+            <!-- Horizontal row of 52dp tiles with 8dp corners and 8dp gaps -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:layout_marginBottom="12dp">
 
-                <!-- Buttons container when no photo -->
-                <LinearLayout
-                    android:id="@+id/layoutPhotoButtons"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="8dp">
+                <!-- Camera Tile -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardCamera"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="8dp"
+                    app:cardBackgroundColor="@color/navy_soft"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp"
+                    android:clickable="true"
+                    android:focusable="true">
 
-                    <Button
-                        android:id="@+id/btnChoosePhoto"
-                        style="@style/Widget.Logit.Button.Outlined"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="Choose photo" />
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_camera"
+                        android:contentDescription="@null" />
+                </com.google.android.material.card.MaterialCardView>
 
-                    <Button
-                        android:id="@+id/btnTakePhoto"
-                        style="@style/Widget.Logit.Button.Outlined"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:text="Take photo" />
-                </LinearLayout>
+                <!-- Gallery Tile -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardGallery"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="8dp"
+                    app:cardBackgroundColor="@color/navy_soft"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp"
+                    android:clickable="true"
+                    android:focusable="true">
 
-                <!-- Preview container when photo selected -->
-                <RelativeLayout
-                    android:id="@+id/layoutPhotoPreview"
-                    android:layout_width="match_parent"
-                    android:layout_height="120dp"
-                    android:layout_marginTop="8dp"
-                    android:visibility="gone">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_grid"
+                        android:contentDescription="@null" />
+                </com.google.android.material.card.MaterialCardView>
 
-                    <com.google.android.material.card.MaterialCardView
+                <!-- Chosen Photo Tile (visible when photo present, 2dp navy border) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardChosenPhoto"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="8dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/map_bg"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/navy"
+                    app:strokeWidth="2dp">
+
+                    <ImageView
+                        android:id="@+id/ivChosenPhotoThumb"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        app:cardBackgroundColor="@color/map_bg"
-                        app:cardCornerRadius="10dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/line"
-                        app:strokeWidth="1dp">
+                        android:scaleType="centerCrop"
+                        android:contentDescription="@null" />
+                </com.google.android.material.card.MaterialCardView>
 
-                        <ImageView
-                            android:id="@+id/ivPhotoPreview"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop" />
-                    </com.google.android.material.card.MaterialCardView>
+                <!-- None Tile -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardNone"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    app:cardBackgroundColor="@color/navy_soft"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp"
+                    android:clickable="true"
+                    android:focusable="true">
 
-                    <Button
-                        android:id="@+id/btnRemovePhoto"
-                        style="@style/Widget.Logit.Button.Soft.Round"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:layout_alignParentTop="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_margin="8dp"
-                        android:text="✕" />
-                </RelativeLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="None"
+                        android:textColor="@color/navy_muted"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium" />
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <View

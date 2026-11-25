@@ -44,6 +44,11 @@
         <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
+    <style name="Widget.Logit.Chip.Pill" parent="Widget.Logit.Chip">
+        <item name="chipCornerRadius">16dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
     <!-- Button Styles -->
     <style name="Widget.Logit.Button.Key" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/key_button_bg</item>

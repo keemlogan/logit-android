@@ -59,8 +59,14 @@
 
     <style name="Widget.Logit.Button.Key.Round" parent="Widget.Logit.Button.Key">
         <item name="shapeAppearance">@style/ShapeAppearance.Logit.Circle</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
     </style>
 
     <style name="Widget.Logit.Button.Soft.Round" parent="Widget.Material3.Button">
@@ -68,11 +74,18 @@
         <item name="android:textColor">@color/navy</item>
         <item name="iconTint">@color/navy</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Logit.Circle</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">11sp</item>
+        <item name="iconPadding">2dp</item>
     </style>
 
     <style name="Widget.Logit.Button.Primary" parent="Widget.Material3.Button">

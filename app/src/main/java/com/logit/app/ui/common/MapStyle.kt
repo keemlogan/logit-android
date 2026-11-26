@@ -80,6 +80,69 @@ object MapStyle {
         return BitmapDescriptorFactory.fromBitmap(bitmap)
     }
 
+    fun photoPin(context: Context, bitmap: Bitmap, number: Int): BitmapDescriptor {
+        val density = context.resources.displayMetrics.density
+        val canvasSize = (44f * density).toInt()
+        val outBitmap = Bitmap.createBitmap(canvasSize, canvasSize, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(outBitmap)
+
+        val cx = 21f * density
+        val cy = 21f * density
+        val photoRadius = 18f * density
+        val borderWidth = 2.5f * density
+        val totalRadius = photoRadius + borderWidth
+
+        // 1. Draw white border circle (2.5dp)
+        val whitePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(cx, cy, totalRadius, whitePaint)
+
+        // 2. Draw 36dp circular photo
+        val scaledBitmap = Bitmap.createScaledBitmap(bitmap, (photoRadius * 2).toInt(), (photoRadius * 2).toInt(), true)
+        val shader = android.graphics.BitmapShader(scaledBitmap, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
+        val photoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.shader = shader
+        }
+        canvas.save()
+        canvas.translate(cx - photoRadius, cy - photoRadius)
+        canvas.drawCircle(photoRadius, photoRadius, photoRadius, photoPaint)
+        canvas.restore()
+
+        // 3. Draw 17dp amber number badge at bottom right with 1.5dp navy outline and bold navy number
+        val badgeRadius = 8.5f * density
+        val badgeCx = cx + photoRadius * 0.707f
+        val badgeCy = cy + photoRadius * 0.707f
+
+        val amberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.amber)
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(badgeCx, badgeCy, badgeRadius, amberPaint)
+
+        val navyStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.navy)
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f * density
+        }
+        canvas.drawCircle(badgeCx, badgeCy, badgeRadius, navyStrokePaint)
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(context, R.color.navy)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, context.resources.displayMetrics)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        val textBounds = android.graphics.Rect()
+        val textStr = number.toString()
+        textPaint.getTextBounds(textStr, 0, textStr.length, textBounds)
+        val textY = badgeCy + (textBounds.height() / 2f) - textBounds.bottom
+        canvas.drawText(textStr, badgeCx, textY, textPaint)
+
+        return BitmapDescriptorFactory.fromBitmap(outBitmap)
+    }
+
     fun meDot(context: Context): BitmapDescriptor {
         val density = context.resources.displayMetrics.density
         val size = (18f * density).toInt()

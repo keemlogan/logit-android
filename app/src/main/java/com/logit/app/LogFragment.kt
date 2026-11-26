@@ -2,7 +2,10 @@ package com.logit.app
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -15,6 +18,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import coil.request.ImageRequest
+import coil.request.SuccessResult
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.SupportMapFragment
@@ -152,14 +157,40 @@ class LogFragment : Fragment() {
             spots.forEachIndexed { index, spot ->
                 if (!spotMarkers.containsKey(spot.id)) {
                     val latLng = LatLng(spot.location.lat, spot.location.lng)
-                    val marker = map.addMarker(
-                        MarkerOptions()
-                            .position(latLng)
-                            .icon(MapStyle.spotPin(requireContext(), index + 1))
-                            .anchor(0.5f, 0.5f)
-                    )
-                    if (marker != null) {
-                        spotMarkers[spot.id] = marker
+                    val spotId = spot.id
+                    val photoUrl = spot.photoUrl
+                    val number = index + 1
+
+                    if (!photoUrl.isNullOrEmpty()) {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val bitmap = loadBitmapWithCoil(requireContext(), photoUrl, 36f)
+                            if (_binding != null && googleMap != null && !spotMarkers.containsKey(spotId)) {
+                                val icon = if (bitmap != null) {
+                                    MapStyle.photoPin(requireContext(), bitmap, number)
+                                } else {
+                                    MapStyle.spotPin(requireContext(), number)
+                                }
+                                val marker = googleMap?.addMarker(
+                                    MarkerOptions()
+                                        .position(latLng)
+                                        .icon(icon)
+                                        .anchor(0.5f, 0.5f)
+                                )
+                                if (marker != null) {
+                                    spotMarkers[spotId] = marker
+                                }
+                            }
+                        }
+                    } else {
+                        val marker = googleMap?.addMarker(
+                            MarkerOptions()
+                                .position(latLng)
+                                .icon(MapStyle.spotPin(requireContext(), number))
+                                .anchor(0.5f, 0.5f)
+                        )
+                        if (marker != null) {
+                            spotMarkers[spotId] = marker
+                        }
                     }
                 }
             }
@@ -177,6 +208,32 @@ class LogFragment : Fragment() {
             spotMarkers.clear()
             val target = lastRecordedPoint?.let { LatLng(it.lat, it.lng) } ?: LatLng(37.6254, 127.0731)
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, 16f))
+        }
+    }
+
+    private suspend fun loadBitmapWithCoil(context: android.content.Context, data: Any?, sizeDp: Float): Bitmap? {
+        if (data == null) return null
+        val density = context.resources.displayMetrics.density
+        val sizePx = (sizeDp * density).toInt()
+        try {
+            val request = ImageRequest.Builder(context)
+                .data(data)
+                .size(sizePx, sizePx)
+                .allowHardware(false)
+                .build()
+            val result = coil.Coil.imageLoader(context).execute(request)
+            val drawable = (result as? SuccessResult)?.drawable ?: return null
+            return if (drawable is BitmapDrawable) {
+                drawable.bitmap
+            } else {
+                val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bitmap)
+                drawable.setBounds(0, 0, canvas.width, canvas.height)
+                drawable.draw(canvas)
+                bitmap
+            }
+        } catch (_: Exception) {
+            return null
         }
     }
 

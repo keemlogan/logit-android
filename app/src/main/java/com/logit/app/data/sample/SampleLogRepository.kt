@@ -101,6 +101,24 @@ object SampleLogs {
     private val initialLogs: List<LogEntry> = listOf(
         // --- FEED SPECIFIC LOGS (FOLLOWERS & FRIENDS) ---
         log(
+            id = "feed-carlos-friends",
+            authorId = "user_carlos",
+            authorName = "Carlos Santos",
+            title = "Palawan Secret Cove",
+            caption = "Sharing a quiet sunset spot with close friends.",
+            tags = listOf("beach", "sunset"),
+            countryCode = "PH",
+            area = "Palawan",
+            spots = listOf(
+                Spot(title = "Secret Cove", location = GeoPoint(11.0, 119.0))
+            ),
+            startedAt = BASE - 3 * DAY,
+            endedAt = BASE - 3 * DAY + 3600_000L,
+            saveCount = 5,
+            visibility = Visibility.FRIENDS,
+            createdAt = BASE - 3 * DAY
+        ),
+        log(
             id = "feed-followers-1",
             authorId = "user_minji",
             authorName = "Minji Kim",

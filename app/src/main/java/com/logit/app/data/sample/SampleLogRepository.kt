@@ -16,6 +16,25 @@ class SampleLogRepository : LogRepository {
         }
     }
 
+    override suspend fun feedLogs(viewerId: String): List<LogEntry> {
+        return SampleLogs.all.filter { log ->
+            val isOwner = log.authorId == viewerId
+            if (isOwner) {
+                true
+            } else if (log.visibility == Visibility.ONLY_ME) {
+                false
+            } else {
+                val followsAuthor = SampleFollows.doesFollow(viewerId, log.authorId)
+                val isMutual = SampleFollows.isMutual(viewerId, log.authorId)
+                when (log.visibility) {
+                    Visibility.PUBLIC, Visibility.FOLLOWERS -> followsAuthor
+                    Visibility.FRIENDS -> isMutual
+                    else -> false
+                }
+            }
+        }.sortedByDescending { it.createdAt }
+    }
+
     override suspend fun log(id: String): LogEntry? {
         return SampleLogs.all.find { it.id == id }
     }
@@ -41,7 +60,9 @@ object SampleLogs {
         spots: List<Spot>,
         startedAt: Long,
         endedAt: Long,
-        saveCount: Int = 0
+        saveCount: Int = 0,
+        visibility: Visibility = Visibility.PUBLIC,
+        createdAt: Long = startedAt
     ): LogEntry {
         val timedSpots = if (spots.isEmpty()) {
             emptyList()
@@ -71,13 +92,69 @@ object SampleLogs {
             startedAt = startedAt,
             endedAt = endedAt,
             distanceMeters = distance,
-            visibility = Visibility.PUBLIC,
+            visibility = visibility,
             saveCount = saveCount,
-            createdAt = startedAt
+            createdAt = createdAt
         )
     }
 
     private val initialLogs: List<LogEntry> = listOf(
+        // --- FEED SPECIFIC LOGS (FOLLOWERS & FRIENDS) ---
+        log(
+            id = "feed-followers-1",
+            authorId = "user_minji",
+            authorName = "Minji Kim",
+            title = "Hidden Alleyway Bakery Walk",
+            caption = "Found a wonderful bakery tucked away in the backstreets.",
+            tags = listOf("bakery", "food", "explore"),
+            countryCode = "KR",
+            area = "Mapo-gu",
+            spots = listOf(
+                Spot(title = "Secret Bakery", location = GeoPoint(37.555, 126.920))
+            ),
+            startedAt = BASE - 2 * DAY,
+            endedAt = BASE - 2 * DAY + 2 * 3600_000L,
+            saveCount = 15,
+            visibility = Visibility.FOLLOWERS,
+            createdAt = BASE - 2 * DAY
+        ),
+        log(
+            id = "feed-friends-1",
+            authorId = "user_junho",
+            authorName = "Junho Park",
+            title = "Late Night Rooftop Jam Session",
+            caption = "Acoustic tunes with close friends under the stars.",
+            tags = listOf("music", "friends", "night"),
+            countryCode = "KR",
+            area = "Hongdae",
+            spots = listOf(
+                Spot(title = "Rooftop Studio", location = GeoPoint(37.558, 126.925))
+            ),
+            startedAt = BASE - 1 * DAY + 3600_000L,
+            endedAt = BASE - 1 * DAY + 4 * 3600_000L,
+            saveCount = 30,
+            visibility = Visibility.FRIENDS,
+            createdAt = BASE - 1 * DAY + 3600_000L
+        ),
+        log(
+            id = "feed-followers-2",
+            authorId = "user_dajung",
+            authorName = "Dajung Jung",
+            title = "Morning Coffee & Coastal Breeze",
+            caption = "Starting the morning with an ocean view coffee.",
+            tags = listOf("cafe", "ocean", "morning"),
+            countryCode = "KR",
+            area = "Haeundae",
+            spots = listOf(
+                Spot(title = "Ocean Cafe", location = GeoPoint(35.160, 129.165))
+            ),
+            startedAt = BASE - 1 * DAY,
+            endedAt = BASE - 1 * DAY + 2 * 3600_000L,
+            saveCount = 12,
+            visibility = Visibility.FOLLOWERS,
+            createdAt = BASE - 1 * DAY
+        ),
+
         // --- KOREA (9 logs: Seoul, Jeju, Busan) ---
         log(
             id = "kr-seoul-1",

@@ -7,6 +7,7 @@ import com.logit.app.data.model.LogEntry
  */
 interface LogRepository {
     suspend fun publicLogs(countryCode: String): List<LogEntry>
+    suspend fun feedLogs(viewerId: String): List<LogEntry>
     suspend fun log(id: String): LogEntry?
     suspend fun publish(log: LogEntry)
 }

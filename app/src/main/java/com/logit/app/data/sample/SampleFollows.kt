@@ -1,14 +1,14 @@
 package com.logit.app.data.sample
 
 object SampleFollows {
-    private val followingMap: Map<String, Set<String>> = mapOf(
-        SampleUsers.ME.id to setOf("user_minji", "user_junho", "user_dajung", "user_carlos"),
-        "user_minji" to setOf(SampleUsers.ME.id, "user_junho"),
-        "user_junho" to setOf(SampleUsers.ME.id, "user_minji"),
-        "user_sora" to setOf(SampleUsers.ME.id),
-        "user_dajung" to setOf(SampleUsers.ME.id),
-        "user_carlos" to emptySet(),
-        "user_maria" to emptySet()
+    private val followingMap: MutableMap<String, MutableSet<String>> = mutableMapOf(
+        SampleUsers.ME.id to mutableSetOf("user_minji", "user_junho", "user_dajung", "user_carlos"),
+        "user_minji" to mutableSetOf(SampleUsers.ME.id, "user_junho"),
+        "user_junho" to mutableSetOf(SampleUsers.ME.id, "user_minji"),
+        "user_sora" to mutableSetOf(SampleUsers.ME.id),
+        "user_dajung" to mutableSetOf(SampleUsers.ME.id),
+        "user_carlos" to mutableSetOf(),
+        "user_maria" to mutableSetOf()
     )
 
     /** Author IDs that SampleUsers.ME follows. Single source from followingMap. */
@@ -32,5 +32,14 @@ object SampleFollows {
 
     fun followerCount(userId: String): Int {
         return followingMap.filter { (id, targets) -> id != userId && targets.contains(userId) }.keys.size
+    }
+
+    fun toggleFollow(targetId: String) {
+        val myFollowing = followingMap.getOrPut(SampleUsers.ME.id) { mutableSetOf() }
+        if (myFollowing.contains(targetId)) {
+            myFollowing.remove(targetId)
+        } else {
+            myFollowing.add(targetId)
+        }
     }
 }

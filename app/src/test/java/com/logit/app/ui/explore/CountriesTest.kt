@@ -39,6 +39,21 @@ class CountriesTest {
     }
 
     @Test
+    fun testSearchQueriesForKorea() {
+        val bySouthKorea = Countries.search("South Korea")
+        assertTrue(bySouthKorea.any { it.code == "KR" })
+
+        val bySouthK = Countries.search("south k")
+        assertTrue(bySouthK.any { it.code == "KR" })
+
+        val byKorea = Countries.search("Korea")
+        assertTrue(byKorea.any { it.code == "KR" })
+
+        val byKR = Countries.search("KR")
+        assertTrue(byKR.any { it.code == "KR" })
+    }
+
+    @Test
     fun findsThePhilippines() {
         val byPhil = Countries.search("phil")
         assertTrue(byPhil.any { it.code == "PH" })

@@ -18,7 +18,8 @@ class LogCardAdapter(
     var savedLogIds: Set<String>,
     private val onSave: (LogEntry) -> Unit,
     private val onShare: (LogEntry) -> Unit,
-    private val onItemClick: (LogEntry) -> Unit
+    private val onItemClick: (LogEntry) -> Unit,
+    private val onAuthorClick: (LogEntry) -> Unit
 ) : ListAdapter<LogEntry, RecyclerView.ViewHolder>(DiffCallback()) {
 
     var showVisibility: Boolean = false
@@ -38,6 +39,10 @@ class LogCardAdapter(
         fun bind(log: LogEntry) {
             binding.root.setOnClickListener {
                 onItemClick(log)
+            }
+
+            binding.layoutAuthor.setOnClickListener {
+                onAuthorClick(log)
             }
 
             binding.routePreview.setRoute(log.route, log.spots.map { it.location })

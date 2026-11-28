@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
 import com.logit.app.MainActivity
+import com.logit.app.ProfileFragment
 import com.logit.app.R
 import com.logit.app.data.SavedLogs
 import com.logit.app.data.model.LogEntry
@@ -72,6 +73,10 @@ class ExploreFragment : Fragment() {
             },
             onItemClick = { clickedLog ->
                 val fragment = LogDetailFragment.newInstance(clickedLog.id)
+                (requireActivity() as? MainActivity)?.push(fragment)
+            },
+            onAuthorClick = { clickedLog ->
+                val fragment = ProfileFragment.newInstance(clickedLog.authorId)
                 (requireActivity() as? MainActivity)?.push(fragment)
             }
         )

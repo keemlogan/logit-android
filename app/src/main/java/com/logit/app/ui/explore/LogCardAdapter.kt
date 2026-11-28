@@ -3,11 +3,13 @@ package com.logit.app.ui.explore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.logit.app.R
 import com.logit.app.data.model.LogEntry
+import com.logit.app.data.model.Visibility
 import com.logit.app.databinding.ItemLogCardBinding
 import com.logit.app.util.Format
 
@@ -17,7 +19,10 @@ class LogCardAdapter(
     private val onSave: (LogEntry) -> Unit,
     private val onShare: (LogEntry) -> Unit,
     private val onItemClick: (LogEntry) -> Unit
-) : ListAdapter<LogEntry, LogCardAdapter.LogCardViewHolder>(DiffCallback()) {
+) : ListAdapter<LogEntry, RecyclerView.ViewHolder>(DiffCallback()) {
+
+    var showVisibility: Boolean = false
+    var showFooter: Boolean = false
 
     class DiffCallback : DiffUtil.ItemCallback<LogEntry>() {
         override fun areItemsTheSame(oldItem: LogEntry, newItem: LogEntry): Boolean {
@@ -45,14 +50,24 @@ class LogCardAdapter(
             binding.avatar.text = initials
 
             binding.author.text = log.authorName
-            binding.area.text = log.area
-            binding.area.visibility = if (log.area.isEmpty()) View.GONE else View.VISIBLE
+            val visibilityStr = when (log.visibility) {
+                Visibility.FRIENDS -> "Friends"
+                Visibility.FOLLOWERS -> "Followers"
+                Visibility.PUBLIC -> "Public"
+                Visibility.ONLY_ME -> "Only me"
+            }
+            binding.area.text = if (showVisibility) {
+                if (log.area.isNotEmpty()) "${log.area} · $visibilityStr" else visibilityStr
+            } else {
+                log.area
+            }
+            binding.area.visibility = if (showVisibility || log.area.isNotEmpty()) View.VISIBLE else View.GONE
 
             binding.title.text = log.title
             binding.caption.text = log.caption
             binding.caption.visibility = if (log.caption.isEmpty()) View.GONE else View.VISIBLE
 
-            binding.lesserKnownLabel.visibility = if (log.id in lesserKnownIds) View.VISIBLE else View.GONE
+            binding.lesserKnownLabel.visibility = if (!showVisibility && log.id in lesserKnownIds) View.VISIBLE else View.GONE
 
             // Distance stat
             binding.statDistance.label.text = "Distance"
@@ -85,13 +100,48 @@ class LogCardAdapter(
         }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LogCardViewHolder {
-        val binding = ItemLogCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return LogCardViewHolder(binding)
+    class FooterViewHolder(textView: TextView) : RecyclerView.ViewHolder(textView)
+
+    override fun getItemViewType(position: Int): Int {
+        return if (showFooter && position == super.getItemCount()) VIEW_TYPE_FOOTER else VIEW_TYPE_CARD
     }
 
-    override fun onBindViewHolder(holder: LogCardViewHolder, position: Int) {
-        val item = getItem(position)
-        holder.bind(item)
+    override fun getItemCount(): Int {
+        val count = super.getItemCount()
+        return if (showFooter && count > 0) count + 1 else count
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == VIEW_TYPE_FOOTER) {
+            val textView = TextView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                gravity = android.view.Gravity.CENTER
+                val pad = (28 * parent.context.resources.displayMetrics.density).toInt()
+                setPadding(pad, pad, pad, pad)
+                setTextAppearance(R.style.TextAppearance_Logit_Note)
+                text = "You're all caught up."
+            }
+            FooterViewHolder(textView)
+        } else {
+            val binding = ItemLogCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            LogCardViewHolder(binding)
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        if (getItemViewType(position) == VIEW_TYPE_FOOTER) {
+            // Footer
+        } else {
+            val item = getItem(position)
+            (holder as LogCardViewHolder).bind(item)
+        }
+    }
+
+    companion object {
+        private const val VIEW_TYPE_CARD = 0
+        private const val VIEW_TYPE_FOOTER = 1
     }
 }

@@ -37,6 +37,7 @@ object Countries {
         if (q.isEmpty()) return from
         return from.filter { country ->
             country.code.equals(q, ignoreCase = true) ||
+            country.english.startsWith(q, ignoreCase = true) ||
             country.english.split(Regex("[ \\-(]"))
                 .filter { it.isNotEmpty() }
                 .any { word -> word.startsWith(q, ignoreCase = true) } ||

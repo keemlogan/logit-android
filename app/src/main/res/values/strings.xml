@@ -33,4 +33,5 @@
     <string name="follow_back">Follow back</string>
     <string name="friends">Friends</string>
     <string name="follows_you">Follows you</string>
+    <string name="mutual_note">You follow each other, so you also see %1$s\'s Friends-only logs.</string>
 </resources>

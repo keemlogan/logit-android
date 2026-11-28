@@ -14,11 +14,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.logit.app.databinding.ActivityMainBinding
+import com.logit.app.log.LocationService
 import com.logit.app.log.LogSession
 import com.logit.app.ui.explore.ExploreFragment
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -60,14 +63,26 @@ class MainActivity : AppCompatActivity() {
                 .hide(profileFragment)
                 .show(exploreFragment)
                 .commit()
-            val initialTab = if (LogSession.isRecording) R.id.tabLog else R.id.tabExplore
-            selectTab(initialTab)
         } else {
             currentTabId = savedInstanceState.getInt(KEY_SELECTED_TAB, R.id.tabExplore)
             binding.tabExplore.isSelected = (currentTabId == R.id.tabExplore)
             binding.tabLog.isSelected = (currentTabId == R.id.tabLog)
             binding.tabFeed.isSelected = (currentTabId == R.id.tabFeed)
             binding.tabProfile.isSelected = (currentTabId == R.id.tabProfile)
+        }
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val restored = LogSession.restoreIfNeeded(applicationContext)
+            withContext(Dispatchers.Main) {
+                if (restored || LogSession.isRecording) {
+                    selectTab(R.id.tabLog)
+                    if (restored && !LogSession.isRecording) {
+                        LocationService.start(applicationContext)
+                    }
+                } else if (savedInstanceState == null) {
+                    selectTab(R.id.tabExplore)
+                }
+            }
         }
 
         binding.tabExplore.setOnClickListener { selectTab(R.id.tabExplore) }

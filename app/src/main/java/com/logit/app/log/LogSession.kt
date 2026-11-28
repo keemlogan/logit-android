@@ -3,6 +3,7 @@ package com.logit.app.log
 import android.content.Context
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.data.model.Spot
+import com.logit.app.data.model.SpotType
 import com.logit.app.log.db.LogDatabase
 import com.logit.app.log.db.RunningLogDao
 import com.logit.app.log.db.RunningLogEntity
@@ -41,6 +42,41 @@ object LogSession {
         if (dao == null) {
             dao = LogDatabase.getInstance(context).runningLogDao()
         }
+    }
+
+    fun restore(running: RunningLogEntity, points: List<RunningPointEntity>, spots: List<RunningSpotEntity>) {
+        val geoPoints = points.map { GeoPoint(it.lat, it.lng) }
+        val spotList = spots.map { s ->
+            Spot(
+                id = s.id,
+                title = s.title,
+                location = GeoPoint(s.lat, s.lng),
+                time = s.time,
+                photoUrl = s.photoUri,
+                type = s.type?.let { typeStr ->
+                    try { SpotType.valueOf(typeStr) } catch (e: Exception) { null }
+                },
+                note = s.note
+            )
+        }
+        _recording.value = Recording(
+            startedAt = running.startedAt,
+            points = geoPoints,
+            distanceMeters = running.distanceMeters,
+            spots = spotList
+        )
+    }
+
+    suspend fun restoreIfNeeded(context: Context): Boolean {
+        val d = dao ?: LogDatabase.getInstance(context).runningLogDao().also { dao = it }
+        val running = d.getRunning()
+        if (running != null) {
+            val points = d.getPoints()
+            val spots = d.getSpots()
+            restore(running, points, spots)
+            return true
+        }
+        return false
     }
 
     fun start() {
@@ -119,7 +155,6 @@ object LogSession {
                     spots = finishedRec.spots + spot
                 )
                 finished = updatedFinished
-                // Do not write to Room when added to finished log after stop because tables are already cleared.
             }
         }
     }

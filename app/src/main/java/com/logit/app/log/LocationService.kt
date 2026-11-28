@@ -22,6 +22,10 @@ import com.google.android.gms.location.Priority
 import com.logit.app.MainActivity
 import com.logit.app.R
 import com.logit.app.data.model.GeoPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LocationService : Service() {
 
@@ -53,6 +57,25 @@ class LocationService : Service() {
                 stopLocationUpdates()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
+            }
+            else -> {
+                if (!LogSession.isRecording) {
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                        val restored = LogSession.restoreIfNeeded(applicationContext)
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            if (restored || LogSession.isRecording) {
+                                startForegroundNotification()
+                                startLocationUpdates()
+                            } else {
+                                stopForeground(STOP_FOREGROUND_REMOVE)
+                                stopSelf()
+                            }
+                        }
+                    }
+                } else {
+                    startForegroundNotification()
+                    startLocationUpdates()
+                }
             }
         }
         return START_STICKY

@@ -15,7 +15,8 @@ class LogCardAdapter(
     var lesserKnownIds: Set<String>,
     var savedLogIds: Set<String>,
     private val onSave: (LogEntry) -> Unit,
-    private val onShare: (LogEntry) -> Unit
+    private val onShare: (LogEntry) -> Unit,
+    private val onItemClick: (LogEntry) -> Unit
 ) : ListAdapter<LogEntry, LogCardAdapter.LogCardViewHolder>(DiffCallback()) {
 
     class DiffCallback : DiffUtil.ItemCallback<LogEntry>() {
@@ -30,6 +31,10 @@ class LogCardAdapter(
 
     inner class LogCardViewHolder(val binding: ItemLogCardBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(log: LogEntry) {
+            binding.root.setOnClickListener {
+                onItemClick(log)
+            }
+
             binding.routePreview.setRoute(log.route, log.spots.map { it.location })
 
             val initials = log.authorName.split(" ")

@@ -50,7 +50,9 @@ class LocationService : Service() {
         when (intent?.action) {
             ACTION_START -> {
                 startForegroundNotification()
-                LogSession.start()
+                if (!LogSession.isRecording) {
+                    LogSession.start()
+                }
                 startLocationUpdates()
             }
             ACTION_STOP -> {

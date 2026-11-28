@@ -5,15 +5,24 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.GridLayoutManager
 import com.logit.app.data.sample.SampleFollows
+import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.data.sample.SampleLogs
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentProfileBinding
+import com.logit.app.ui.explore.GridSpacingItemDecoration
+import com.logit.app.ui.explore.LogDetailFragment
+import com.logit.app.ui.explore.ProfileTileAdapter
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 
 class ProfileFragment : Fragment() {
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
+
+    private val repository = SampleLogRepository()
 
     private val userId: String by lazy {
         arguments?.getString(ARG_USER_ID) ?: SampleUsers.ME.id
@@ -80,6 +89,29 @@ class ProfileFragment : Fragment() {
             binding.btnShareProfile.visibility = View.GONE
 
             updateFollowButtonState(userId, profile.displayName)
+        }
+
+        // Profile Logs Grid
+        binding.recyclerLogs.layoutManager = GridLayoutManager(requireContext(), 3)
+        val gapPx = (2 * resources.displayMetrics.density).toInt()
+        binding.recyclerLogs.addItemDecoration(GridSpacingItemDecoration(3, gapPx))
+
+        val tileAdapter = ProfileTileAdapter { log ->
+            val fragment = LogDetailFragment.newInstance(log.id)
+            (requireActivity() as? MainActivity)?.push(fragment)
+        }
+        binding.recyclerLogs.adapter = tileAdapter
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val visibleLogs = if (isOwnProfile) {
+                SampleLogs.all.filter { it.authorId == userId }
+            } else {
+                repository.feedLogs(SampleUsers.ME.id).filter { it.authorId == userId }
+            }
+            tileAdapter.submitList(visibleLogs)
+            val isEmpty = visibleLogs.isEmpty()
+            binding.recyclerLogs.visibility = if (isEmpty) View.GONE else View.VISIBLE
+            binding.tvEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
         }
     }
 

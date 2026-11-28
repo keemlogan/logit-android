@@ -16,6 +16,8 @@ import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
+import com.logit.app.MainActivity
+import com.logit.app.ProfileFragment
 import com.logit.app.R
 import com.logit.app.data.SavedLogs
 import com.logit.app.data.model.LogEntry
@@ -146,6 +148,11 @@ class LogDetailFragment : Fragment() {
         binding.authorName.text = log.authorName
         val visibilityStr = log.visibility.name.lowercase().replaceFirstChar { it.uppercase() }
         binding.authorMeta.text = if (log.area.isNotEmpty()) "${log.area} · $visibilityStr" else visibilityStr
+
+        binding.layoutAuthor.setOnClickListener {
+            val fragment = ProfileFragment.newInstance(log.authorId)
+            (requireActivity() as? MainActivity)?.push(fragment)
+        }
 
         // Title & Caption
         binding.title.text = log.title

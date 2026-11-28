@@ -63,6 +63,10 @@ class FeedFragment : Fragment() {
             onItemClick = { clickedLog ->
                 val fragment = LogDetailFragment.newInstance(clickedLog.id)
                 (requireActivity() as? MainActivity)?.push(fragment)
+            },
+            onAuthorClick = { clickedLog ->
+                val fragment = ProfileFragment.newInstance(clickedLog.authorId)
+                (requireActivity() as? MainActivity)?.push(fragment)
             }
         ).apply {
             showVisibility = true

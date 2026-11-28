@@ -38,6 +38,7 @@ class LocationService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        LogSession.init(this)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
     }
 

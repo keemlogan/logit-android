@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
+import com.logit.app.MainActivity
 import com.logit.app.R
 import com.logit.app.data.model.LogEntry
 import com.logit.app.data.sample.SampleLogRepository
@@ -68,6 +69,10 @@ class ExploreFragment : Fragment() {
                     putExtra(Intent.EXTRA_TEXT, clickedLog.title)
                 }
                 startActivity(Intent.createChooser(intent, null))
+            },
+            onItemClick = { clickedLog ->
+                val fragment = LogDetailFragment.newInstance(clickedLog.id)
+                (requireActivity() as? MainActivity)?.push(fragment)
             }
         )
         binding.list.adapter = adapter

@@ -63,26 +63,28 @@ class MainActivity : AppCompatActivity() {
                 .hide(profileFragment)
                 .show(exploreFragment)
                 .commit()
+
+            if (!LogSession.isRecording) {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val restored = LogSession.restoreIfNeeded(applicationContext)
+                    withContext(Dispatchers.Main) {
+                        if (restored) {
+                            selectTab(R.id.tabLog)
+                            LocationService.start(applicationContext)
+                        } else {
+                            selectTab(R.id.tabExplore)
+                        }
+                    }
+                }
+            } else {
+                selectTab(R.id.tabLog)
+            }
         } else {
             currentTabId = savedInstanceState.getInt(KEY_SELECTED_TAB, R.id.tabExplore)
             binding.tabExplore.isSelected = (currentTabId == R.id.tabExplore)
             binding.tabLog.isSelected = (currentTabId == R.id.tabLog)
             binding.tabFeed.isSelected = (currentTabId == R.id.tabFeed)
             binding.tabProfile.isSelected = (currentTabId == R.id.tabProfile)
-        }
-
-        lifecycleScope.launch(Dispatchers.IO) {
-            val restored = LogSession.restoreIfNeeded(applicationContext)
-            withContext(Dispatchers.Main) {
-                if (restored || LogSession.isRecording) {
-                    selectTab(R.id.tabLog)
-                    if (restored && !LogSession.isRecording) {
-                        LocationService.start(applicationContext)
-                    }
-                } else if (savedInstanceState == null) {
-                    selectTab(R.id.tabExplore)
-                }
-            }
         }
 
         binding.tabExplore.setOnClickListener { selectTab(R.id.tabExplore) }

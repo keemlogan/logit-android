@@ -16,8 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 data class Recording(
     val startedAt: Long,
@@ -37,8 +35,7 @@ object LogSession {
         get() = _recording.value != null
 
     private var dao: RunningLogDao? = null
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val mutex = Mutex()
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
     fun init(context: Context) {
         if (dao == null) {
@@ -55,14 +52,12 @@ object LogSession {
             spots = emptyList()
         )
         _recording.value = newRec
-        scope.launch {
-            mutex.withLock {
-                dao?.insert(
-                    RunningLogEntity(id = 1L, startedAt = newRec.startedAt, distanceMeters = 0.0),
-                    emptyList(),
-                    emptyList()
-                )
-            }
+        ioScope.launch {
+            dao?.insert(
+                RunningLogEntity(id = 1L, startedAt = newRec.startedAt, distanceMeters = 0.0),
+                emptyList(),
+                emptyList()
+            )
         }
     }
 
@@ -91,35 +86,31 @@ object LogSession {
             startedAt = updated.startedAt,
             distanceMeters = updated.distanceMeters
         )
-        scope.launch {
-            mutex.withLock {
-                dao?.insertPoint(pointEntity)
-                dao?.insertLog(logEntity)
-            }
+        ioScope.launch {
+            dao?.insertPoint(pointEntity)
+            dao?.insertLog(logEntity)
         }
     }
 
     fun addSpot(spot: Spot) {
         val current = _recording.value
-        val spotEntity = RunningSpotEntity(
-            id = spot.id,
-            title = spot.title,
-            lat = spot.location.lat,
-            lng = spot.location.lng,
-            time = spot.time,
-            type = spot.type?.name,
-            note = spot.note,
-            photoUri = spot.photoUrl
-        )
         if (current != null) {
             val updated = current.copy(
                 spots = current.spots + spot
             )
             _recording.value = updated
-            scope.launch {
-                mutex.withLock {
-                    dao?.insertSpot(spotEntity)
-                }
+            val spotEntity = RunningSpotEntity(
+                id = spot.id,
+                title = spot.title,
+                lat = spot.location.lat,
+                lng = spot.location.lng,
+                time = spot.time,
+                type = spot.type?.name,
+                note = spot.note,
+                photoUri = spot.photoUrl
+            )
+            ioScope.launch {
+                dao?.insertSpot(spotEntity)
             }
         } else {
             val finishedRec = finished
@@ -128,11 +119,7 @@ object LogSession {
                     spots = finishedRec.spots + spot
                 )
                 finished = updatedFinished
-                scope.launch {
-                    mutex.withLock {
-                        dao?.insertSpot(spotEntity)
-                    }
-                }
+                // Do not write to Room when added to finished log after stop because tables are already cleared.
             }
         }
     }
@@ -141,10 +128,8 @@ object LogSession {
         val rec = _recording.value?.copy(finishedAt = System.currentTimeMillis())
         finished = rec
         _recording.value = null
-        scope.launch {
-            mutex.withLock {
-                dao?.clearAll()
-            }
+        ioScope.launch {
+            dao?.clearAll()
         }
         return rec
     }

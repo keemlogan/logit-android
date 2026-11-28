@@ -22,10 +22,14 @@ import com.logit.app.data.model.LogEntry
 import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentLogDetailBinding
-import com.logit.app.databinding.ItemPublishSpotBinding
+import com.logit.app.databinding.ItemSpotStepBinding
 import com.logit.app.ui.common.MapStyle
 import com.logit.app.util.Format
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class LogDetailFragment : Fragment() {
 
@@ -178,24 +182,45 @@ class LogDetailFragment : Fragment() {
 
         // Spots timeline
         binding.spotsContainer.removeAllViews()
-        log.spots.forEachIndexed { index, spot ->
-            val spotBinding = ItemPublishSpotBinding.inflate(layoutInflater, binding.spotsContainer, false)
-            spotBinding.tvSpotTitle.text = "${index + 1}. ${spot.title}"
+        if (log.spots.isEmpty()) {
+            binding.tvNoSpots.visibility = View.VISIBLE
+        } else {
+            binding.tvNoSpots.visibility = View.GONE
+            log.spots.forEachIndexed { index, spot ->
+                val spotBinding = ItemSpotStepBinding.inflate(layoutInflater, binding.spotsContainer, false)
+                spotBinding.tvSpotNumber.text = (index + 1).toString()
+                spotBinding.tvSpotTitle.text = spot.title
 
-            val typeStr = spot.type?.name?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Spot"
-            val metaStr = if (!spot.note.isNullOrEmpty()) "$typeStr · ${spot.note}" else typeStr
-            spotBinding.tvSpotMeta.text = metaStr
+                val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+                val timeStr = Instant.ofEpochMilli(spot.time)
+                    .atZone(ZoneId.systemDefault())
+                    .format(formatter)
+                spotBinding.tvSpotTime.text = timeStr
 
-            if (!spot.photoUrl.isNullOrEmpty()) {
-                spotBinding.ivSpotPhoto.load(spot.photoUrl) {
-                    crossfade(true)
+                if (index == log.spots.size - 1) {
+                    spotBinding.verticalLine.visibility = View.GONE
+                } else {
+                    spotBinding.verticalLine.visibility = View.VISIBLE
                 }
-            } else {
-                spotBinding.ivSpotPhoto.setImageResource(R.drawable.ic_pin)
-                spotBinding.ivSpotPhoto.setColorFilter(ContextCompat.getColor(requireContext(), R.color.navy))
-            }
 
-            binding.spotsContainer.addView(spotBinding.root)
+                if (!spot.photoUrl.isNullOrEmpty()) {
+                    spotBinding.cardPhoto.visibility = View.VISIBLE
+                    spotBinding.ivSpotPhoto.load(spot.photoUrl) {
+                        crossfade(true)
+                    }
+                } else {
+                    spotBinding.cardPhoto.visibility = View.GONE
+                }
+
+                if (!spot.note.isNullOrEmpty()) {
+                    spotBinding.tvSpotNote.visibility = View.VISIBLE
+                    spotBinding.tvSpotNote.text = spot.note
+                } else {
+                    spotBinding.tvSpotNote.visibility = View.GONE
+                }
+
+                binding.spotsContainer.addView(spotBinding.root)
+            }
         }
     }
 

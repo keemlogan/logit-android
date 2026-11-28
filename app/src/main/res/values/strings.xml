@@ -26,4 +26,11 @@
     <string name="logs">logs</string>
     <string name="followers">followers</string>
     <string name="following">following</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="share_profile">Share profile</string>
+    <string name="follow">Follow</string>
+    <string name="following_btn">Following</string>
+    <string name="follow_back">Follow back</string>
+    <string name="friends">Friends</string>
+    <string name="follows_you">Follows you</string>
 </resources>

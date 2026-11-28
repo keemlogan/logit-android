@@ -169,14 +169,38 @@
         android:paddingTop="4dp"
         android:paddingBottom="16dp">
 
-        <TextView
-            android:id="@+id/tvDisplayName"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/navy"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            tools:text="You" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvDisplayName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/navy"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="You" />
+
+            <TextView
+                android:id="@+id/tvFollowsYouTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_follow_tag"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="@string/follows_you"
+                android:textColor="@color/navy_muted"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvBio"
@@ -186,6 +210,44 @@
             android:textColor="@color/navy"
             android:textSize="14sp"
             tools:text="Exploring the world, one log at a time." />
+
+        <TextView
+            android:id="@+id/tvMutualNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textAppearance="@style/TextAppearance.Logit.Note"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="You follow each other, so you also see Minji's Friends-only logs." />
+
+    </LinearLayout>
+
+    <!-- Button row (16dp margins, 8dp gap, each button weight 1) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFirst"
+            style="@style/Widget.Logit.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            tools:text="Edit profile" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSecond"
+            style="@style/Widget.Logit.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            tools:text="Share profile" />
 
     </LinearLayout>
 

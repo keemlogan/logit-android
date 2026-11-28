@@ -25,4 +25,12 @@ object SampleFollows {
     fun isMutual(a: String, b: String): Boolean {
         return doesFollow(a, b) && doesFollow(b, a)
     }
+
+    fun followingCount(userId: String): Int {
+        return followingMap[userId]?.size ?: 0
+    }
+
+    fun followerCount(userId: String): Int {
+        return followingMap.filter { (id, targets) -> id != userId && targets.contains(userId) }.keys.size
+    }
 }

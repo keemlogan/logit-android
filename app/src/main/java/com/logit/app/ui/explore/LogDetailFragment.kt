@@ -7,7 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
@@ -15,8 +17,10 @@ import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.logit.app.R
+import com.logit.app.data.SavedLogs
 import com.logit.app.data.model.LogEntry
 import com.logit.app.data.sample.SampleLogRepository
+import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentLogDetailBinding
 import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.ui.common.MapStyle
@@ -30,7 +34,7 @@ class LogDetailFragment : Fragment() {
 
     private val repository = SampleLogRepository()
     private val logId: String by lazy { arguments?.getString(ARG_LOG_ID) ?: "" }
-    private var isSaved = false
+    private var cachedLog: LogEntry? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -55,7 +59,20 @@ class LogDetailFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             val log = repository.log(logId) ?: return@launch
+            cachedLog = log
             bindLog(log, mapFragment)
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                SavedLogs.savedIds.collect { savedIds ->
+                    cachedLog?.let { log ->
+                        if (log.authorId != SampleUsers.ME.id) {
+                            updateSaveState(log.id in savedIds)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -144,11 +161,19 @@ class LogDetailFragment : Fragment() {
         binding.statSpots.value.text = log.spots.size.toString()
         binding.statSpots.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-        // Save button
-        updateSaveButton()
-        binding.btnSave.setOnClickListener {
-            isSaved = !isSaved
-            updateSaveButton()
+        // Check if log is mine
+        val isMine = log.authorId == SampleUsers.ME.id
+        if (isMine) {
+            binding.btnSave.visibility = View.GONE
+            binding.insightBox.visibility = View.VISIBLE
+            binding.tvSaveCount.text = "${log.saveCount} saves"
+        } else {
+            binding.insightBox.visibility = View.GONE
+            binding.btnSave.visibility = View.VISIBLE
+            updateSaveState(SavedLogs.isSaved(log.id))
+            binding.btnSave.setOnClickListener {
+                SavedLogs.toggle(log.id)
+            }
         }
 
         // Spots timeline
@@ -174,13 +199,22 @@ class LogDetailFragment : Fragment() {
         }
     }
 
-    private fun updateSaveButton() {
+    private fun updateSaveState(isSaved: Boolean) {
         if (isSaved) {
             binding.btnSave.text = getString(R.string.saved)
             binding.btnSave.setIconResource(R.drawable.ic_save_filled)
+            binding.btnSave.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.navy)
+            binding.btnSave.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+            binding.btnSave.iconTint = ContextCompat.getColorStateList(requireContext(), R.color.white)
+            binding.btnSave.strokeWidth = 0
         } else {
             binding.btnSave.text = getString(R.string.save)
             binding.btnSave.setIconResource(R.drawable.ic_save)
+            binding.btnSave.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.white)
+            binding.btnSave.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy))
+            binding.btnSave.iconTint = ContextCompat.getColorStateList(requireContext(), R.color.navy)
+            binding.btnSave.setStrokeColorResource(R.color.line)
+            binding.btnSave.strokeWidth = (1 * resources.displayMetrics.density).toInt()
         }
     }
 

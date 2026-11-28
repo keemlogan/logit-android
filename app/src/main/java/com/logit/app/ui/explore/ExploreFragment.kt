@@ -49,6 +49,12 @@ class ExploreFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        savedInstanceState?.let { bundle ->
+            bundle.getString(KEY_COUNTRY_CODE)?.let {
+                currentCountryCode = it
+            }
+        }
+
         binding.list.layoutManager = LinearLayoutManager(requireContext())
 
         adapter = LogCardAdapter(
@@ -203,8 +209,17 @@ class ExploreFragment : Fragment() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_COUNTRY_CODE, currentCountryCode)
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        private const val KEY_COUNTRY_CODE = "key_country_code"
     }
 }

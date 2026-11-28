@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.logit.app.data.sample.SampleFollows
 import com.logit.app.data.sample.SampleLogs
@@ -66,30 +65,21 @@ class ProfileFragment : Fragment() {
 
         // Buttons
         if (isOwnProfile) {
-            binding.btnFirst.visibility = View.VISIBLE
-            binding.btnSecond.visibility = View.VISIBLE
-            binding.btnFirst.text = getString(R.string.edit_profile)
-            binding.btnSecond.text = getString(R.string.share_profile)
-            applyOutlinedButtonStyle(binding.btnFirst)
-            applyOutlinedButtonStyle(binding.btnSecond)
-            binding.btnFirst.setOnClickListener {
+            binding.btnEditProfile.visibility = View.VISIBLE
+            binding.btnShareProfile.visibility = View.VISIBLE
+            binding.btnFollowPrimary.visibility = View.GONE
+            binding.btnFollowOutlined.visibility = View.GONE
+            binding.btnEditProfile.setOnClickListener {
                 // No-op / Edit profile action
             }
-            binding.btnSecond.setOnClickListener {
+            binding.btnShareProfile.setOnClickListener {
                 // No-op / Share profile action
             }
         } else {
-            binding.btnFirst.visibility = View.VISIBLE
-            binding.btnSecond.visibility = View.GONE
+            binding.btnEditProfile.visibility = View.GONE
+            binding.btnShareProfile.visibility = View.GONE
 
-            updateFollowButtonState(userId)
-
-            binding.btnFirst.setOnClickListener {
-                SampleFollows.toggleFollow(userId)
-                updateStats(userId)
-                updateProfileMeta(userId, profile.displayName)
-                updateFollowButtonState(userId)
-            }
+            updateFollowButtonState(userId, profile.displayName)
         }
     }
 
@@ -110,55 +100,57 @@ class ProfileFragment : Fragment() {
 
         binding.tvFollowsYouTag.visibility = if (targetUserId != SampleUsers.ME.id && doesFollowMe) View.VISIBLE else View.GONE
         binding.tvMutualNote.visibility = if (targetUserId != SampleUsers.ME.id && isMutual) View.VISIBLE else View.GONE
-        binding.tvMutualNote.text = "You follow each other, so you also see $firstName's Friends-only logs."
+        binding.tvMutualNote.text = getString(R.string.mutual_note, firstName)
     }
 
-    private fun updateFollowButtonState(targetUserId: String) {
+    private fun updateFollowButtonState(targetUserId: String, displayName: String) {
         val iFollow = SampleFollows.doesFollow(SampleUsers.ME.id, targetUserId)
         val theyFollow = SampleFollows.doesFollow(targetUserId, SampleUsers.ME.id)
         val isMutual = iFollow && theyFollow
 
         val buttonText: String
-        val isPrimary: Boolean
+        val usePrimary: Boolean
 
         when {
             isMutual -> {
                 buttonText = getString(R.string.friends)
-                isPrimary = false
+                usePrimary = false
             }
             iFollow -> {
                 buttonText = getString(R.string.following_btn)
-                isPrimary = false
+                usePrimary = false
             }
             theyFollow -> {
                 buttonText = getString(R.string.follow_back)
-                isPrimary = true
+                usePrimary = true
             }
             else -> {
                 buttonText = getString(R.string.follow)
-                isPrimary = true
+                usePrimary = true
             }
         }
 
-        binding.btnFirst.text = buttonText
-        if (isPrimary) {
-            applyPrimaryButtonStyle(binding.btnFirst)
+        if (usePrimary) {
+            binding.btnFollowPrimary.visibility = View.VISIBLE
+            binding.btnFollowOutlined.visibility = View.GONE
+            binding.btnFollowPrimary.text = buttonText
+            binding.btnFollowPrimary.setOnClickListener {
+                SampleFollows.toggleFollow(targetUserId)
+                updateStats(targetUserId)
+                updateProfileMeta(targetUserId, displayName)
+                updateFollowButtonState(targetUserId, displayName)
+            }
         } else {
-            applyOutlinedButtonStyle(binding.btnFirst)
+            binding.btnFollowPrimary.visibility = View.GONE
+            binding.btnFollowOutlined.visibility = View.VISIBLE
+            binding.btnFollowOutlined.text = buttonText
+            binding.btnFollowOutlined.setOnClickListener {
+                SampleFollows.toggleFollow(targetUserId)
+                updateStats(targetUserId)
+                updateProfileMeta(targetUserId, displayName)
+                updateFollowButtonState(targetUserId, displayName)
+            }
         }
-    }
-
-    private fun applyPrimaryButtonStyle(button: com.google.android.material.button.MaterialButton) {
-        button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.navy))
-        button.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
-        button.strokeWidth = 0
-    }
-
-    private fun applyOutlinedButtonStyle(button: com.google.android.material.button.MaterialButton) {
-        button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.white))
-        button.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy))
-        button.strokeWidth = (1 * resources.displayMetrics.density).toInt()
-        button.setStrokeColorResource(R.color.line)
     }
 
     override fun onDestroyView() {

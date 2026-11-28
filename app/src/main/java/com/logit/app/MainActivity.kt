@@ -63,7 +63,10 @@ class MainActivity : AppCompatActivity() {
             selectTab(initialTab)
         } else {
             currentTabId = savedInstanceState.getInt(KEY_SELECTED_TAB, R.id.tabExplore)
-            selectTab(currentTabId)
+            binding.tabExplore.isSelected = (currentTabId == R.id.tabExplore)
+            binding.tabLog.isSelected = (currentTabId == R.id.tabLog)
+            binding.tabFeed.isSelected = (currentTabId == R.id.tabFeed)
+            binding.tabProfile.isSelected = (currentTabId == R.id.tabProfile)
         }
 
         binding.tabExplore.setOnClickListener { selectTab(R.id.tabExplore) }

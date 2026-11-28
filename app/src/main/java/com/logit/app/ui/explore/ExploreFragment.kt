@@ -8,11 +8,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
 import com.logit.app.MainActivity
 import com.logit.app.R
+import com.logit.app.data.SavedLogs
 import com.logit.app.data.model.LogEntry
 import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.databinding.FragmentExploreBinding
@@ -28,7 +31,6 @@ class ExploreFragment : Fragment() {
     private var allLogs: List<LogEntry> = emptyList()
     private var currentSortOrder: SortOrder = SortOrder.LESSER_KNOWN
     private var selectedTag: String? = null
-    private val savedLogIds = mutableSetOf<String>()
     private lateinit var adapter: LogCardAdapter
     private var currentCountryCode: String = run {
         val defaultRegion = Locale.getDefault().country
@@ -51,17 +53,9 @@ class ExploreFragment : Fragment() {
 
         adapter = LogCardAdapter(
             emptySet(),
-            savedLogIds,
+            SavedLogs.savedIds.value,
             onSave = { clickedLog ->
-                if (clickedLog.id in savedLogIds) {
-                    savedLogIds.remove(clickedLog.id)
-                } else {
-                    savedLogIds.add(clickedLog.id)
-                }
-                val position = adapter.currentList.indexOf(clickedLog)
-                if (position != -1) {
-                    adapter.notifyItemChanged(position)
-                }
+                SavedLogs.toggle(clickedLog.id)
             },
             onShare = { clickedLog ->
                 val intent = Intent(Intent.ACTION_SEND).apply {
@@ -76,6 +70,15 @@ class ExploreFragment : Fragment() {
             }
         )
         binding.list.adapter = adapter
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                SavedLogs.savedIds.collect { ids ->
+                    adapter.savedLogIds = ids
+                    adapter.notifyDataSetChanged()
+                }
+            }
+        }
 
         val countryAdapter = CountryAdapter(requireContext())
         binding.country.setAdapter(countryAdapter)
@@ -192,7 +195,7 @@ class ExploreFragment : Fragment() {
         }
 
         adapter.lesserKnownIds = LogRanker.lesserKnownIds(logs).toSet()
-        adapter.savedLogIds = savedLogIds
+        adapter.savedLogIds = SavedLogs.savedIds.value
 
         val sortedLogs = LogRanker.sort(logs, currentSortOrder)
         adapter.submitList(sortedLogs) {

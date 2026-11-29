@@ -1,6 +1,7 @@
 package com.logit.app
 
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.firebase.auth.FirebaseAuth
+import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.ActivityMainBinding
 import com.logit.app.log.LocationService
 import com.logit.app.log.LogSession
@@ -40,6 +43,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        if (currentUser == null) {
+            startActivity(Intent(this, SignInActivity::class.java))
+            finish()
+            return
+        }
+        SampleUsers.updateMe(currentUser.uid, currentUser.email)
+
         LogSession.init(this)
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)

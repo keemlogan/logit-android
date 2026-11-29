@@ -1,11 +1,13 @@
 package com.logit.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
+import com.google.firebase.auth.FirebaseAuth
 import com.logit.app.data.sample.SampleFollows
 import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.data.sample.SampleLogs
@@ -79,15 +81,26 @@ class ProfileFragment : Fragment() {
             binding.btnShareProfile.visibility = View.VISIBLE
             binding.btnFollowPrimary.visibility = View.GONE
             binding.btnFollowOutlined.visibility = View.GONE
+            binding.btnSignOut.visibility = View.VISIBLE
             binding.btnEditProfile.setOnClickListener {
                 // No-op / Edit profile action
             }
             binding.btnShareProfile.setOnClickListener {
                 // No-op / Share profile action
             }
+            binding.btnSignOut.setOnClickListener {
+                FirebaseAuth.getInstance().signOut()
+                SampleUsers.resetMe()
+                val intent = Intent(requireContext(), SignInActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                startActivity(intent)
+                requireActivity().finish()
+            }
         } else {
             binding.btnEditProfile.visibility = View.GONE
             binding.btnShareProfile.visibility = View.GONE
+            binding.btnSignOut.visibility = View.GONE
 
             updateFollowButtonState(userId, profile.displayName)
         }

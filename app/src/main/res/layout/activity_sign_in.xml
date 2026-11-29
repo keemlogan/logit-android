@@ -67,7 +67,9 @@
                 app:boxCornerRadiusTopEnd="10dp"
                 app:boxCornerRadiusTopStart="10dp"
                 app:boxStrokeColor="@color/input_box_stroke"
+                app:boxStrokeErrorColor="@color/navy"
                 app:errorEnabled="true"
+                app:errorIconDrawable="@null"
                 app:errorTextAppearance="@style/TextAppearance.Logit.InputError"
                 app:errorTextColor="@color/navy"
                 app:hintTextColor="@color/navy_muted">
@@ -95,9 +97,11 @@
                 app:boxCornerRadiusTopEnd="10dp"
                 app:boxCornerRadiusTopStart="10dp"
                 app:boxStrokeColor="@color/input_box_stroke"
+                app:boxStrokeErrorColor="@color/navy"
                 app:endIconMode="password_toggle"
                 app:endIconTint="@color/navy_muted"
                 app:errorEnabled="true"
+                app:errorIconDrawable="@null"
                 app:errorTextAppearance="@style/TextAppearance.Logit.InputError"
                 app:errorTextColor="@color/navy"
                 app:hintTextColor="@color/navy_muted">

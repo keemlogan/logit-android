@@ -35,6 +35,23 @@ class SampleLogRepository : LogRepository {
         }.sortedByDescending { it.createdAt }
     }
 
+    fun profileLogs(viewerId: String, authorId: String): List<LogEntry> {
+        val isOwner = viewerId == authorId
+        return SampleLogs.all.filter { log ->
+            if (log.authorId != authorId) return@filter false
+            if (isOwner) {
+                true
+            } else {
+                when (log.visibility) {
+                    Visibility.PUBLIC -> true
+                    Visibility.FOLLOWERS -> SampleFollows.doesFollow(viewerId, authorId)
+                    Visibility.FRIENDS -> SampleFollows.isMutual(viewerId, authorId)
+                    Visibility.ONLY_ME -> false
+                }
+            }
+        }.sortedByDescending { it.createdAt }
+    }
+
     override suspend fun log(id: String): LogEntry? {
         return SampleLogs.all.find { it.id == id }
     }

@@ -46,9 +46,9 @@ class GridSpacingItemDecoration(private val spanCount: Int, private val gapPx: I
     override fun getItemOffsets(outRect: android.graphics.Rect, view: android.view.View, parent: RecyclerView, state: RecyclerView.State) {
         val position = parent.getChildAdapterPosition(view)
         val column = position % spanCount
-        outRect.left = if (column == 0) 0 else gapPx / 2
-        outRect.right = if (column == spanCount - 1) 0 else gapPx / 2
-        outRect.top = if (position < spanCount) 0 else gapPx
+        outRect.left = column * gapPx / spanCount
+        outRect.right = gapPx - (column + 1) * gapPx / spanCount
+        outRect.top = if (position >= spanCount) gapPx else 0
         outRect.bottom = 0
     }
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "508504265826",
+    "project_id": "logit-mp-1109",
+    "storage_bucket": "logit-mp-1109.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:508504265826:android:7abe81242fe4091dbd2d3b",
+        "android_client_info": {
+          "package_name": "com.logit.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC8Q9pe0VOoD_ES8rku7E5Y9wHlpKnOHpM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

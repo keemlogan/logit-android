@@ -103,11 +103,7 @@ class ProfileFragment : Fragment() {
         binding.recyclerLogs.adapter = tileAdapter
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val visibleLogs = if (isOwnProfile) {
-                SampleLogs.all.filter { it.authorId == userId }
-            } else {
-                repository.feedLogs(SampleUsers.ME.id).filter { it.authorId == userId }
-            }
+            val visibleLogs = repository.profileLogs(SampleUsers.ME.id, userId)
             tileAdapter.submitList(visibleLogs)
             val isEmpty = visibleLogs.isEmpty()
             binding.recyclerLogs.visibility = if (isEmpty) View.GONE else View.VISIBLE

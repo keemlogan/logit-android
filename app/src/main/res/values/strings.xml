@@ -35,4 +35,13 @@
     <string name="friends">Friends</string>
     <string name="follows_you">Follows you</string>
     <string name="mutual_note">You follow each other, so you also see %1$s\'s Friends-only logs.</string>
+
+    <!-- Sign In / Sign Up -->
+    <string name="sign_in_tagline">Log the way you walked, and the places on it.</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="create_account">Create an account</string>
+    <string name="create_account_action">Create account</string>
+    <string name="have_account">I have an account</string>
 </resources>

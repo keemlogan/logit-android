@@ -274,6 +274,11 @@
         <item name="android:textColor">@color/navy</item>
     </style>
 
+    <style name="TextAppearance.Logit.InputError">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/navy</item>
+    </style>
+
     <!-- Section Label View Style -->
     <style name="Logit.SectionLabel">
         <item name="android:textSize">12sp</item>

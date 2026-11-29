@@ -23,6 +23,7 @@ class ProfileFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val repository = SampleLogRepository()
+    private lateinit var tileAdapter: ProfileTileAdapter
 
     private val userId: String by lazy {
         arguments?.getString(ARG_USER_ID) ?: SampleUsers.ME.id
@@ -96,12 +97,16 @@ class ProfileFragment : Fragment() {
         val gapPx = (2 * resources.displayMetrics.density).toInt()
         binding.recyclerLogs.addItemDecoration(GridSpacingItemDecoration(3, gapPx))
 
-        val tileAdapter = ProfileTileAdapter { log ->
+        tileAdapter = ProfileTileAdapter { log ->
             val fragment = LogDetailFragment.newInstance(log.id)
             (requireActivity() as? MainActivity)?.push(fragment)
         }
         binding.recyclerLogs.adapter = tileAdapter
 
+        loadGrid()
+    }
+
+    private fun loadGrid() {
         viewLifecycleOwner.lifecycleScope.launch {
             val visibleLogs = repository.profileLogs(SampleUsers.ME.id, userId)
             tileAdapter.submitList(visibleLogs)
@@ -167,6 +172,7 @@ class ProfileFragment : Fragment() {
                 updateStats(targetUserId)
                 updateProfileMeta(targetUserId, displayName)
                 updateFollowButtonState(targetUserId, displayName)
+                loadGrid()
             }
         } else {
             binding.btnFollowPrimary.visibility = View.GONE
@@ -177,6 +183,7 @@ class ProfileFragment : Fragment() {
                 updateStats(targetUserId)
                 updateProfileMeta(targetUserId, displayName)
                 updateFollowButtonState(targetUserId, displayName)
+                loadGrid()
             }
         }
     }

@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isFollower(followerId) {
+      return isSignedIn() && request.auth.uid == followerId;
+    }
+
+    function isAuthor(authorId) {
+      return isSignedIn() && request.auth.uid == authorId;
+    }
+
+    function follows(followerId, followeeId) {
+      return exists(/databases/$(database)/documents/follows/$(followerId)_$(followeeId));
+    }
+
+    match /logs/{logId} {
+      allow read: if resource.data.visibility == 'PUBLIC'
+                  || isAuthor(resource.data.authorId)
+                  || (isSignedIn() && resource.data.visibility == 'FOLLOWERS' && follows(request.auth.uid, resource.data.authorId))
+                  || (isSignedIn() && resource.data.visibility == 'FRIENDS' && follows(request.auth.uid, resource.data.authorId) && follows(resource.data.authorId, request.auth.uid));
+      allow create: if isAuthor(request.resource.data.authorId);
+      allow update, delete: if isAuthor(resource.data.authorId);
+    }
+
+    match /follows/{followId} {
+      allow read: if isSignedIn();
+      allow create: if isFollower(request.resource.data.followerId);
+      allow delete: if isFollower(resource.data.followerId);
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isUser(userId);
+    }
+  }
+}

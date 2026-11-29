@@ -38,7 +38,7 @@ class FirestoreLogRepository(
 
         val followeeIds = followeeSnapshots.documents.mapNotNull { doc ->
             doc.getString("followeeId") ?: doc.id.substringAfter('_', "").takeIf { it.isNotBlank() }
-        }.toSet()
+        }.filter { it != viewerId }.toSet()
 
         val followerSnapshots = db.collection("follows")
             .whereEqualTo("followeeId", viewerId)
@@ -49,38 +49,34 @@ class FirestoreLogRepository(
             doc.getString("followerId") ?: doc.id.substringBefore('_', "").takeIf { it.isNotBlank() }
         }.toSet()
 
-        val targetAuthorIds = (followeeIds + viewerId).distinct()
-        if (targetAuthorIds.isEmpty()) {
-            return emptyList()
-        }
-
         val allLogs = mutableListOf<LogEntry>()
-        for (chunk in targetAuthorIds.chunked(10)) {
+
+        // 1. My own logs (authorId == viewerId)
+        val myLogsSnapshot = db.collection("logs")
+            .whereEqualTo("authorId", viewerId)
+            .get()
+            .await()
+        allLogs.addAll(myLogsSnapshot.documents.mapNotNull { it.toLogEntry() })
+
+        // 2. One query per author I follow
+        for (followeeId in followeeIds) {
+            val isMutual = followerIdsOfViewer.contains(followeeId)
+            val visibilities = if (isMutual) {
+                listOf(Visibility.PUBLIC.name, Visibility.FOLLOWERS.name, Visibility.FRIENDS.name)
+            } else {
+                listOf(Visibility.PUBLIC.name, Visibility.FOLLOWERS.name)
+            }
+
             val snapshot = db.collection("logs")
-                .whereIn("authorId", chunk)
+                .whereEqualTo("authorId", followeeId)
+                .whereIn("visibility", visibilities)
                 .get()
                 .await()
 
-            val logs = snapshot.documents.mapNotNull { it.toLogEntry() }
-            allLogs.addAll(logs)
+            allLogs.addAll(snapshot.documents.mapNotNull { it.toLogEntry() })
         }
 
-        return allLogs.filter { log ->
-            val isOwner = log.authorId == viewerId
-            if (isOwner) {
-                true
-            } else if (log.visibility == Visibility.ONLY_ME) {
-                false
-            } else {
-                val followsAuthor = followeeIds.contains(log.authorId)
-                val isMutual = followsAuthor && followerIdsOfViewer.contains(log.authorId)
-                when (log.visibility) {
-                    Visibility.PUBLIC, Visibility.FOLLOWERS -> followsAuthor
-                    Visibility.FRIENDS -> isMutual
-                    else -> false
-                }
-            }
-        }.sortedByDescending { it.createdAt }
+        return allLogs.distinctBy { it.id }.sortedByDescending { it.createdAt }
     }
 
     override suspend fun log(id: String): LogEntry? {

@@ -44,4 +44,5 @@
     <string name="create_account">Create an account</string>
     <string name="create_account_action">Create account</string>
     <string name="have_account">I have an account</string>
+    <string name="sign_out">Sign out</string>
 </resources>

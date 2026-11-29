@@ -11,6 +11,19 @@ object SampleFollows {
         "user_maria" to mutableSetOf()
     )
 
+    fun remapUserId(oldId: String, newId: String) {
+        if (oldId == newId) return
+        val oldFollowing = followingMap.remove(oldId)
+        if (oldFollowing != null) {
+            followingMap[newId] = oldFollowing
+        }
+        for ((_, targets) in followingMap) {
+            if (targets.remove(oldId)) {
+                targets.add(newId)
+            }
+        }
+    }
+
     /** Author IDs that SampleUsers.ME follows. Single source from followingMap. */
     val following: Set<String> get() = followingMap[SampleUsers.ME.id] ?: emptySet()
 

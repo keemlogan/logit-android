@@ -1,0 +1,4011 @@
+[
+  {
+    "id": "log_01",
+    "authorId": "user_01",
+    "authorName": "Jiwoo Park",
+    "title": "Ikseon-dong Alleyway Hidden Gems",
+    "caption": "Wandering through narrow hanok alleys to find cozy cafes and artisan shops.",
+    "area": "Ikseon-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Cafe",
+      "Heritage"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 84,
+    "spots": [
+      {
+        "id": "spot_01_1",
+        "title": "Cheong Soo Dang Cafe",
+        "location": {
+          "lat": 37.5742,
+          "lng": 126.9882
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "A traditional Korean house converted into a peaceful coffee space with bamboo garden.",
+        "time": 1715000900000
+      },
+      {
+        "id": "spot_01_2",
+        "title": "Onhwa Souffle Bakery",
+        "location": {
+          "lat": 37.5748,
+          "lng": 126.989
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Fluffy souffle pancakes baked fresh in an open kitchen.",
+        "time": 1715001800000
+      },
+      {
+        "id": "spot_01_3",
+        "title": "Ikseondong Hanok Village Plaza",
+        "location": {
+          "lat": 37.5753,
+          "lng": 126.9895
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Restored wooden tile roofs lining quiet pedestrian lanes.",
+        "time": 1715002700000
+      },
+      {
+        "id": "spot_01_4",
+        "title": "Sinyang Tteok Bakery",
+        "location": {
+          "lat": 37.5759,
+          "lng": 126.9902
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Handmade rice cakes filled with sweet red bean paste.",
+        "time": 1715003600000
+      }
+    ],
+    "startedAt": 1715000000000,
+    "endedAt": 1715004500000,
+    "createdAt": 1715004500000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5742,
+        "lng": 126.9882
+      },
+      {
+        "lat": 37.5748,
+        "lng": 126.989
+      },
+      {
+        "lat": 37.5753,
+        "lng": 126.9895
+      },
+      {
+        "lat": 37.5759,
+        "lng": 126.9902
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_02",
+    "authorId": "user_02",
+    "authorName": "Mateo Santos",
+    "title": "Gongneung Forest Line Coffee Walk",
+    "caption": "Rainy afternoon stroll along the old train tracks turned park.",
+    "area": "Gongneung-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Cafe",
+      "Rainy day"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 37,
+    "spots": [
+      {
+        "id": "spot_02_1",
+        "title": "Gyeongchun Line Forest Trail",
+        "location": {
+          "lat": 37.6254,
+          "lng": 127.0731
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Tree-lined walkway over old rusted railway tracks.",
+        "time": 1715087300000
+      },
+      {
+        "id": "spot_02_2",
+        "title": "Standard Bread Cafe",
+        "location": {
+          "lat": 37.6261,
+          "lng": 127.074
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Warm sourdough loaves and pour-over coffee.",
+        "time": 1715088200000
+      },
+      {
+        "id": "spot_02_3",
+        "title": "Agio Espresso Bar",
+        "location": {
+          "lat": 37.6268,
+          "lng": 127.0752
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Standing bar serving authentic Italian roasts.",
+        "time": 1715089100000
+      },
+      {
+        "id": "spot_02_4",
+        "title": "Hwarangdae Station Park",
+        "location": {
+          "lat": 37.6275,
+          "lng": 127.0763
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Historic train cars illuminated in lush pine gardens.",
+        "time": 1715090000000
+      }
+    ],
+    "startedAt": 1715086400000,
+    "endedAt": 1715090900000,
+    "createdAt": 1715090900000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.6254,
+        "lng": 127.0731
+      },
+      {
+        "lat": 37.6261,
+        "lng": 127.074
+      },
+      {
+        "lat": 37.6268,
+        "lng": 127.0752
+      },
+      {
+        "lat": 37.6275,
+        "lng": 127.0763
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_03",
+    "authorId": "user_03",
+    "authorName": "Chloe Reyes",
+    "title": "Han River Night Lights and Breeze",
+    "caption": "Cycling along Yeouido waterfront as city skyscrapers light up the water.",
+    "area": "Yeouido",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 112,
+    "spots": [
+      {
+        "id": "spot_03_1",
+        "title": "Yeouido Hangang Park Deck",
+        "location": {
+          "lat": 37.5283,
+          "lng": 126.9348
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Renting bikes next to open grassy riverbanks.",
+        "time": 1715173700000
+      },
+      {
+        "id": "spot_03_2",
+        "title": "Mapo Bridge Viewpoint",
+        "location": {
+          "lat": 37.5335,
+          "lng": 126.9367
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Watching reflections of neon bridge arches over the river.",
+        "time": 1715174600000
+      },
+      {
+        "id": "spot_03_3",
+        "title": "Floating Stage Plaza",
+        "location": {
+          "lat": 37.5269,
+          "lng": 126.9295
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Open air acoustic performances under night skies.",
+        "time": 1715175500000
+      },
+      {
+        "id": "spot_03_4",
+        "title": "63 Building Lookout Deck",
+        "location": {
+          "lat": 37.5194,
+          "lng": 126.9402
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Panoramic skyline view of southern Seoul.",
+        "time": 1715176400000
+      }
+    ],
+    "startedAt": 1715172800000,
+    "endedAt": 1715177300000,
+    "createdAt": 1715177300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5283,
+        "lng": 126.9348
+      },
+      {
+        "lat": 37.5335,
+        "lng": 126.9367
+      },
+      {
+        "lat": 37.5269,
+        "lng": 126.9295
+      },
+      {
+        "lat": 37.5194,
+        "lng": 126.9402
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_04",
+    "authorId": "user_01",
+    "authorName": "Jiwoo Park",
+    "title": "Seongsu Factory Red Brick Trail",
+    "caption": "Discovering pop-up stores and industrial cafes in transformed workshops.",
+    "area": "Seongsu-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Cafe",
+      "Food"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 95,
+    "spots": [
+      {
+        "id": "spot_04_1",
+        "title": "Cafe Onion Seongsu",
+        "location": {
+          "lat": 37.5446,
+          "lng": 127.0558
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Renovated 1970s metal factory serving pandoro bread.",
+        "time": 1715260100000
+      },
+      {
+        "id": "spot_04_2",
+        "title": "Daelim Changgo Gallery",
+        "location": {
+          "lat": 37.5439,
+          "lng": 127.0549
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Massive rice warehouse turned art space and coffee house.",
+        "time": 1715261000000
+      },
+      {
+        "id": "spot_04_3",
+        "title": "Seongsu Yeonbang Courtyard",
+        "location": {
+          "lat": 37.5427,
+          "lng": 127.0561
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Multi-brand culture hub with craft shops and garden.",
+        "time": 1715261900000
+      },
+      {
+        "id": "spot_04_4",
+        "title": "Somunnan Seongsu Gamjatang",
+        "location": {
+          "lat": 37.5441,
+          "lng": 127.0574
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Rich pork bone stew loved by neighborhood locals.",
+        "time": 1715262800000
+      }
+    ],
+    "startedAt": 1715259200000,
+    "endedAt": 1715263700000,
+    "createdAt": 1715263700000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5446,
+        "lng": 127.0558
+      },
+      {
+        "lat": 37.5439,
+        "lng": 127.0549
+      },
+      {
+        "lat": 37.5427,
+        "lng": 127.0561
+      },
+      {
+        "lat": 37.5441,
+        "lng": 127.0574
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_05",
+    "authorId": "user_02",
+    "authorName": "Mateo Santos",
+    "title": "Yeonnam Park Night Food Crawl",
+    "caption": "Tasting late night street snacks along the green line park.",
+    "area": "Yeonnam-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Food",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 42,
+    "spots": [
+      {
+        "id": "spot_05_1",
+        "title": "Gyeongui Line Forest Park Path",
+        "location": {
+          "lat": 37.5621,
+          "lng": 126.924
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Green ribbon park packed with evening picnic crowds.",
+        "time": 1715346500000
+      },
+      {
+        "id": "spot_05_2",
+        "title": "Yeonnam Central Kitchen",
+        "location": {
+          "lat": 37.563,
+          "lng": 126.9248
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Taiwanese style pork belly rice bowl.",
+        "time": 1715347400000
+      },
+      {
+        "id": "spot_05_3",
+        "title": "Soha Salt Pond Bakery",
+        "location": {
+          "lat": 37.5638,
+          "lng": 126.9255
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Crispy salted butter rolls fresh out of oven.",
+        "time": 1715348300000
+      },
+      {
+        "id": "spot_05_4",
+        "title": "Hongdae Exit 3 Street Plaza",
+        "location": {
+          "lat": 37.5574,
+          "lng": 126.9242
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Bustling entrance with acoustic buskers and neon lights.",
+        "time": 1715349200000
+      }
+    ],
+    "startedAt": 1715345600000,
+    "endedAt": 1715350100000,
+    "createdAt": 1715350100000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5621,
+        "lng": 126.924
+      },
+      {
+        "lat": 37.563,
+        "lng": 126.9248
+      },
+      {
+        "lat": 37.5638,
+        "lng": 126.9255
+      },
+      {
+        "lat": 37.5574,
+        "lng": 126.9242
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_06",
+    "authorId": "user_03",
+    "authorName": "Chloe Reyes",
+    "title": "Bukchon Historic Stone Wall Walk",
+    "caption": "Climbing gentle hills framed by centuries-old wooden rooflines.",
+    "area": "Bukchon Hanok Village",
+    "countryCode": "KR",
+    "tags": [
+      "Heritage",
+      "Cafe"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 78,
+    "spots": [
+      {
+        "id": "spot_06_1",
+        "title": "Bukchon Observatory Deck",
+        "location": {
+          "lat": 37.5828,
+          "lng": 126.9835
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Rooftop terrace overlooking tiled hanok rooftops.",
+        "time": 1715432900000
+      },
+      {
+        "id": "spot_06_2",
+        "title": "Baek In-je House Courtyard",
+        "location": {
+          "lat": 37.5819,
+          "lng": 126.9842
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Preserved 1920s aristocratic residence and garden.",
+        "time": 1715433800000
+      },
+      {
+        "id": "spot_06_3",
+        "title": "Green Tea House Bukchon",
+        "location": {
+          "lat": 37.5812,
+          "lng": 126.985
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Steeped organic green tea harvested from Jeju slopes.",
+        "time": 1715434700000
+      },
+      {
+        "id": "spot_06_4",
+        "title": "Samcheong-dong Stone Wall",
+        "location": {
+          "lat": 37.5835,
+          "lng": 126.9821
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Shaded stone wall path leading down to art galleries.",
+        "time": 1715435600000
+      }
+    ],
+    "startedAt": 1715432000000,
+    "endedAt": 1715436500000,
+    "createdAt": 1715436500000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5828,
+        "lng": 126.9835
+      },
+      {
+        "lat": 37.5819,
+        "lng": 126.9842
+      },
+      {
+        "lat": 37.5812,
+        "lng": 126.985
+      },
+      {
+        "lat": 37.5835,
+        "lng": 126.9821
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_07",
+    "authorId": "user_01",
+    "authorName": "Jiwoo Park",
+    "title": "Quiet Tea Courtyards of Insadong",
+    "caption": "Escaping the crowds into peaceful courtyard tea gardens.",
+    "area": "Insa-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Heritage",
+      "Cafe"
+    ],
+    "visibility": "FOLLOWERS",
+    "saveCount": 29,
+    "spots": [
+      {
+        "id": "spot_07_1",
+        "title": "Shin Old Tea House",
+        "location": {
+          "lat": 37.5739,
+          "lng": 126.9858
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Traditional floor seating with warm jujube tea.",
+        "time": 1715519300000
+      },
+      {
+        "id": "spot_07_2",
+        "title": "Ssamzigil Crafts Corner",
+        "location": {
+          "lat": 37.5745,
+          "lng": 126.9849
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Spiral walkway filled with local ceramic workshops.",
+        "time": 1715520200000
+      },
+      {
+        "id": "spot_07_3",
+        "title": "Kyung-in Museum Courtyard",
+        "location": {
+          "lat": 37.5751,
+          "lng": 126.9862
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Tranquil garden surrounded by fine art galleries.",
+        "time": 1715521100000
+      }
+    ],
+    "startedAt": 1715518400000,
+    "endedAt": 1715522000000,
+    "createdAt": 1715522000000,
+    "distanceMeters": 2550.0,
+    "route": [
+      {
+        "lat": 37.5739,
+        "lng": 126.9858
+      },
+      {
+        "lat": 37.5745,
+        "lng": 126.9849
+      },
+      {
+        "lat": 37.5751,
+        "lng": 126.9862
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_08",
+    "authorId": "user_02",
+    "authorName": "Mateo Santos",
+    "title": "Euljiro Retro Alley Night Crawl",
+    "caption": "Exploring hidden printing alley bars and vintage signboards.",
+    "area": "Euljiro",
+    "countryCode": "KR",
+    "tags": [
+      "Food",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 63,
+    "spots": [
+      {
+        "id": "spot_08_1",
+        "title": "Seunsangga Plaza Deck",
+        "location": {
+          "lat": 37.5694,
+          "lng": 126.9953
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Elevated walkway overlooking 1970s print shops.",
+        "time": 1715605700000
+      },
+      {
+        "id": "spot_08_2",
+        "title": "Nogari Alley Pub Corner",
+        "location": {
+          "lat": 37.5668,
+          "lng": 126.9924
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Grilled dried pollack fish served with draft beer.",
+        "time": 1715606600000
+      },
+      {
+        "id": "spot_08_3",
+        "title": "Manseon Hof Open Table",
+        "location": {
+          "lat": 37.5663,
+          "lng": 126.9918
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Bustling outdoor alley seating packed with locals.",
+        "time": 1715607500000
+      },
+      {
+        "id": "spot_08_4",
+        "title": "Eulji Dabang Vintage Cafe",
+        "location": {
+          "lat": 37.5671,
+          "lng": 126.993
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Old-fashioned coffee house with egg yolk espresso.",
+        "time": 1715608400000
+      }
+    ],
+    "startedAt": 1715604800000,
+    "endedAt": 1715609300000,
+    "createdAt": 1715609300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5694,
+        "lng": 126.9953
+      },
+      {
+        "lat": 37.5668,
+        "lng": 126.9924
+      },
+      {
+        "lat": 37.5663,
+        "lng": 126.9918
+      },
+      {
+        "lat": 37.5671,
+        "lng": 126.993
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_09",
+    "authorId": "user_03",
+    "authorName": "Chloe Reyes",
+    "title": "Itaewon Hillside Night View Trail",
+    "caption": "Following winding stairs to panoramic rooftop viewpoints over the city.",
+    "area": "Itaewon",
+    "countryCode": "KR",
+    "tags": [
+      "Food",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 51,
+    "spots": [
+      {
+        "id": "spot_09_1",
+        "title": "Noksapyeong Overpass Lookout",
+        "location": {
+          "lat": 37.5348,
+          "lng": 126.9867
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Classic view of N Seoul Tower framing the main avenue.",
+        "time": 1715692100000
+      },
+      {
+        "id": "spot_09_2",
+        "title": "Gyeongnidan-gil Hill Steps",
+        "location": {
+          "lat": 37.5381,
+          "lng": 126.9892
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Steep residential alleyways filled with craft taverns.",
+        "time": 1715693000000
+      },
+      {
+        "id": "spot_09_3",
+        "title": "Sowol-ro Viewpoint Terrace",
+        "location": {
+          "lat": 37.5412,
+          "lng": 126.9881
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Quiet overlook capturing city lights glowing below.",
+        "time": 1715693900000
+      },
+      {
+        "id": "spot_09_4",
+        "title": "Itaewon Antique Street Corner",
+        "location": {
+          "lat": 37.5332,
+          "lng": 126.9935
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Late night international taco stand.",
+        "time": 1715694800000
+      }
+    ],
+    "startedAt": 1715691200000,
+    "endedAt": 1715695700000,
+    "createdAt": 1715695700000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5348,
+        "lng": 126.9867
+      },
+      {
+        "lat": 37.5381,
+        "lng": 126.9892
+      },
+      {
+        "lat": 37.5412,
+        "lng": 126.9881
+      },
+      {
+        "lat": 37.5332,
+        "lng": 126.9935
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_10",
+    "authorId": "user_01",
+    "authorName": "Jiwoo Park",
+    "title": "Mangwon Market Rainy Comfort Food",
+    "caption": "Sampling hot seafood pancakes and warm noodle soups while listening to rain.",
+    "area": "Mangwon-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Food",
+      "Rainy day"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 46,
+    "spots": [
+      {
+        "id": "spot_10_1",
+        "title": "Mangwon Traditional Market Entrance",
+        "location": {
+          "lat": 37.5562,
+          "lng": 126.9058
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Covered market stalls offering crispy fried chicken bites.",
+        "time": 1715778500000
+      },
+      {
+        "id": "spot_10_2",
+        "title": "Hongdukke Noodle House",
+        "location": {
+          "lat": 37.5568,
+          "lng": 126.9064
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Hand-cut knife noodles in steaming anchovy broth.",
+        "time": 1715779400000
+      },
+      {
+        "id": "spot_10_3",
+        "title": "Zapangi Pink Cafe",
+        "location": {
+          "lat": 37.5554,
+          "lng": 126.9071
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Famous vending machine door opening into sweet milk tea bar.",
+        "time": 1715780300000
+      },
+      {
+        "id": "spot_10_4",
+        "title": "Mangwon Han River Park Entrance",
+        "location": {
+          "lat": 37.5529,
+          "lng": 126.8994
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Raindrops falling onto wide river surfaces.",
+        "time": 1715781200000
+      }
+    ],
+    "startedAt": 1715777600000,
+    "endedAt": 1715782100000,
+    "createdAt": 1715782100000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5562,
+        "lng": 126.9058
+      },
+      {
+        "lat": 37.5568,
+        "lng": 126.9064
+      },
+      {
+        "lat": 37.5554,
+        "lng": 126.9071
+      },
+      {
+        "lat": 37.5529,
+        "lng": 126.8994
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_11",
+    "authorId": "user_02",
+    "authorName": "Mateo Santos",
+    "title": "Garosu-gil Bakery Discovery Trail",
+    "caption": "Tasting fresh pastries and espresso in quiet backstreet boutiques.",
+    "area": "Sinsa-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Cafe"
+    ],
+    "visibility": "FOLLOWERS",
+    "saveCount": 19,
+    "spots": [
+      {
+        "id": "spot_11_1",
+        "title": "Garosu-gil Promenade",
+        "location": {
+          "lat": 37.5204,
+          "lng": 127.0231
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Ginkgo tree avenue lined with minimalist designer storefronts.",
+        "time": 1715864900000
+      },
+      {
+        "id": "spot_11_2",
+        "title": "Nudake Sinsa Bakery",
+        "location": {
+          "lat": 37.5212,
+          "lng": 127.0224
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Artistic matcha croissant pastries shaped like sculptures.",
+        "time": 1715865800000
+      },
+      {
+        "id": "spot_11_3",
+        "title": "Tartine Bakery Sinsa",
+        "location": {
+          "lat": 37.5219,
+          "lng": 127.024
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Flaky country bread and cold brew.",
+        "time": 1715866700000
+      }
+    ],
+    "startedAt": 1715864000000,
+    "endedAt": 1715867600000,
+    "createdAt": 1715867600000,
+    "distanceMeters": 2550.0,
+    "route": [
+      {
+        "lat": 37.5204,
+        "lng": 127.0231
+      },
+      {
+        "lat": 37.5212,
+        "lng": 127.0224
+      },
+      {
+        "lat": 37.5219,
+        "lng": 127.024
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_12",
+    "authorId": "user_03",
+    "authorName": "Chloe Reyes",
+    "title": "Daehangno Theater District Twilight",
+    "caption": "Walking past small indie theaters and historic brick university buildings.",
+    "area": "Daehangno",
+    "countryCode": "KR",
+    "tags": [
+      "Heritage",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 33,
+    "spots": [
+      {
+        "id": "spot_12_1",
+        "title": "Marronnier Park Plaza",
+        "location": {
+          "lat": 37.5818,
+          "lng": 127.0028
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Central park shaded by large chestnut trees and red brick walls.",
+        "time": 1715951300000
+      },
+      {
+        "id": "spot_12_2",
+        "title": "Hakchon Blue Theater Entrance",
+        "location": {
+          "lat": 37.5825,
+          "lng": 127.0034
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Iconic small stage venue for local musical performances.",
+        "time": 1715952200000
+      },
+      {
+        "id": "spot_12_3",
+        "title": "Naksan Park Fortress Wall Gate",
+        "location": {
+          "lat": 37.5805,
+          "lng": 127.0078
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Ancient stone fortress wall lit by yellow street lamps.",
+        "time": 1715953100000
+      },
+      {
+        "id": "spot_12_4",
+        "title": "Ihwa Mural Village Steps",
+        "location": {
+          "lat": 37.5798,
+          "lng": 127.0069
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Hillside stairways decorated with bright painted murals.",
+        "time": 1715954000000
+      }
+    ],
+    "startedAt": 1715950400000,
+    "endedAt": 1715954900000,
+    "createdAt": 1715954900000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5818,
+        "lng": 127.0028
+      },
+      {
+        "lat": 37.5825,
+        "lng": 127.0034
+      },
+      {
+        "lat": 37.5805,
+        "lng": 127.0078
+      },
+      {
+        "lat": 37.5798,
+        "lng": 127.0069
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_13",
+    "authorId": "user_01",
+    "authorName": "Jiwoo Park",
+    "title": "Seochon Village Artisanal Trail",
+    "caption": "Finding tranquil bakeries and art galleries beneath mountain slopes.",
+    "area": "Seochon",
+    "countryCode": "KR",
+    "tags": [
+      "Heritage",
+      "Cafe"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 88,
+    "spots": [
+      {
+        "id": "spot_13_1",
+        "title": "Tongin Market Bento Corner",
+        "location": {
+          "lat": 37.5808,
+          "lng": 126.9698
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Exchanging brass coins for traditional tteokbokki side dishes.",
+        "time": 1716037700000
+      },
+      {
+        "id": "spot_13_2",
+        "title": "Dae-o Bookstore Vintage Entrance",
+        "location": {
+          "lat": 37.5794,
+          "lng": 126.9705
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Oldest secondhand bookstore in Seoul, preserved as a cafe.",
+        "time": 1716038600000
+      },
+      {
+        "id": "spot_13_3",
+        "title": "Seochon Art Gallery House",
+        "location": {
+          "lat": 37.5821,
+          "lng": 126.9689
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Modest neighborhood gallery exhibiting modern ink paintings.",
+        "time": 1716039500000
+      },
+      {
+        "id": "spot_13_4",
+        "title": "Suseongdong Valley Park Deck",
+        "location": {
+          "lat": 37.5839,
+          "lng": 126.9664
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Streams cascading over rocks at the foot of Inwangsan mountain.",
+        "time": 1716040400000
+      }
+    ],
+    "startedAt": 1716036800000,
+    "endedAt": 1716041300000,
+    "createdAt": 1716041300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5808,
+        "lng": 126.9698
+      },
+      {
+        "lat": 37.5794,
+        "lng": 126.9705
+      },
+      {
+        "lat": 37.5821,
+        "lng": 126.9689
+      },
+      {
+        "lat": 37.5839,
+        "lng": 126.9664
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_14",
+    "authorId": "user_02",
+    "authorName": "Mateo Santos",
+    "title": "Myeongdong Rainy Street Snacks Walk",
+    "caption": "Browsing colorful food stalls under misty streetlamps.",
+    "area": "Myeongdong",
+    "countryCode": "KR",
+    "tags": [
+      "Food",
+      "Rainy day"
+    ],
+    "visibility": "FRIENDS",
+    "saveCount": 14,
+    "spots": [
+      {
+        "id": "spot_14_1",
+        "title": "Myeongdong Cathedral Steps",
+        "location": {
+          "lat": 37.5633,
+          "lng": 126.9873
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Gothic red brick cathedral overlooking pedestrian plaza.",
+        "time": 1716124100000
+      },
+      {
+        "id": "spot_14_2",
+        "title": "K-Beauty Street Alley",
+        "location": {
+          "lat": 37.5621,
+          "lng": 126.9854
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Bright neon facades lit up under falling rain.",
+        "time": 1716125000000
+      },
+      {
+        "id": "spot_14_3",
+        "title": "Egg Bread Street Stall",
+        "location": {
+          "lat": 37.5615,
+          "lng": 126.9842
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Warm sweet cornbread topped with a whole roasted egg.",
+        "time": 1716125900000
+      }
+    ],
+    "startedAt": 1716123200000,
+    "endedAt": 1716126800000,
+    "createdAt": 1716126800000,
+    "distanceMeters": 2550.0,
+    "route": [
+      {
+        "lat": 37.5633,
+        "lng": 126.9873
+      },
+      {
+        "lat": 37.5621,
+        "lng": 126.9854
+      },
+      {
+        "lat": 37.5615,
+        "lng": 126.9842
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_15",
+    "authorId": "user_03",
+    "authorName": "Chloe Reyes",
+    "title": "Seokchon Lake Night Reflections Walk",
+    "caption": "Strolling along quiet lakeside paths illuminated by ambient city lights.",
+    "area": "Jamsil",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 105,
+    "spots": [
+      {
+        "id": "spot_15_1",
+        "title": "Seokchon Lake East Trail",
+        "location": {
+          "lat": 37.5126,
+          "lng": 127.1025
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Walking underneath shaded cherry trees surrounding dark lake waters.",
+        "time": 1716210500000
+      },
+      {
+        "id": "spot_15_2",
+        "title": "Lotte World Tower Lawn Deck",
+        "location": {
+          "lat": 37.5137,
+          "lng": 127.1042
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Towering skyscraper glowing above the tree canopy.",
+        "time": 1716211400000
+      },
+      {
+        "id": "spot_15_3",
+        "title": "Songridan-gil Cafe Row",
+        "location": {
+          "lat": 37.5111,
+          "lng": 127.1058
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Cozy dessert cafes serving matcha lattes.",
+        "time": 1716212300000
+      },
+      {
+        "id": "spot_15_4",
+        "title": "Seokchon West Deck Lookout",
+        "location": {
+          "lat": 37.5108,
+          "lng": 127.0984
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Fairytale castle amusement park lit up in the middle of the lake.",
+        "time": 1716213200000
+      }
+    ],
+    "startedAt": 1716209600000,
+    "endedAt": 1716214100000,
+    "createdAt": 1716214100000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 37.5126,
+        "lng": 127.1025
+      },
+      {
+        "lat": 37.5137,
+        "lng": 127.1042
+      },
+      {
+        "lat": 37.5111,
+        "lng": 127.1058
+      },
+      {
+        "lat": 37.5108,
+        "lng": 127.0984
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_16",
+    "authorId": "user_07",
+    "authorName": "Hyunwoo Kang",
+    "title": "Aewol Coastal Ocean Path",
+    "caption": "Tracking turquoise waves breaking against volcanic basalt shoreline.",
+    "area": "Aewol-eup",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Cafe"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 92,
+    "spots": [
+      {
+        "id": "spot_16_1",
+        "title": "Handam Coastal Trail",
+        "location": {
+          "lat": 33.4621,
+          "lng": 126.3102
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Paved cliffside trail following crystal clear ocean inlets.",
+        "time": 1716296900000
+      },
+      {
+        "id": "spot_16_2",
+        "title": "Monsant Aewol Terrace",
+        "location": {
+          "lat": 33.463,
+          "lng": 126.3115
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Glass facade reflecting ocean waves and coastal wind.",
+        "time": 1716297800000
+      },
+      {
+        "id": "spot_16_3",
+        "title": "Bomnal Coastal Cafe",
+        "location": {
+          "lat": 33.4635,
+          "lng": 126.3121
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Quaint oceanfront wooden deck right at the water line.",
+        "time": 1716298700000
+      },
+      {
+        "id": "spot_16_4",
+        "title": "Gwakji Beach Sands Deck",
+        "location": {
+          "lat": 33.4498,
+          "lng": 126.3051
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Wide sandy beach with natural freshwater open spring bath.",
+        "time": 1716299600000
+      }
+    ],
+    "startedAt": 1716296000000,
+    "endedAt": 1716300500000,
+    "createdAt": 1716300500000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 33.4621,
+        "lng": 126.3102
+      },
+      {
+        "lat": 33.463,
+        "lng": 126.3115
+      },
+      {
+        "lat": 33.4635,
+        "lng": 126.3121
+      },
+      {
+        "lat": 33.4498,
+        "lng": 126.3051
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_17",
+    "authorId": "user_08",
+    "authorName": "Gabriel Flores",
+    "title": "Seongsan Sunrise Oreum Ridge Trail",
+    "caption": "Hiking up volcanic crater slopes for sweeping views of the eastern sea.",
+    "area": "Seongsan-eup",
+    "countryCode": "KR",
+    "tags": [
+      "Nature"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 118,
+    "spots": [
+      {
+        "id": "spot_17_1",
+        "title": "Seongsan Ilchulbong Base Gate",
+        "location": {
+          "lat": 33.4582,
+          "lng": 126.9421
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Grassy meadows leading up to volcanic tuff cone.",
+        "time": 1716383300000
+      },
+      {
+        "id": "spot_17_2",
+        "title": "Crater Peak Lookout Platform",
+        "location": {
+          "lat": 33.4631,
+          "lng": 126.941
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Surreal green bowl crater surrounded by sharp rock pillars.",
+        "time": 1716384200000
+      },
+      {
+        "id": "spot_17_3",
+        "title": "Seopjikoji Coastal Cliff Path",
+        "location": {
+          "lat": 33.4242,
+          "lng": 126.9298
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Dramatic ocean headland with white lighthouse.",
+        "time": 1716385100000
+      },
+      {
+        "id": "spot_17_4",
+        "title": "Canola Flower Field Deck",
+        "location": {
+          "lat": 33.4285,
+          "lng": 126.9251
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Vibrant yellow flower blooms framing coastal ocean.",
+        "time": 1716386000000
+      }
+    ],
+    "startedAt": 1716382400000,
+    "endedAt": 1716386900000,
+    "createdAt": 1716386900000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 33.4582,
+        "lng": 126.9421
+      },
+      {
+        "lat": 33.4631,
+        "lng": 126.941
+      },
+      {
+        "lat": 33.4242,
+        "lng": 126.9298
+      },
+      {
+        "lat": 33.4285,
+        "lng": 126.9251
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_18",
+    "authorId": "user_07",
+    "authorName": "Hyunwoo Kang",
+    "title": "Gujwa Rainy Pine Forest Walk",
+    "caption": "Breathing fresh cedar air along wet volcanic forest paths.",
+    "area": "Gujwa-eup",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Rainy day"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 41,
+    "spots": [
+      {
+        "id": "spot_18_1",
+        "title": "Bijarim Forest Entrance",
+        "location": {
+          "lat": 33.4912,
+          "lng": 126.8115
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Red scoria earth path winding under ancient nutmeg trees.",
+        "time": 1716469700000
+      },
+      {
+        "id": "spot_18_2",
+        "title": "Thousand-Year Nutmeg Tree",
+        "location": {
+          "lat": 33.4925,
+          "lng": 126.8128
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Towering historic tree deep inside mist-covered woods.",
+        "time": 1716470600000
+      },
+      {
+        "id": "spot_18_3",
+        "title": "Songdang Oreum Trailhead",
+        "location": {
+          "lat": 33.4735,
+          "lng": 126.8341
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Quiet volcanic hill surrounded by wild meadows.",
+        "time": 1716471500000
+      },
+      {
+        "id": "spot_18_4",
+        "title": "Windmill Coast Viewpoint",
+        "location": {
+          "lat": 33.5512,
+          "lng": 126.8795
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Giant offshore wind turbines spinning in ocean rain.",
+        "time": 1716472400000
+      }
+    ],
+    "startedAt": 1716468800000,
+    "endedAt": 1716473300000,
+    "createdAt": 1716473300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 33.4912,
+        "lng": 126.8115
+      },
+      {
+        "lat": 33.4925,
+        "lng": 126.8128
+      },
+      {
+        "lat": 33.4735,
+        "lng": 126.8341
+      },
+      {
+        "lat": 33.5512,
+        "lng": 126.8795
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_19",
+    "authorId": "user_08",
+    "authorName": "Gabriel Flores",
+    "title": "Seogwipo Waterfall and Olle Market",
+    "caption": "Exploring cascading freshwater falls and bustling evening food stalls.",
+    "area": "Seogwipo",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Food"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 73,
+    "spots": [
+      {
+        "id": "spot_19_1",
+        "title": "Cheonjiyeon Waterfall Gate",
+        "location": {
+          "lat": 33.2448,
+          "lng": 126.5595
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Lush subtropical gorge leading to roaring waterfall basin.",
+        "time": 1716556100000
+      },
+      {
+        "id": "spot_19_2",
+        "title": "Seogwipo Olle Market Hall",
+        "location": {
+          "lat": 33.2501,
+          "lng": 126.5632
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Jeju black pork skewers and sweet hallabong citrus juice.",
+        "time": 1716557000000
+      },
+      {
+        "id": "spot_19_3",
+        "title": "Lee Jung-seop Cultural Street",
+        "location": {
+          "lat": 33.2482,
+          "lng": 126.5645
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Sloped artistic lane lined with craft boutiques.",
+        "time": 1716557900000
+      },
+      {
+        "id": "spot_19_4",
+        "title": "Saeseom Island Bridge Walk",
+        "location": {
+          "lat": 33.2389,
+          "lng": 126.5592
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Pedestrian cable bridge resembling traditional sail boat.",
+        "time": 1716558800000
+      }
+    ],
+    "startedAt": 1716555200000,
+    "endedAt": 1716559700000,
+    "createdAt": 1716559700000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 33.2448,
+        "lng": 126.5595
+      },
+      {
+        "lat": 33.2501,
+        "lng": 126.5632
+      },
+      {
+        "lat": 33.2482,
+        "lng": 126.5645
+      },
+      {
+        "lat": 33.2389,
+        "lng": 126.5592
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_20",
+    "authorId": "user_07",
+    "authorName": "Hyunwoo Kang",
+    "title": "Hallim Seaside Sunset Trail",
+    "caption": "Watching golden hour reflections across wind turbines and tide pools.",
+    "area": "Hallim-eup",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Cafe"
+    ],
+    "visibility": "FOLLOWERS",
+    "saveCount": 27,
+    "spots": [
+      {
+        "id": "spot_20_1",
+        "title": "Hyeopjae Beach Dunes Deck",
+        "location": {
+          "lat": 33.3941,
+          "lng": 126.2396
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "White coral sand beach facing Biyangdo volcanic island.",
+        "time": 1716642500000
+      },
+      {
+        "id": "spot_20_2",
+        "title": "Biyangdo Island Pier",
+        "location": {
+          "lat": 33.3965,
+          "lng": 126.2372
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Small harbor boats floating on clear shallow tide pools.",
+        "time": 1716643400000
+      },
+      {
+        "id": "spot_20_3",
+        "title": "Hallim Park Botanical Path",
+        "location": {
+          "lat": 33.3898,
+          "lng": 126.2381
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Palm tree garden and lava tube caves.",
+        "time": 1716644300000
+      }
+    ],
+    "startedAt": 1716641600000,
+    "endedAt": 1716645200000,
+    "createdAt": 1716645200000,
+    "distanceMeters": 2550.0,
+    "route": [
+      {
+        "lat": 33.3941,
+        "lng": 126.2396
+      },
+      {
+        "lat": 33.3965,
+        "lng": 126.2372
+      },
+      {
+        "lat": 33.3898,
+        "lng": 126.2381
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_21",
+    "authorId": "user_08",
+    "authorName": "Gabriel Flores",
+    "title": "Hamdeok Emerald Bay Night Stroll",
+    "caption": "Strolling sandy crescent beaches under clear starry skies.",
+    "area": "Hamdeok-ri",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 65,
+    "spots": [
+      {
+        "id": "spot_21_1",
+        "title": "Hamdeok Beach Promenade",
+        "location": {
+          "lat": 33.5432,
+          "lng": 126.6691
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Illuminated seaside walkway along shallow blue waters.",
+        "time": 1716728900000
+      },
+      {
+        "id": "spot_21_2",
+        "title": "Seoubong Peak Trailhead",
+        "location": {
+          "lat": 33.5448,
+          "lng": 126.6742
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Coastal hill overlooking entire crescent bay.",
+        "time": 1716729800000
+      },
+      {
+        "id": "spot_21_3",
+        "title": "Delmoondo Ocean Cafe",
+        "location": {
+          "lat": 33.5439,
+          "lng": 126.6685
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Bakery cafe built right over sandy beach tide line.",
+        "time": 1716730700000
+      },
+      {
+        "id": "spot_21_4",
+        "title": "Palm Tree Park Plaza",
+        "location": {
+          "lat": 33.5421,
+          "lng": 126.6672
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Tall tropical palm trees swaying in sea air.",
+        "time": 1716731600000
+      }
+    ],
+    "startedAt": 1716728000000,
+    "endedAt": 1716732500000,
+    "createdAt": 1716732500000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 33.5432,
+        "lng": 126.6691
+      },
+      {
+        "lat": 33.5448,
+        "lng": 126.6742
+      },
+      {
+        "lat": 33.5439,
+        "lng": 126.6685
+      },
+      {
+        "lat": 33.5421,
+        "lng": 126.6672
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_22",
+    "authorId": "user_04",
+    "authorName": "Donghyun Kim",
+    "title": "Haeundae Coastal Night Ocean Run",
+    "caption": "Following lit beach boardwalks with sea breeze and ocean sounds.",
+    "area": "Haeundae-gu",
+    "countryCode": "KR",
+    "tags": [
+      "Nature",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 109,
+    "spots": [
+      {
+        "id": "spot_22_1",
+        "title": "Dongbaekseom Island Path",
+        "location": {
+          "lat": 35.1532,
+          "lng": 129.1518
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Pine tree coastal boardwalk circling rocky cape.",
+        "time": 1716815300000
+      },
+      {
+        "id": "spot_22_2",
+        "title": "Haeundae Beach Central Plaza",
+        "location": {
+          "lat": 35.1587,
+          "lng": 129.1604
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Wide sandy shoreline framed by high-rise city skyline.",
+        "time": 1716816200000
+      },
+      {
+        "id": "spot_22_3",
+        "title": "Mipo Railway Coastal Trail",
+        "location": {
+          "lat": 35.1612,
+          "lng": 129.1725
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Old coastal train track walkway above crashing waves.",
+        "time": 1716817100000
+      },
+      {
+        "id": "spot_22_4",
+        "title": "Blueline Park Station Deck",
+        "location": {
+          "lat": 35.1625,
+          "lng": 129.1762
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Colorful sky capsule train terminal lit up at dusk.",
+        "time": 1716818000000
+      }
+    ],
+    "startedAt": 1716814400000,
+    "endedAt": 1716818900000,
+    "createdAt": 1716818900000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 35.1532,
+        "lng": 129.1518
+      },
+      {
+        "lat": 35.1587,
+        "lng": 129.1604
+      },
+      {
+        "lat": 35.1612,
+        "lng": 129.1725
+      },
+      {
+        "lat": 35.1625,
+        "lng": 129.1762
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_23",
+    "authorId": "user_05",
+    "authorName": "Beatriz Garcia",
+    "title": "Yeongdo Cliffside Ocean Cafe Walk",
+    "caption": "Looking out over container ships from oceanfront hillside cafes.",
+    "area": "Yeongdo-gu",
+    "countryCode": "KR",
+    "tags": [
+      "Cafe",
+      "Nature"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 81,
+    "spots": [
+      {
+        "id": "spot_23_1",
+        "title": "Huinnyeoul Culture Village Steps",
+        "location": {
+          "lat": 35.0784,
+          "lng": 129.0441
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "White hillside cliff village overlooking blue sea.",
+        "time": 1716901700000
+      },
+      {
+        "id": "spot_23_2",
+        "title": "Blue Coastal Stairs View",
+        "location": {
+          "lat": 35.0772,
+          "lng": 129.0432
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Steep blue staircase leading directly to rocky shore.",
+        "time": 1716902600000
+      },
+      {
+        "id": "spot_23_3",
+        "title": "Coastal Tunnel Arch Deck",
+        "location": {
+          "lat": 35.0759,
+          "lng": 129.0425
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Tunnel opening framing ocean waves and passing ships.",
+        "time": 1716903500000
+      },
+      {
+        "id": "spot_23_4",
+        "title": "Cafe P.ARK Rooftop Terrace",
+        "location": {
+          "lat": 35.0691,
+          "lng": 129.0668
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Massive cultural coffee complex with harbor panorama.",
+        "time": 1716904400000
+      }
+    ],
+    "startedAt": 1716900800000,
+    "endedAt": 1716905300000,
+    "createdAt": 1716905300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 35.0784,
+        "lng": 129.0441
+      },
+      {
+        "lat": 35.0772,
+        "lng": 129.0432
+      },
+      {
+        "lat": 35.0759,
+        "lng": 129.0425
+      },
+      {
+        "lat": 35.0691,
+        "lng": 129.0668
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_24",
+    "authorId": "user_06",
+    "authorName": "Sujin Lee",
+    "title": "Gamcheon Pastel Village Alley Trail",
+    "caption": "Navigating vibrant hillside stairways and local art workshops.",
+    "area": "Gamcheon-dong",
+    "countryCode": "KR",
+    "tags": [
+      "Heritage",
+      "Cafe"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 97,
+    "spots": [
+      {
+        "id": "spot_24_1",
+        "title": "Little Prince Viewpoint Deck",
+        "location": {
+          "lat": 35.0975,
+          "lng": 129.0105
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Iconic statue sitting alongside desert fox overlooking village.",
+        "time": 1716988100000
+      },
+      {
+        "id": "spot_24_2",
+        "title": "Gamcheon Sky Garden Platform",
+        "location": {
+          "lat": 35.0982,
+          "lng": 129.0118
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Rooftop deck showing terraced houses painted in pastel hues.",
+        "time": 1716989000000
+      },
+      {
+        "id": "spot_24_3",
+        "title": "House of Peace Alley Gate",
+        "location": {
+          "lat": 35.0968,
+          "lng": 129.0094
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Narrow labyrinth stairs filled with painted wooden fish.",
+        "time": 1716989900000
+      },
+      {
+        "id": "spot_24_4",
+        "title": "Grandbudapest Bakery Cafe",
+        "location": {
+          "lat": 35.0988,
+          "lng": 129.0125
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Charming tea house overlooking sloped alleyways.",
+        "time": 1716990800000
+      }
+    ],
+    "startedAt": 1716987200000,
+    "endedAt": 1716991700000,
+    "createdAt": 1716991700000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 35.0975,
+        "lng": 129.0105
+      },
+      {
+        "lat": 35.0982,
+        "lng": 129.0118
+      },
+      {
+        "lat": 35.0968,
+        "lng": 129.0094
+      },
+      {
+        "lat": 35.0988,
+        "lng": 129.0125
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_25",
+    "authorId": "user_04",
+    "authorName": "Donghyun Kim",
+    "title": "Gwangalli Bridge Evening Lights Crawl",
+    "caption": "Enjoying fresh seafood while watching diamond bridge light shows.",
+    "area": "Gwangalli",
+    "countryCode": "KR",
+    "tags": [
+      "Night",
+      "Food"
+    ],
+    "visibility": "FOLLOWERS",
+    "saveCount": 38,
+    "spots": [
+      {
+        "id": "spot_25_1",
+        "title": "Gwangalli Central Beach Deck",
+        "location": {
+          "lat": 35.1531,
+          "lng": 129.1189
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Sandy shoreline directly facing grand suspension bridge.",
+        "time": 1717074500000
+      },
+      {
+        "id": "spot_25_2",
+        "title": "Millak Raw Fish Market Hall",
+        "location": {
+          "lat": 35.1558,
+          "lng": 129.1234
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Fresh flounder sashimi prepared right at oceanfront market.",
+        "time": 1717075400000
+      },
+      {
+        "id": "spot_25_3",
+        "title": "Ocean Bridge Lookout Deck",
+        "location": {
+          "lat": 35.1542,
+          "lng": 129.1201
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Spectacular drone and LED light show over ocean water.",
+        "time": 1717076300000
+      }
+    ],
+    "startedAt": 1717073600000,
+    "endedAt": 1717077200000,
+    "createdAt": 1717077200000,
+    "distanceMeters": 2550.0,
+    "route": [
+      {
+        "lat": 35.1531,
+        "lng": 129.1189
+      },
+      {
+        "lat": 35.1558,
+        "lng": 129.1234
+      },
+      {
+        "lat": 35.1542,
+        "lng": 129.1201
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_26",
+    "authorId": "user_09",
+    "authorName": "Samantha Lim",
+    "title": "Intramuros Walled City Heritage Walk",
+    "caption": "Walking along historic Spanish colonial stone ramparts and cobblestones.",
+    "area": "Intramuros",
+    "countryCode": "PH",
+    "tags": [
+      "Heritage",
+      "Cafe"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 104,
+    "spots": [
+      {
+        "id": "spot_26_1",
+        "title": "Fort Santiago Stone Gate",
+        "location": {
+          "lat": 14.5947,
+          "lng": 120.9704
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Historic 16th century citadel gate guarding Pasig River.",
+        "time": 1717160900000
+      },
+      {
+        "id": "spot_26_2",
+        "title": "Manila Cathedral Plaza",
+        "location": {
+          "lat": 14.5917,
+          "lng": 120.9734
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Neoclassical cathedral facade facing Plaza de Roma.",
+        "time": 1717161800000
+      },
+      {
+        "id": "spot_26_3",
+        "title": "San Agustin Church Courtyard",
+        "location": {
+          "lat": 14.5892,
+          "lng": 120.9751
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "UNESCO heritage stone church with trompe-l'œil ceiling frescos.",
+        "time": 1717162700000
+      },
+      {
+        "id": "spot_26_4",
+        "title": "Barbara's Heritage Dining House",
+        "location": {
+          "lat": 14.5888,
+          "lng": 120.9754
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Colonial courtyard restaurant serving traditional Filipino dishes.",
+        "time": 1717163600000
+      }
+    ],
+    "startedAt": 1717160000000,
+    "endedAt": 1717164500000,
+    "createdAt": 1717164500000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 14.5947,
+        "lng": 120.9704
+      },
+      {
+        "lat": 14.5917,
+        "lng": 120.9734
+      },
+      {
+        "lat": 14.5892,
+        "lng": 120.9751
+      },
+      {
+        "lat": 14.5888,
+        "lng": 120.9754
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_27",
+    "authorId": "user_10",
+    "authorName": "Minho Choi",
+    "title": "Binondo Old Chinatown Street Food Trail",
+    "caption": "Sampling steaming dumplings and fried bao down bustling narrow lanes.",
+    "area": "Binondo",
+    "countryCode": "PH",
+    "tags": [
+      "Food",
+      "Heritage"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 76,
+    "spots": [
+      {
+        "id": "spot_27_1",
+        "title": "Carriedo Fountain Plaza",
+        "location": {
+          "lat": 14.5998,
+          "lng": 120.9812
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Historic archway entrance to world's oldest Chinatown.",
+        "time": 1717247300000
+      },
+      {
+        "id": "spot_27_2",
+        "title": "Eng Bee Tin Bakery Shop",
+        "location": {
+          "lat": 14.6001,
+          "lng": 120.9756
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Freshly baked purple ube hopia pastry rolls.",
+        "time": 1717248200000
+      },
+      {
+        "id": "spot_27_3",
+        "title": "Dong Bei Dumpling House",
+        "location": {
+          "lat": 14.5995,
+          "lng": 120.9749
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Hand-rolled pork and chive dumplings boiled fresh.",
+        "time": 1717249100000
+      },
+      {
+        "id": "spot_27_4",
+        "title": "Seng Kang Noodle Corner",
+        "location": {
+          "lat": 14.6008,
+          "lng": 120.9762
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Hearty beef mami noodle soup with scallions.",
+        "time": 1717250000000
+      }
+    ],
+    "startedAt": 1717246400000,
+    "endedAt": 1717250900000,
+    "createdAt": 1717250900000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 14.5998,
+        "lng": 120.9812
+      },
+      {
+        "lat": 14.6001,
+        "lng": 120.9756
+      },
+      {
+        "lat": 14.5995,
+        "lng": 120.9749
+      },
+      {
+        "lat": 14.6008,
+        "lng": 120.9762
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_28",
+    "authorId": "user_09",
+    "authorName": "Samantha Lim",
+    "title": "Makati Greenbelt Garden Evening Stroll",
+    "caption": "Exploring shaded urban parks and open-air dining terraces.",
+    "area": "Makati",
+    "countryCode": "PH",
+    "tags": [
+      "Food",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 58,
+    "spots": [
+      {
+        "id": "spot_28_1",
+        "title": "Greenbelt Park Chapel Pond",
+        "location": {
+          "lat": 14.5532,
+          "lng": 121.0205
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Lush tropical garden surrounding open circular chapel.",
+        "time": 1717333700000
+      },
+      {
+        "id": "spot_28_2",
+        "title": "Ayala Museum Plaza Deck",
+        "location": {
+          "lat": 14.5538,
+          "lng": 121.0218
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Modern architectural square exhibiting indigenous gold art.",
+        "time": 1717334600000
+      },
+      {
+        "id": "spot_28_3",
+        "title": "Legazpi Park Shaded Walkway",
+        "location": {
+          "lat": 14.5519,
+          "lng": 121.0182
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Tree-canopied neighborhood park with weekend market vibes.",
+        "time": 1717335500000
+      },
+      {
+        "id": "spot_28_4",
+        "title": "Blackbird Dining at Nielson Tower",
+        "location": {
+          "lat": 14.5562,
+          "lng": 121.0229
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Art deco former airport control tower turned fine restaurant.",
+        "time": 1717336400000
+      }
+    ],
+    "startedAt": 1717332800000,
+    "endedAt": 1717337300000,
+    "createdAt": 1717337300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 14.5532,
+        "lng": 121.0205
+      },
+      {
+        "lat": 14.5538,
+        "lng": 121.0218
+      },
+      {
+        "lat": 14.5519,
+        "lng": 121.0182
+      },
+      {
+        "lat": 14.5562,
+        "lng": 121.0229
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_29",
+    "authorId": "user_11",
+    "authorName": "Paolo Navarro",
+    "title": "Moalboal Sardine Run Reef Walk",
+    "caption": "Tracking marine life and coastal reefs along quiet rocky bays.",
+    "area": "Moalboal",
+    "countryCode": "PH",
+    "tags": [
+      "Nature"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 115,
+    "spots": [
+      {
+        "id": "spot_29_1",
+        "title": "Panagsama Beach Drop-off",
+        "location": {
+          "lat": 9.9572,
+          "lng": 123.3681
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Shallow reef shelf stepping down into deep blue ocean wall.",
+        "time": 1717420100000
+      },
+      {
+        "id": "spot_29_2",
+        "title": "Sardine Wall Marine Sanctuary",
+        "location": {
+          "lat": 9.9585,
+          "lng": 123.3675
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Millions of silver sardines swirling in massive underwater bait balls.",
+        "time": 1717421000000
+      },
+      {
+        "id": "spot_29_3",
+        "title": "Chili Bar Pier Lookout",
+        "location": {
+          "lat": 9.9592,
+          "lng": 123.3688
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Rustic wooden ocean deck serving fresh mango shakes.",
+        "time": 1717421900000
+      },
+      {
+        "id": "spot_29_4",
+        "title": "White Beach Sand Cove",
+        "location": {
+          "lat": 9.9721,
+          "lng": 123.3754
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Pristine sandy stretch lined with coconut trees.",
+        "time": 1717422800000
+      }
+    ],
+    "startedAt": 1717419200000,
+    "endedAt": 1717423700000,
+    "createdAt": 1717423700000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 9.9572,
+        "lng": 123.3681
+      },
+      {
+        "lat": 9.9585,
+        "lng": 123.3675
+      },
+      {
+        "lat": 9.9592,
+        "lng": 123.3688
+      },
+      {
+        "lat": 9.9721,
+        "lng": 123.3754
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_30",
+    "authorId": "user_12",
+    "authorName": "Yuna Han",
+    "title": "Cebu Heritage Square and Local Eats",
+    "caption": "Visiting centuries-old landmarks and tasting local sweet mangoes.",
+    "area": "Cebu City",
+    "countryCode": "PH",
+    "tags": [
+      "Food",
+      "Heritage"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 49,
+    "spots": [
+      {
+        "id": "spot_30_1",
+        "title": "Magellan's Cross Kiosk",
+        "location": {
+          "lat": 10.2934,
+          "lng": 123.9018
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Octagonal stone pavilion housing historic 1521 wooden cross.",
+        "time": 1717506500000
+      },
+      {
+        "id": "spot_30_2",
+        "title": "Basilica del Sto. Niño Courtyard",
+        "location": {
+          "lat": 10.2941,
+          "lng": 123.9022
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Oldest Roman Catholic church foundation in the Philippines.",
+        "time": 1717507400000
+      },
+      {
+        "id": "spot_30_3",
+        "title": "Yap-Sandiego Ancestral House",
+        "location": {
+          "lat": 10.2991,
+          "lng": 123.9045
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "17th-century coral stone and wooden residence.",
+        "time": 1717508300000
+      },
+      {
+        "id": "spot_30_4",
+        "title": "House of Lechon Hall",
+        "location": {
+          "lat": 10.3156,
+          "lng": 123.8962
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Famous crispy roasted pork served with spicy native vinegar.",
+        "time": 1717509200000
+      }
+    ],
+    "startedAt": 1717505600000,
+    "endedAt": 1717510100000,
+    "createdAt": 1717510100000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 10.2934,
+        "lng": 123.9018
+      },
+      {
+        "lat": 10.2941,
+        "lng": 123.9022
+      },
+      {
+        "lat": 10.2991,
+        "lng": 123.9045
+      },
+      {
+        "lat": 10.3156,
+        "lng": 123.8962
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_31",
+    "authorId": "user_11",
+    "authorName": "Paolo Navarro",
+    "title": "Mactan Seaside Sunset Breeze Trail",
+    "caption": "Relaxing by calm ocean waters with coconut palms.",
+    "area": "Mactan Island",
+    "countryCode": "PH",
+    "tags": [
+      "Nature",
+      "Cafe"
+    ],
+    "visibility": "FOLLOWERS",
+    "saveCount": 22,
+    "spots": [
+      {
+        "id": "spot_31_1",
+        "title": "Mactan Shrine Park Lawn",
+        "location": {
+          "lat": 10.3105,
+          "lng": 123.9982
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Coastal monument grounds commemorating Lapulapu victory.",
+        "time": 1717592900000
+      },
+      {
+        "id": "spot_31_2",
+        "title": "Punta Engaño Boardwalk",
+        "location": {
+          "lat": 10.3152,
+          "lng": 124.0104
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Wooden pier following calm mangrove sea shore.",
+        "time": 1717593800000
+      },
+      {
+        "id": "spot_31_3",
+        "title": "Scape Skydeck Lounge",
+        "location": {
+          "lat": 10.3241,
+          "lng": 124.0158
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Rooftop deck catching cool sea breezes over Marcelo Fernan Bridge.",
+        "time": 1717594700000
+      }
+    ],
+    "startedAt": 1717592000000,
+    "endedAt": 1717595600000,
+    "createdAt": 1717595600000,
+    "distanceMeters": 2550.0,
+    "route": [
+      {
+        "lat": 10.3105,
+        "lng": 123.9982
+      },
+      {
+        "lat": 10.3152,
+        "lng": 124.0104
+      },
+      {
+        "lat": 10.3241,
+        "lng": 124.0158
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_32",
+    "authorId": "user_12",
+    "authorName": "Yuna Han",
+    "title": "Panglao White Sand Night Stroll",
+    "caption": "Walking along moonlit tides with warm tropical breeze.",
+    "area": "Panglao Island",
+    "countryCode": "PH",
+    "tags": [
+      "Nature",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 87,
+    "spots": [
+      {
+        "id": "spot_32_1",
+        "title": "Alona Beach Central Sands",
+        "location": {
+          "lat": 9.5479,
+          "lng": 123.7742
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Soft coral sand shore illuminated by open torch lanterns.",
+        "time": 1717679300000
+      },
+      {
+        "id": "spot_32_2",
+        "title": "Bohol Bee Farm Shop",
+        "location": {
+          "lat": 9.5821,
+          "lng": 123.8291
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Homemade organic ice cream scoops in cassava cones.",
+        "time": 1717680200000
+      },
+      {
+        "id": "spot_32_3",
+        "title": "Cliffside Sunset Point Deck",
+        "location": {
+          "lat": 9.5492,
+          "lng": 123.7785
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Rocky promontory capturing glowing horizon over Bohol Sea.",
+        "time": 1717681100000
+      },
+      {
+        "id": "spot_32_4",
+        "title": "Danao Beach Quiet Cove",
+        "location": {
+          "lat": 9.5518,
+          "lng": 123.7629
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Peaceful stretch away from resort crowds.",
+        "time": 1717682000000
+      }
+    ],
+    "startedAt": 1717678400000,
+    "endedAt": 1717682900000,
+    "createdAt": 1717682900000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 9.5479,
+        "lng": 123.7742
+      },
+      {
+        "lat": 9.5821,
+        "lng": 123.8291
+      },
+      {
+        "lat": 9.5492,
+        "lng": 123.7785
+      },
+      {
+        "lat": 9.5518,
+        "lng": 123.7629
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_33",
+    "authorId": "user_11",
+    "authorName": "Paolo Navarro",
+    "title": "Chocolate Hills Scenic Ridge Walk",
+    "caption": "Looking across iconic rounded limestone mounds and lush palm forests.",
+    "area": "Carmen",
+    "countryCode": "PH",
+    "tags": [
+      "Nature",
+      "Heritage"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 68,
+    "spots": [
+      {
+        "id": "spot_33_1",
+        "title": "Chocolate Hills Complex Observatory",
+        "location": {
+          "lat": 9.8324,
+          "lng": 124.1381
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "High deck overlooking hundreds of symmetrical green hills.",
+        "time": 1717765700000
+      },
+      {
+        "id": "spot_33_2",
+        "title": "Viewpoint Steps Platform",
+        "location": {
+          "lat": 9.8331,
+          "lng": 124.1392
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Climbing 214 stone steps to top mountain peak.",
+        "time": 1717766600000
+      },
+      {
+        "id": "spot_33_3",
+        "title": "Bilar Man-Made Forest Canopy",
+        "location": {
+          "lat": 9.7125,
+          "lng": 124.1102
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Dense mahogany tree tunnel stretching across two kilometers.",
+        "time": 1717767500000
+      },
+      {
+        "id": "spot_33_4",
+        "title": "Loboc River Dock Platform",
+        "location": {
+          "lat": 9.6385,
+          "lng": 124.0321
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Jade green river waters passing under emerald palm banks.",
+        "time": 1717768400000
+      }
+    ],
+    "startedAt": 1717764800000,
+    "endedAt": 1717769300000,
+    "createdAt": 1717769300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 9.8324,
+        "lng": 124.1381
+      },
+      {
+        "lat": 9.8331,
+        "lng": 124.1392
+      },
+      {
+        "lat": 9.7125,
+        "lng": 124.1102
+      },
+      {
+        "lat": 9.6385,
+        "lng": 124.0321
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_34",
+    "authorId": "user_09",
+    "authorName": "Samantha Lim",
+    "title": "Bacuit Bay Limestone Island Lagoon",
+    "caption": "Kayaking through turquoise lagoons framed by dramatic karst cliffs.",
+    "area": "Bacuit Bay",
+    "countryCode": "PH",
+    "tags": [
+      "Nature"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 120,
+    "spots": [
+      {
+        "id": "spot_34_1",
+        "title": "Big Lagoon Entrance Passage",
+        "location": {
+          "lat": 11.1542,
+          "lng": 119.3205
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Gliding clear blue waters through towering rock walls.",
+        "time": 1717852100000
+      },
+      {
+        "id": "spot_34_2",
+        "title": "Small Lagoon Rock Cave",
+        "location": {
+          "lat": 11.1578,
+          "lng": 119.3241
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Squeezing through narrow limestone opening into quiet inner chamber.",
+        "time": 1717853000000
+      },
+      {
+        "id": "spot_34_3",
+        "title": "Seven Commandos Sand Beach",
+        "location": {
+          "lat": 11.1712,
+          "lng": 119.3812
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "White sand beach with fresh coconut water stalls.",
+        "time": 1717853900000
+      },
+      {
+        "id": "spot_34_4",
+        "title": "Secret Lagoon Passage Gate",
+        "location": {
+          "lat": 11.1489,
+          "lng": 119.3174
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Hidden natural pool enclosed by jagged cliff precipices.",
+        "time": 1717854800000
+      }
+    ],
+    "startedAt": 1717851200000,
+    "endedAt": 1717855700000,
+    "createdAt": 1717855700000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 11.1542,
+        "lng": 119.3205
+      },
+      {
+        "lat": 11.1578,
+        "lng": 119.3241
+      },
+      {
+        "lat": 11.1712,
+        "lng": 119.3812
+      },
+      {
+        "lat": 11.1489,
+        "lng": 119.3174
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_35",
+    "authorId": "user_10",
+    "authorName": "Minho Choi",
+    "title": "Corong Corong Sunset Palms Walk",
+    "caption": "Watching fiery orange skies settle over island silhouette bay.",
+    "area": "Corong Corong",
+    "countryCode": "PH",
+    "tags": [
+      "Nature",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 91,
+    "spots": [
+      {
+        "id": "spot_35_1",
+        "title": "Corong Corong Beach Bar Deck",
+        "location": {
+          "lat": 11.1685,
+          "lng": 119.3951
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Bambu chairs set out on warm ocean sand.",
+        "time": 1717938500000
+      },
+      {
+        "id": "spot_35_2",
+        "title": "Marimegmeg Beach Boardwalk",
+        "location": {
+          "lat": 11.1482,
+          "lng": 119.3998
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Palm-fringed beach path with beanbag lounges.",
+        "time": 1717939400000
+      },
+      {
+        "id": "spot_35_3",
+        "title": "Sunset View Deck Platform",
+        "location": {
+          "lat": 11.1495,
+          "lng": 119.4012
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Unobstructed horizon capturing island formations in glow.",
+        "time": 1717940300000
+      },
+      {
+        "id": "spot_35_4",
+        "title": "Las Cabañas Zip Line Base",
+        "location": {
+          "lat": 11.1471,
+          "lng": 119.4025
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Ocean cross-island zip line platform.",
+        "time": 1717941200000
+      }
+    ],
+    "startedAt": 1717937600000,
+    "endedAt": 1717942100000,
+    "createdAt": 1717942100000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 11.1685,
+        "lng": 119.3951
+      },
+      {
+        "lat": 11.1482,
+        "lng": 119.3998
+      },
+      {
+        "lat": 11.1495,
+        "lng": 119.4012
+      },
+      {
+        "lat": 11.1471,
+        "lng": 119.4025
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_36",
+    "authorId": "user_01",
+    "authorName": "Jiwoo Park",
+    "title": "Shinjuku Golden Gai Alleyway Night",
+    "caption": "Discovering tiny vintage lantern-lit bars in Tokyo's classic quarters.",
+    "area": "Shinjuku",
+    "countryCode": "JP",
+    "tags": [
+      "Night",
+      "Food"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 77,
+    "spots": [
+      {
+        "id": "spot_36_1",
+        "title": "Omoide Yokocho Alleyway",
+        "location": {
+          "lat": 35.6931,
+          "lng": 139.6998
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Smoky narrow lane packed with yakitori charcoal grills.",
+        "time": 1718024900000
+      },
+      {
+        "id": "spot_36_2",
+        "title": "Shinjuku Gyoen Garden Gate",
+        "location": {
+          "lat": 35.6852,
+          "lng": 139.7101
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Tranquil imperial park oasis next to neon skyscrapers.",
+        "time": 1718025800000
+      },
+      {
+        "id": "spot_36_3",
+        "title": "Golden Gai Lantern Lane",
+        "location": {
+          "lat": 35.6942,
+          "lng": 139.7042
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Six tight pedestrian alleys featuring over 200 tiny micro bars.",
+        "time": 1718026700000
+      },
+      {
+        "id": "spot_36_4",
+        "title": "Hanazono Shrine Courtyard",
+        "location": {
+          "lat": 35.6938,
+          "lng": 139.7056
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Red torii shrine gates glowing softly under night shadows.",
+        "time": 1718027600000
+      }
+    ],
+    "startedAt": 1718024000000,
+    "endedAt": 1718028500000,
+    "createdAt": 1718028500000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 35.6931,
+        "lng": 139.6998
+      },
+      {
+        "lat": 35.6852,
+        "lng": 139.7101
+      },
+      {
+        "lat": 35.6942,
+        "lng": 139.7042
+      },
+      {
+        "lat": 35.6938,
+        "lng": 139.7056
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_37",
+    "authorId": "user_04",
+    "authorName": "Donghyun Kim",
+    "title": "Gion Wooden Lantern Heritage Walk",
+    "caption": "Exploring traditional machiya townhouses along willow-lined canals.",
+    "area": "Gion",
+    "countryCode": "JP",
+    "tags": [
+      "Heritage",
+      "Cafe"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 83,
+    "spots": [
+      {
+        "id": "spot_37_1",
+        "title": "Shirakawa Canal Path",
+        "location": {
+          "lat": 35.0051,
+          "lng": 135.7729
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Cobblestone path beside clear stream flanked by weeping willows.",
+        "time": 1718111300000
+      },
+      {
+        "id": "spot_37_2",
+        "title": "Hanamikoji Lantern Street",
+        "location": {
+          "lat": 35.0028,
+          "lng": 135.7745
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Preserved wooden tea houses with paper window screens.",
+        "time": 1718112200000
+      },
+      {
+        "id": "spot_37_3",
+        "title": "Yasaka Shrine Gate Courtyard",
+        "location": {
+          "lat": 35.0036,
+          "lng": 135.7784
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Vibrant vermilion gate lit with hundreds of paper lanterns.",
+        "time": 1718113100000
+      },
+      {
+        "id": "spot_37_4",
+        "title": "Tatsumi Bridge Willow Deck",
+        "location": {
+          "lat": 35.0056,
+          "lng": 135.7732
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Picturesque wooden bridge in heart of historic preservation district.",
+        "time": 1718114000000
+      }
+    ],
+    "startedAt": 1718110400000,
+    "endedAt": 1718114900000,
+    "createdAt": 1718114900000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 35.0051,
+        "lng": 135.7729
+      },
+      {
+        "lat": 35.0028,
+        "lng": 135.7745
+      },
+      {
+        "lat": 35.0036,
+        "lng": 135.7784
+      },
+      {
+        "lat": 35.0056,
+        "lng": 135.7732
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_38",
+    "authorId": "user_03",
+    "authorName": "Chloe Reyes",
+    "title": "Ximending Neon Street Food Night",
+    "caption": "Trying bubble tea and crispy street chicken in bustling Taipei pedestrian zones.",
+    "area": "Ximending",
+    "countryCode": "TW",
+    "tags": [
+      "Food",
+      "Night"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 64,
+    "spots": [
+      {
+        "id": "spot_38_1",
+        "title": "Red House Theater Brick Plaza",
+        "location": {
+          "lat": 25.0422,
+          "lng": 121.5065
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Octagonal red-brick market building dating back to 1908.",
+        "time": 1718197700000
+      },
+      {
+        "id": "spot_38_2",
+        "title": "Ximending Pedestrian Zone Arch",
+        "location": {
+          "lat": 25.0441,
+          "lng": 121.5078
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Rainbow road crossing surrounded by colossal LED billboards.",
+        "time": 1718198600000
+      },
+      {
+        "id": "spot_38_3",
+        "title": "Ay-Chung Noodles Shop Stall",
+        "location": {
+          "lat": 25.0433,
+          "lng": 121.5071
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Silky braised rice noodles with savory chili oil.",
+        "time": 1718199500000
+      },
+      {
+        "id": "spot_38_4",
+        "title": "Cinema Street Graffiti Lane",
+        "location": {
+          "lat": 25.0452,
+          "lng": 121.5052
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Vibrant urban art murals decorating movie house alleys.",
+        "time": 1718200400000
+      }
+    ],
+    "startedAt": 1718196800000,
+    "endedAt": 1718201300000,
+    "createdAt": 1718201300000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 25.0422,
+        "lng": 121.5065
+      },
+      {
+        "lat": 25.0441,
+        "lng": 121.5078
+      },
+      {
+        "lat": 25.0433,
+        "lng": 121.5071
+      },
+      {
+        "lat": 25.0452,
+        "lng": 121.5052
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_39",
+    "authorId": "user_06",
+    "authorName": "Sujin Lee",
+    "title": "Le Marais Courtyards and Bakeries",
+    "caption": "Walking past historic Parisian mansions and warm croissanteries.",
+    "area": "Le Marais",
+    "countryCode": "FR",
+    "tags": [
+      "Cafe",
+      "Heritage"
+    ],
+    "visibility": "PUBLIC",
+    "saveCount": 52,
+    "spots": [
+      {
+        "id": "spot_39_1",
+        "title": "Place des Vosges Garden Deck",
+        "location": {
+          "lat": 48.8556,
+          "lng": 2.3656
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Oldest planned square in Paris with symmetrical brick arcades.",
+        "time": 1718284100000
+      },
+      {
+        "id": "spot_39_2",
+        "title": "Rue des Rosiers Bakery Stall",
+        "location": {
+          "lat": 48.8572,
+          "lng": 2.3591
+        },
+        "photoUrl": "",
+        "type": "EAT",
+        "note": "Crispy falafel pita and buttery almond croissants.",
+        "time": 1718285000000
+      },
+      {
+        "id": "spot_39_3",
+        "title": "Hôtel de Sully Courtyard",
+        "location": {
+          "lat": 48.8549,
+          "lng": 2.3638
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Grand 17th-century private mansion with sculpted garden walls.",
+        "time": 1718285900000
+      },
+      {
+        "id": "spot_39_4",
+        "title": "Canal Saint-Martin Bridge Gate",
+        "location": {
+          "lat": 48.8682,
+          "lng": 2.3662
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Iron footbridges crossing tree-shaded canal locks.",
+        "time": 1718286800000
+      }
+    ],
+    "startedAt": 1718283200000,
+    "endedAt": 1718287700000,
+    "createdAt": 1718287700000,
+    "distanceMeters": 3000.0,
+    "route": [
+      {
+        "lat": 48.8556,
+        "lng": 2.3656
+      },
+      {
+        "lat": 48.8572,
+        "lng": 2.3591
+      },
+      {
+        "lat": 48.8549,
+        "lng": 2.3638
+      },
+      {
+        "lat": 48.8682,
+        "lng": 2.3662
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "mode": "WALK"
+      }
+    ]
+  },
+  {
+    "id": "log_40",
+    "authorId": "user_02",
+    "authorName": "Mateo Santos",
+    "title": "Soho Cozy Rainy Coffee Trail",
+    "caption": "Seeking refuge from London rain in historic basement cafes and bookstores.",
+    "area": "Soho",
+    "countryCode": "GB",
+    "tags": [
+      "Food",
+      "Rainy day"
+    ],
+    "visibility": "FRIENDS",
+    "saveCount": 31,
+    "spots": [
+      {
+        "id": "spot_40_1",
+        "title": "Carnaby Street Arch Entrance",
+        "location": {
+          "lat": 51.5129,
+          "lng": -0.1388
+        },
+        "photoUrl": "",
+        "type": "SPOT",
+        "note": "Famous overhead neon sign above pedestrian shopping street.",
+        "time": 1718370500000
+      },
+      {
+        "id": "spot_40_2",
+        "title": "Bar Italia Espresso Bar",
+        "location": {
+          "lat": 51.5134,
+          "lng": -0.1315
+        },
+        "photoUrl": "",
+        "type": "CAFE",
+        "note": "Legendary 1949 coffee bar serving dark roast espresso.",
+        "time": 1718371400000
+      },
+      {
+        "id": "spot_40_3",
+        "title": "Foyles Bookshop Reading Corner",
+        "location": {
+          "lat": 51.5142,
+          "lng": -0.1301
+        },
+        "photoUrl": "",
+        "type": "DO",
+        "note": "Multi-floor flagship bookstore with cozy reading nooks.",
+        "time": 1718372300000
+      }
+    ],
+    "startedAt": 1718369600000,
+    "endedAt": 1718373200000,
+    "createdAt": 1718373200000,
+    "distanceMeters": 2550.0,
+    "route": [
+      {
+        "lat": 51.5129,
+        "lng": -0.1388
+      },
+      {
+        "lat": 51.5134,
+        "lng": -0.1315
+      },
+      {
+        "lat": 51.5142,
+        "lng": -0.1301
+      }
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 1,
+        "mode": "WALK"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "mode": "WALK"
+      }
+    ]
+  }
+]

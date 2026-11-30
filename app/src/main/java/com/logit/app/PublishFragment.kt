@@ -13,7 +13,12 @@ import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import android.net.Uri
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.storage.FirebaseStorage
 import com.logit.app.data.Repositories
+import com.logit.app.util.PhotoCompressor
+import kotlinx.coroutines.tasks.await
 import com.logit.app.data.model.LogEntry
 import com.logit.app.data.model.Visibility
 import com.logit.app.data.sample.SampleUsers
@@ -21,7 +26,6 @@ import com.logit.app.databinding.FragmentPublishBinding
 import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.log.LogSession
 import com.logit.app.util.Format
-import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -202,16 +206,44 @@ class PublishFragment : Fragment() {
                     "KR"
                 }
 
+                val logId = "log_${System.currentTimeMillis()}"
+                val uid = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
+
+                val localPhotoSpots = recording.spots.filter { spot ->
+                    val uri = spot.photoUrl?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                    uri != null && (uri.scheme == "content" || uri.scheme == "file")
+                }
+                val totalPhotos = localPhotoSpots.size
+                var currentPhotoIndex = 0
+
+                val updatedSpots = recording.spots.map { spot ->
+                    val uri = spot.photoUrl?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                    if (uri != null && (uri.scheme == "content" || uri.scheme == "file")) {
+                        currentPhotoIndex++
+                        val progressText = "Uploading $currentPhotoIndex/$totalPhotos…"
+                        withContext(Dispatchers.Main) {
+                            binding.btnPublish.text = progressText
+                        }
+                        val compressedBytes = PhotoCompressor.compress(requireContext(), uri)
+                        val storageRef = FirebaseStorage.getInstance().reference.child("photos/$uid/$logId/${spot.id}.jpg")
+                        storageRef.putBytes(compressedBytes).await()
+                        val downloadUrl = storageRef.downloadUrl.await().toString()
+                        spot.copy(photoUrl = downloadUrl)
+                    } else {
+                        spot
+                    }
+                }
+
                 val logEntry = LogEntry(
-                    id = "log_${System.currentTimeMillis()}",
-                    authorId = SampleUsers.ME.id,
+                    id = logId,
+                    authorId = uid,
                     authorName = SampleUsers.ME.displayName,
                     title = title,
                     caption = caption,
                     tags = tags,
                     countryCode = countryCode,
                     route = recording.points,
-                    spots = recording.spots,
+                    spots = updatedSpots,
                     startedAt = recording.startedAt,
                     endedAt = recording.finishedAt,
                     distanceMeters = recording.distanceMeters,
@@ -223,6 +255,9 @@ class PublishFragment : Fragment() {
                 repository.publish(logEntry)
                 (requireActivity() as? MainActivity)?.reloadFeed()
                 _binding?.progressBar?.visibility = View.GONE
+                binding.btnPublish.isEnabled = true
+                binding.btnPublishTop.isEnabled = true
+                binding.btnPublish.text = "Publish log"
                 LogSession.finished = null
 
                 val fm = requireActivity().supportFragmentManager
@@ -245,10 +280,12 @@ class PublishFragment : Fragment() {
                 _binding?.progressBar?.visibility = View.GONE
                 binding.btnPublish.isEnabled = true
                 binding.btnPublishTop.isEnabled = true
+                binding.btnPublish.text = "Publish log"
                 _binding?.root?.let { view ->
-                    showLoadErrorSnackbar(view) {
-                        publishLog()
-                    }
+                    Snackbar.make(view, "Photo upload failed. Try again.", Snackbar.LENGTH_LONG)
+                        .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                        .setTextColor(Color.WHITE)
+                        .show()
                 }
             }
         }

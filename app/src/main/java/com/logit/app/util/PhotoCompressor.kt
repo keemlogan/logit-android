@@ -27,9 +27,11 @@ object PhotoCompressor {
         val options = BitmapFactory.Options().apply {
             inJustDecodeBounds = true
         }
-        context.contentResolver.openInputStream(uri)?.use { inputStream ->
+        val inputStream1 = context.contentResolver.openInputStream(uri)
+            ?: throw IllegalArgumentException("Could not open input stream for uri: $uri")
+        inputStream1.use { inputStream ->
             BitmapFactory.decodeStream(inputStream, null, options)
-        } ?: throw IllegalArgumentException("Could not open input stream for uri: $uri")
+        }
 
         val rawWidth = options.outWidth
         val rawHeight = options.outHeight
@@ -43,9 +45,11 @@ object PhotoCompressor {
 
         options.inJustDecodeBounds = false
         options.inSampleSize = inSampleSize
-        val decodedBitmap = context.contentResolver.openInputStream(uri)?.use { inputStream ->
+        val inputStream2 = context.contentResolver.openInputStream(uri)
+            ?: throw IllegalArgumentException("Could not open input stream for uri: $uri")
+        val decodedBitmap = inputStream2.use { inputStream ->
             BitmapFactory.decodeStream(inputStream, null, options)
-        } ?: throw IllegalArgumentException("Could not open input stream for uri: $uri")
+        } ?: throw IllegalArgumentException("Could not decode bitmap for uri: $uri")
 
         val rotation = context.contentResolver.openInputStream(uri)?.use { inputStream ->
             val exif = ExifInterface(inputStream)

@@ -13,6 +13,7 @@ secrets.properties
 mcp.json
 keys/
 .kotlin/
+*service-account*.json
 
 # IDE
 .idea/*

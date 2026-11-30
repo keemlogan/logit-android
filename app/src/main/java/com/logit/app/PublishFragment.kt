@@ -221,6 +221,7 @@ class PublishFragment : Fragment() {
                 )
 
                 repository.publish(logEntry)
+                (requireActivity() as? MainActivity)?.reloadFeed()
                 _binding?.progressBar?.visibility = View.GONE
                 LogSession.finished = null
 

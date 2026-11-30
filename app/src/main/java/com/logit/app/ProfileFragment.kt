@@ -11,7 +11,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.logit.app.data.Repositories
 import com.logit.app.data.firestore.FirestoreFollows
 import com.logit.app.data.sample.SampleFollows
-import com.logit.app.data.sample.SampleLogs
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentProfileBinding
 import com.logit.app.ui.explore.GridSpacingItemDecoration
@@ -86,7 +85,14 @@ class ProfileFragment : Fragment() {
         loadProfileData()
     }
 
-    private fun loadProfileData() {
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) {
+            loadProfileData()
+        }
+    }
+
+    internal fun loadProfileData() {
         _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -115,8 +121,11 @@ class ProfileFragment : Fragment() {
                     iFollow = SampleFollows.doesFollow(SampleUsers.ME.id, userId)
                 }
 
+                // Grid logs
+                val visibleLogs = repository.profileLogs(currentUserId, userId)
+
                 // Stats
-                val logsCount = SampleLogs.all.count { it.authorId == userId }
+                val logsCount = visibleLogs.size
                 binding.tvLogsValue.text = logsCount.toString()
                 binding.tvFollowersValue.text = followersCount.toString()
                 binding.tvFollowingValue.text = followingCount.toString()
@@ -206,7 +215,6 @@ class ProfileFragment : Fragment() {
                 }
 
                 // Grid logs
-                val visibleLogs = repository.profileLogs(currentUserId, userId)
                 _binding?.progressBar?.visibility = View.GONE
                 tileAdapter.submitList(visibleLogs)
                 val isEmpty = visibleLogs.isEmpty()

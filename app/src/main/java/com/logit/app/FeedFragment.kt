@@ -107,7 +107,14 @@ class FeedFragment : Fragment() {
         loadLogs()
     }
 
-    private fun loadLogs() {
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) {
+            loadLogs()
+        }
+    }
+
+    internal fun loadLogs() {
         _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {

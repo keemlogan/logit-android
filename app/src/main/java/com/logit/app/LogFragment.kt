@@ -83,6 +83,10 @@ class LogFragment : Fragment() {
             checkAndRequestPermissions()
         }
 
+        binding.rowFromHistory.setOnClickListener {
+            (requireActivity() as? MainActivity)?.push(HistoryFragment())
+        }
+
         binding.btnAddSpot.setOnClickListener {
             AddSpotSheet().show(parentFragmentManager, "AddSpotSheet")
         }

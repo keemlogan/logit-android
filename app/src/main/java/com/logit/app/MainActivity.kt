@@ -251,6 +251,10 @@ class MainActivity : AppCompatActivity() {
         transaction.commit()
     }
 
+    internal fun reloadFeed() {
+        feedFragment.loadLogs()
+    }
+
     companion object {
         private const val KEY_SELECTED_TAB = "KEY_SELECTED_TAB"
         private const val TAG_EXPLORE = "EXPLORE"

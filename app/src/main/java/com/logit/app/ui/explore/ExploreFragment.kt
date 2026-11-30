@@ -1,7 +1,6 @@
 package com.logit.app.ui.explore
 
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -20,6 +19,7 @@ import com.logit.app.data.SavedLogs
 import com.logit.app.data.Repositories
 import com.logit.app.data.model.LogEntry
 import com.logit.app.databinding.FragmentExploreBinding
+import com.logit.app.util.ShareLinks
 import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -67,11 +67,7 @@ class ExploreFragment : Fragment() {
                 SavedLogs.toggle(clickedLog.id)
             },
             onShare = { clickedLog ->
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, clickedLog.title)
-                }
-                startActivity(Intent.createChooser(intent, null))
+                ShareLinks.share(requireContext(), clickedLog, binding.root)
             },
             onItemClick = { clickedLog ->
                 val fragment = LogDetailFragment.newInstance(clickedLog.id)

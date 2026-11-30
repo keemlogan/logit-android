@@ -18,6 +18,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.logit.app.data.firestore.FirestoreUsers
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.ActivityMainBinding
+import com.logit.app.log.HistoryService
+import com.logit.app.log.LocationHistoryPreferences
 import com.logit.app.log.LocationService
 import com.logit.app.log.LogSession
 import com.logit.app.ui.explore.ExploreFragment
@@ -58,6 +60,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         LogSession.init(this)
+        if (LocationHistoryPreferences.isEnabled(this)) {
+            HistoryService.start(this)
+        }
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)

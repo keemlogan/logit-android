@@ -9,14 +9,16 @@ import androidx.room.RoomDatabase
     entities = [
         RunningLogEntity::class,
         RunningPointEntity::class,
-        RunningSpotEntity::class
+        RunningSpotEntity::class,
+        HistoryPointEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class LogDatabase : RoomDatabase() {
 
     abstract fun runningLogDao(): RunningLogDao
+    abstract fun historyPointDao(): HistoryPointDao
 
     companion object {
         @Volatile
@@ -28,7 +30,7 @@ abstract class LogDatabase : RoomDatabase() {
                     context.applicationContext,
                     LogDatabase::class.java,
                     "logit_database"
-                ).build().also { INSTANCE = it }
+                ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.logit.app
 
 import android.graphics.Color
+import android.util.Log
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -276,7 +277,8 @@ class PublishFragment : Fragment() {
                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                     .setTextColor(Color.WHITE)
                     .show()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.e("PublishFragment", "Publish failed", e)
                 _binding?.progressBar?.visibility = View.GONE
                 binding.btnPublish.isEnabled = true
                 binding.btnPublishTop.isEnabled = true

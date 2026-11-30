@@ -33,6 +33,7 @@ class ExploreFragment : Fragment() {
     private var currentSortOrder: SortOrder = SortOrder.LESSER_KNOWN
     private var selectedTag: String? = null
     private lateinit var adapter: LogCardAdapter
+    private var userPickedCountry = false
     private var currentCountryCode: String = run {
         val defaultRegion = Locale.getDefault().country
         val country = if (defaultRegion.isNotEmpty()) Countries.byCode(defaultRegion) else null
@@ -110,6 +111,7 @@ class ExploreFragment : Fragment() {
 
         binding.country.setOnItemClickListener { parent, _, position, _ ->
             val country = parent.getItemAtPosition(position) as Country
+            userPickedCountry = true
             currentCountryCode = country.code
             binding.country.clearFocus()
             val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -145,6 +147,21 @@ class ExploreFragment : Fragment() {
         }
 
         loadLogs(currentCountryCode)
+
+        if (savedInstanceState == null) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val ctx = context ?: return@launch
+                val detectedCode = CountryDetector.detect(ctx)
+                if (!userPickedCountry && _binding != null) {
+                    currentCountryCode = detectedCode
+                    Countries.byCode(detectedCode)?.let { detectedCountry ->
+                        binding.country.setText(detectedCountry.toString(), false)
+                    }
+                    selectedTag = null
+                    loadLogs(currentCountryCode)
+                }
+            }
+        }
     }
 
     private fun loadLogs(countryCode: String) {

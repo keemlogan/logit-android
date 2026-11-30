@@ -13,14 +13,15 @@ import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.logit.app.data.Repositories
 import com.logit.app.data.model.LogEntry
 import com.logit.app.data.model.Visibility
-import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentPublishBinding
 import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.log.LogSession
 import com.logit.app.util.Format
+import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,7 +34,7 @@ class PublishFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var selectedVisibility = Visibility.FOLLOWERS
-    private val repository = SampleLogRepository()
+    private val repository get() = Repositories.logs
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -180,59 +181,75 @@ class PublishFragment : Fragment() {
             }
         }
 
+        _binding?.progressBar?.visibility = View.VISIBLE
+        binding.btnPublish.isEnabled = false
+        binding.btnPublishTop.isEnabled = false
+
         lifecycleScope.launch {
-            val firstPoint = recording.points.firstOrNull()
-            val countryCode = if (firstPoint != null) {
-                withContext(Dispatchers.IO) {
-                    try {
-                        val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
-                        val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
-                        addresses?.firstOrNull()?.countryCode ?: "KR"
-                    } catch (_: Exception) {
-                        "KR"
+            try {
+                val firstPoint = recording.points.firstOrNull()
+                val countryCode = if (firstPoint != null) {
+                    withContext(Dispatchers.IO) {
+                        try {
+                            val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
+                            val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
+                            addresses?.firstOrNull()?.countryCode ?: "KR"
+                        } catch (_: Exception) {
+                            "KR"
+                        }
+                    }
+                } else {
+                    "KR"
+                }
+
+                val logEntry = LogEntry(
+                    id = "log_${System.currentTimeMillis()}",
+                    authorId = SampleUsers.ME.id,
+                    authorName = SampleUsers.ME.displayName,
+                    title = title,
+                    caption = caption,
+                    tags = tags,
+                    countryCode = countryCode,
+                    route = recording.points,
+                    spots = recording.spots,
+                    startedAt = recording.startedAt,
+                    endedAt = recording.finishedAt,
+                    distanceMeters = recording.distanceMeters,
+                    visibility = selectedVisibility,
+                    saveCount = 0,
+                    createdAt = System.currentTimeMillis()
+                )
+
+                repository.publish(logEntry)
+                _binding?.progressBar?.visibility = View.GONE
+                LogSession.finished = null
+
+                val fm = requireActivity().supportFragmentManager
+                fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
+                (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
+
+                val visibilityName = when (selectedVisibility) {
+                    Visibility.FRIENDS -> "Friends"
+                    Visibility.FOLLOWERS -> "Followers"
+                    Visibility.PUBLIC -> "Public"
+                    Visibility.ONLY_ME -> "Only me"
+                }
+
+                Snackbar.make(requireActivity().findViewById(android.R.id.content), "Log posted · Visible to: $visibilityName", Snackbar.LENGTH_LONG)
+                    .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                    .setTextColor(Color.WHITE)
+                    .show()
+            } catch (_: Exception) {
+                _binding?.progressBar?.visibility = View.GONE
+                binding.btnPublish.isEnabled = true
+                binding.btnPublishTop.isEnabled = true
+                _binding?.root?.let { view ->
+                    showLoadErrorSnackbar(view) {
+                        publishLog()
                     }
                 }
-            } else {
-                "KR"
             }
-
-            val logEntry = LogEntry(
-                id = "log_${System.currentTimeMillis()}",
-                authorId = SampleUsers.ME.id,
-                authorName = SampleUsers.ME.displayName,
-                title = title,
-                caption = caption,
-                tags = tags,
-                countryCode = countryCode,
-                route = recording.points,
-                spots = recording.spots,
-                startedAt = recording.startedAt,
-                endedAt = recording.finishedAt,
-                distanceMeters = recording.distanceMeters,
-                visibility = selectedVisibility,
-                saveCount = 0,
-                createdAt = System.currentTimeMillis()
-            )
-
-            repository.publish(logEntry)
-            LogSession.finished = null
-
-            val fm = requireActivity().supportFragmentManager
-            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-
-            (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
-
-            val visibilityName = when (selectedVisibility) {
-                Visibility.FRIENDS -> "Friends"
-                Visibility.FOLLOWERS -> "Followers"
-                Visibility.PUBLIC -> "Public"
-                Visibility.ONLY_ME -> "Only me"
-            }
-
-            Snackbar.make(requireActivity().findViewById(android.R.id.content), "Log posted · Visible to: $visibilityName", Snackbar.LENGTH_LONG)
-                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
-                .setTextColor(Color.WHITE)
-                .show()
         }
     }
 

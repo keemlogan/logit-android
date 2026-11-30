@@ -8,14 +8,15 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.firebase.auth.FirebaseAuth
+import com.logit.app.data.Repositories
 import com.logit.app.data.sample.SampleFollows
-import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.data.sample.SampleLogs
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentProfileBinding
 import com.logit.app.ui.explore.GridSpacingItemDecoration
 import com.logit.app.ui.explore.LogDetailFragment
 import com.logit.app.ui.explore.ProfileTileAdapter
+import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 
@@ -24,7 +25,7 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
-    private val repository = SampleLogRepository()
+    private val repository get() = Repositories.logs
     private lateinit var tileAdapter: ProfileTileAdapter
 
     private val userId: String by lazy {
@@ -120,12 +121,26 @@ class ProfileFragment : Fragment() {
     }
 
     private fun loadGrid() {
+        _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
-            val visibleLogs = repository.profileLogs(SampleUsers.ME.id, userId)
-            tileAdapter.submitList(visibleLogs)
-            val isEmpty = visibleLogs.isEmpty()
-            binding.recyclerLogs.visibility = if (isEmpty) View.GONE else View.VISIBLE
-            binding.tvEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+            try {
+                val visibleLogs = repository.profileLogs(SampleUsers.ME.id, userId)
+                _binding?.progressBar?.visibility = View.GONE
+                tileAdapter.submitList(visibleLogs)
+                val isEmpty = visibleLogs.isEmpty()
+                binding.recyclerLogs.visibility = if (isEmpty) View.GONE else View.VISIBLE
+                binding.tvEmpty.visibility = if (isEmpty) View.GONE else View.VISIBLE
+            } catch (_: Exception) {
+                _binding?.progressBar?.visibility = View.GONE
+                tileAdapter.submitList(emptyList())
+                binding.recyclerLogs.visibility = View.GONE
+                binding.tvEmpty.visibility = View.VISIBLE
+                _binding?.root?.let { view ->
+                    showLoadErrorSnackbar(view) {
+                        loadGrid()
+                    }
+                }
+            }
         }
     }
 

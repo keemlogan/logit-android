@@ -17,9 +17,10 @@ import com.logit.app.MainActivity
 import com.logit.app.ProfileFragment
 import com.logit.app.R
 import com.logit.app.data.SavedLogs
+import com.logit.app.data.Repositories
 import com.logit.app.data.model.LogEntry
-import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.databinding.FragmentExploreBinding
+import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -28,7 +29,7 @@ class ExploreFragment : Fragment() {
     private var _binding: FragmentExploreBinding? = null
     private val binding get() = _binding!!
 
-    private val repository = SampleLogRepository()
+    private val repository get() = Repositories.logs
     private var allLogs: List<LogEntry> = emptyList()
     private var currentSortOrder: SortOrder = SortOrder.LESSER_KNOWN
     private var selectedTag: String? = null
@@ -165,24 +166,37 @@ class ExploreFragment : Fragment() {
     }
 
     private fun loadLogs(countryCode: String) {
+        _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
-            allLogs = repository.publicLogs(countryCode)
-            binding.empty.text = getString(R.string.no_public_logs_empty)
+            try {
+                allLogs = repository.publicLogs(countryCode)
+                _binding?.progressBar?.visibility = View.GONE
+                binding.empty.text = getString(R.string.no_public_logs_empty)
 
-            // Populate tag chips
-            binding.tagChips.removeAllViews()
-            val distinctTags = allLogs.flatMap { it.tags }.distinct().sorted()
-            for (tag in distinctTags) {
-                val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as Chip
-                chip.id = View.generateViewId()
-                chip.text = "#$tag"
-                chip.tag = tag
-                chip.isCheckable = true
-                chip.isCheckedIconVisible = false
-                binding.tagChips.addView(chip)
+                // Populate tag chips
+                binding.tagChips.removeAllViews()
+                val distinctTags = allLogs.flatMap { it.tags }.distinct().sorted()
+                for (tag in distinctTags) {
+                    val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as Chip
+                    chip.id = View.generateViewId()
+                    chip.text = "#$tag"
+                    chip.tag = tag
+                    chip.isCheckable = true
+                    chip.isCheckedIconVisible = false
+                    binding.tagChips.addView(chip)
+                }
+
+                refreshList()
+            } catch (_: Exception) {
+                _binding?.progressBar?.visibility = View.GONE
+                binding.empty.text = getString(R.string.no_public_logs_empty)
+                showLogs(emptyList())
+                _binding?.root?.let { view ->
+                    showLoadErrorSnackbar(view) {
+                        loadLogs(countryCode)
+                    }
+                }
             }
-
-            refreshList()
         }
     }
 

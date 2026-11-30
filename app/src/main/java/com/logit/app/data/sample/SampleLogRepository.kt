@@ -35,7 +35,7 @@ class SampleLogRepository : LogRepository {
         }.sortedByDescending { it.createdAt }
     }
 
-    fun profileLogs(viewerId: String, authorId: String): List<LogEntry> {
+    override suspend fun profileLogs(viewerId: String, authorId: String): List<LogEntry> {
         val isOwner = viewerId == authorId
         return SampleLogs.all.filter { log ->
             if (log.authorId != authorId) return@filter false

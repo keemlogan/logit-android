@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.firebase.auth.FirebaseAuth
 import com.logit.app.data.Repositories
+import com.logit.app.data.firestore.FirestoreFollows
 import com.logit.app.data.sample.SampleFollows
 import com.logit.app.data.sample.SampleLogs
 import com.logit.app.data.sample.SampleUsers
@@ -44,7 +45,8 @@ class ProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val profile = SampleUsers.get(userId)
-        val isOwnProfile = userId == SampleUsers.ME.id
+        val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
+        val isOwnProfile = userId == currentUserId
 
         // Header
         binding.tvUsername.text = "@${profile.username}"
@@ -65,46 +67,10 @@ class ProfileFragment : Fragment() {
             .uppercase()
         binding.avatar.text = initials
 
-        // Stats
-        updateStats(userId)
-
         // Bio
         binding.tvDisplayName.text = profile.displayName
         binding.tvBio.text = profile.bio
         binding.tvBio.visibility = if (profile.bio.isEmpty()) View.GONE else View.VISIBLE
-
-        // Follows you tag & Mutual note
-        updateProfileMeta(userId, profile.displayName)
-
-        // Buttons
-        if (isOwnProfile) {
-            binding.btnEditProfile.visibility = View.VISIBLE
-            binding.btnShareProfile.visibility = View.VISIBLE
-            binding.btnFollowPrimary.visibility = View.GONE
-            binding.btnFollowOutlined.visibility = View.GONE
-            binding.btnSignOut.visibility = View.VISIBLE
-            binding.btnEditProfile.setOnClickListener {
-                // No-op / Edit profile action
-            }
-            binding.btnShareProfile.setOnClickListener {
-                // No-op / Share profile action
-            }
-            binding.btnSignOut.setOnClickListener {
-                FirebaseAuth.getInstance().signOut()
-                SampleUsers.resetMe()
-                val intent = Intent(requireContext(), SignInActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                startActivity(intent)
-                requireActivity().finish()
-            }
-        } else {
-            binding.btnEditProfile.visibility = View.GONE
-            binding.btnShareProfile.visibility = View.GONE
-            binding.btnSignOut.visibility = View.GONE
-
-            updateFollowButtonState(userId, profile.displayName)
-        }
 
         // Profile Logs Grid
         binding.recyclerLogs.layoutManager = GridLayoutManager(requireContext(), 3)
@@ -117,19 +83,136 @@ class ProfileFragment : Fragment() {
         }
         binding.recyclerLogs.adapter = tileAdapter
 
-        loadGrid()
+        loadProfileData()
     }
 
-    private fun loadGrid() {
+    private fun loadProfileData() {
         _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val visibleLogs = repository.profileLogs(SampleUsers.ME.id, userId)
+                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
+                val isSignedIn = FirebaseAuth.getInstance().currentUser != null
+                val isOwnProfile = userId == currentUserId
+                val profile = SampleUsers.get(userId)
+
+                val followersCount: Int
+                val followingCount: Int
+                val doesFollowMe: Boolean
+                val isMutual: Boolean
+                val iFollow: Boolean
+
+                if (isSignedIn) {
+                    followersCount = FirestoreFollows.followerCount(userId)
+                    followingCount = FirestoreFollows.followingCount(userId)
+                    doesFollowMe = FirestoreFollows.doesFollow(userId, currentUserId)
+                    isMutual = FirestoreFollows.isMutual(currentUserId, userId)
+                    iFollow = FirestoreFollows.doesFollow(currentUserId, userId)
+                } else {
+                    followersCount = SampleFollows.followerCount(userId)
+                    followingCount = SampleFollows.followingCount(userId)
+                    doesFollowMe = SampleFollows.doesFollow(userId, SampleUsers.ME.id)
+                    isMutual = SampleFollows.isMutual(SampleUsers.ME.id, userId)
+                    iFollow = SampleFollows.doesFollow(SampleUsers.ME.id, userId)
+                }
+
+                // Stats
+                val logsCount = SampleLogs.all.count { it.authorId == userId }
+                binding.tvLogsValue.text = logsCount.toString()
+                binding.tvFollowersValue.text = followersCount.toString()
+                binding.tvFollowingValue.text = followingCount.toString()
+
+                // Meta
+                val firstName = profile.displayName.split(" ").firstOrNull() ?: profile.displayName
+                binding.tvFollowsYouTag.visibility = if (!isOwnProfile && doesFollowMe) View.VISIBLE else View.GONE
+                binding.tvMutualNote.visibility = if (!isOwnProfile && isMutual) View.VISIBLE else View.GONE
+                binding.tvMutualNote.text = getString(R.string.mutual_note, firstName)
+
+                // Buttons
+                if (isOwnProfile) {
+                    binding.btnEditProfile.visibility = View.VISIBLE
+                    binding.btnShareProfile.visibility = View.VISIBLE
+                    binding.btnFollowPrimary.visibility = View.GONE
+                    binding.btnFollowOutlined.visibility = View.GONE
+                    binding.btnSignOut.visibility = View.VISIBLE
+                    binding.btnEditProfile.setOnClickListener {
+                        // No-op / Edit profile action
+                    }
+                    binding.btnShareProfile.setOnClickListener {
+                        // No-op / Share profile action
+                    }
+                    binding.btnSignOut.setOnClickListener {
+                        FirebaseAuth.getInstance().signOut()
+                        SampleUsers.resetMe()
+                        val intent = Intent(requireContext(), SignInActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+                        startActivity(intent)
+                        requireActivity().finish()
+                    }
+                } else {
+                    binding.btnEditProfile.visibility = View.GONE
+                    binding.btnShareProfile.visibility = View.GONE
+                    binding.btnSignOut.visibility = View.GONE
+
+                    val theyFollow = doesFollowMe
+                    val buttonText: String
+                    val usePrimary: Boolean
+
+                    when {
+                        isMutual -> {
+                            buttonText = getString(R.string.friends)
+                            usePrimary = false
+                        }
+                        iFollow -> {
+                            buttonText = getString(R.string.following_btn)
+                            usePrimary = false
+                        }
+                        theyFollow -> {
+                            buttonText = getString(R.string.follow_back)
+                            usePrimary = true
+                        }
+                        else -> {
+                            buttonText = getString(R.string.follow)
+                            usePrimary = true
+                        }
+                    }
+
+                    val clickListener = View.OnClickListener {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            if (isSignedIn) {
+                                if (iFollow) {
+                                    FirestoreFollows.unfollow(currentUserId, userId)
+                                } else {
+                                    FirestoreFollows.follow(currentUserId, userId)
+                                }
+                            } else {
+                                SampleFollows.toggleFollow(userId)
+                            }
+                            loadProfileData()
+                        }
+                    }
+
+                    if (usePrimary) {
+                        binding.btnFollowPrimary.visibility = View.VISIBLE
+                        binding.btnFollowOutlined.visibility = View.GONE
+                        binding.btnFollowPrimary.text = buttonText
+                        binding.btnFollowPrimary.setOnClickListener(clickListener)
+                    } else {
+                        binding.btnFollowPrimary.visibility = View.GONE
+                        binding.btnFollowOutlined.visibility = View.VISIBLE
+                        binding.btnFollowOutlined.text = buttonText
+                        binding.btnFollowOutlined.setOnClickListener(clickListener)
+                    }
+                }
+
+                // Grid logs
+                val visibleLogs = repository.profileLogs(currentUserId, userId)
                 _binding?.progressBar?.visibility = View.GONE
                 tileAdapter.submitList(visibleLogs)
                 val isEmpty = visibleLogs.isEmpty()
                 binding.recyclerLogs.visibility = if (isEmpty) View.GONE else View.VISIBLE
-                binding.tvEmpty.visibility = if (isEmpty) View.GONE else View.VISIBLE
+                binding.tvEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+
             } catch (_: Exception) {
                 _binding?.progressBar?.visibility = View.GONE
                 tileAdapter.submitList(emptyList())
@@ -137,81 +220,9 @@ class ProfileFragment : Fragment() {
                 binding.tvEmpty.visibility = View.VISIBLE
                 _binding?.root?.let { view ->
                     showLoadErrorSnackbar(view) {
-                        loadGrid()
+                        loadProfileData()
                     }
                 }
-            }
-        }
-    }
-
-    private fun updateStats(targetUserId: String) {
-        val logsCount = SampleLogs.all.count { it.authorId == targetUserId }
-        val followersCount = SampleFollows.followerCount(targetUserId)
-        val followingCount = SampleFollows.followingCount(targetUserId)
-
-        binding.tvLogsValue.text = logsCount.toString()
-        binding.tvFollowersValue.text = followersCount.toString()
-        binding.tvFollowingValue.text = followingCount.toString()
-    }
-
-    private fun updateProfileMeta(targetUserId: String, displayName: String) {
-        val doesFollowMe = SampleFollows.doesFollow(targetUserId, SampleUsers.ME.id)
-        val isMutual = SampleFollows.isMutual(SampleUsers.ME.id, targetUserId)
-        val firstName = displayName.split(" ").firstOrNull() ?: displayName
-
-        binding.tvFollowsYouTag.visibility = if (targetUserId != SampleUsers.ME.id && doesFollowMe) View.VISIBLE else View.GONE
-        binding.tvMutualNote.visibility = if (targetUserId != SampleUsers.ME.id && isMutual) View.VISIBLE else View.GONE
-        binding.tvMutualNote.text = getString(R.string.mutual_note, firstName)
-    }
-
-    private fun updateFollowButtonState(targetUserId: String, displayName: String) {
-        val iFollow = SampleFollows.doesFollow(SampleUsers.ME.id, targetUserId)
-        val theyFollow = SampleFollows.doesFollow(targetUserId, SampleUsers.ME.id)
-        val isMutual = iFollow && theyFollow
-
-        val buttonText: String
-        val usePrimary: Boolean
-
-        when {
-            isMutual -> {
-                buttonText = getString(R.string.friends)
-                usePrimary = false
-            }
-            iFollow -> {
-                buttonText = getString(R.string.following_btn)
-                usePrimary = false
-            }
-            theyFollow -> {
-                buttonText = getString(R.string.follow_back)
-                usePrimary = true
-            }
-            else -> {
-                buttonText = getString(R.string.follow)
-                usePrimary = true
-            }
-        }
-
-        if (usePrimary) {
-            binding.btnFollowPrimary.visibility = View.VISIBLE
-            binding.btnFollowOutlined.visibility = View.GONE
-            binding.btnFollowPrimary.text = buttonText
-            binding.btnFollowPrimary.setOnClickListener {
-                SampleFollows.toggleFollow(targetUserId)
-                updateStats(targetUserId)
-                updateProfileMeta(targetUserId, displayName)
-                updateFollowButtonState(targetUserId, displayName)
-                loadGrid()
-            }
-        } else {
-            binding.btnFollowPrimary.visibility = View.GONE
-            binding.btnFollowOutlined.visibility = View.VISIBLE
-            binding.btnFollowOutlined.text = buttonText
-            binding.btnFollowOutlined.setOnClickListener {
-                SampleFollows.toggleFollow(targetUserId)
-                updateStats(targetUserId)
-                updateProfileMeta(targetUserId, displayName)
-                updateFollowButtonState(targetUserId, displayName)
-                loadGrid()
             }
         }
     }

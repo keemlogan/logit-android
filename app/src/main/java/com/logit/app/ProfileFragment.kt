@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.firebase.auth.FirebaseAuth
 import com.logit.app.data.Repositories
 import com.logit.app.data.firestore.FirestoreFollows
+import com.logit.app.data.firestore.FirestoreUsers
 import com.logit.app.data.sample.SampleFollows
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentProfileBinding
@@ -99,7 +100,27 @@ class ProfileFragment : Fragment() {
                 val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
                 val isSignedIn = FirebaseAuth.getInstance().currentUser != null
                 val isOwnProfile = userId == currentUserId
-                val profile = SampleUsers.get(userId)
+                val profile = if (isSignedIn) {
+                    try {
+                        FirestoreUsers.get(userId) ?: SampleUsers.get(userId)
+                    } catch (_: Exception) {
+                        SampleUsers.get(userId)
+                    }
+                } else {
+                    SampleUsers.get(userId)
+                }
+
+                // Header
+                binding.tvUsername.text = "@${profile.username}"
+                val initials = profile.displayName.split(" ")
+                    .mapNotNull { it.firstOrNull()?.toString() }
+                    .take(2)
+                    .joinToString("")
+                    .uppercase()
+                binding.avatar.text = initials
+                binding.tvDisplayName.text = profile.displayName
+                binding.tvBio.text = profile.bio
+                binding.tvBio.visibility = if (profile.bio.isEmpty()) View.GONE else View.VISIBLE
 
                 val followersCount: Int
                 val followingCount: Int

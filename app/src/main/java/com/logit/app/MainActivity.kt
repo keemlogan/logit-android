@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.firebase.auth.FirebaseAuth
+import com.logit.app.data.firestore.FirestoreUsers
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.ActivityMainBinding
 import com.logit.app.log.LocationService
@@ -50,6 +51,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
         SampleUsers.updateMe(currentUser.uid, currentUser.email)
+        lifecycleScope.launch {
+            try {
+                FirestoreUsers.save(SampleUsers.ME)
+            } catch (_: Exception) {}
+        }
 
         LogSession.init(this)
         enableEdgeToEdge()

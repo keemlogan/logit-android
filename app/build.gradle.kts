@@ -23,10 +23,15 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     buildTypes {
+        debug {
+            buildConfigField("int", "STAY_MINUTES", "1")
+        }
         release {
+            buildConfigField("int", "STAY_MINUTES", "10")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

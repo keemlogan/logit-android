@@ -12,12 +12,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.logit.app.data.SavedLogs
-import com.logit.app.data.sample.SampleLogRepository
+import com.logit.app.data.Repositories
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentFeedBinding
 import com.logit.app.log.LogSession
 import com.logit.app.ui.explore.LogCardAdapter
 import com.logit.app.ui.explore.LogDetailFragment
+import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -28,7 +29,7 @@ class FeedFragment : Fragment() {
     private var _binding: FragmentFeedBinding? = null
     private val binding get() = _binding!!
 
-    private val repository = SampleLogRepository()
+    private val repository get() = Repositories.logs
     private lateinit var adapter: LogCardAdapter
 
     private var peekAnim: ObjectAnimator? = null
@@ -103,9 +104,25 @@ class FeedFragment : Fragment() {
             }
         }
 
+        loadLogs()
+    }
+
+    private fun loadLogs() {
+        _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
-            val feedLogs = repository.feedLogs(SampleUsers.ME.id)
-            adapter.submitList(feedLogs)
+            try {
+                val feedLogs = repository.feedLogs(SampleUsers.ME.id)
+                _binding?.progressBar?.visibility = View.GONE
+                adapter.submitList(feedLogs)
+            } catch (_: Exception) {
+                _binding?.progressBar?.visibility = View.GONE
+                adapter.submitList(emptyList())
+                _binding?.root?.let { view ->
+                    showLoadErrorSnackbar(view) {
+                        loadLogs()
+                    }
+                }
+            }
         }
     }
 

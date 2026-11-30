@@ -19,14 +19,15 @@ import com.google.android.gms.maps.model.LatLngBounds
 import com.logit.app.MainActivity
 import com.logit.app.ProfileFragment
 import com.logit.app.R
+import com.logit.app.data.Repositories
 import com.logit.app.data.SavedLogs
 import com.logit.app.data.model.LogEntry
-import com.logit.app.data.sample.SampleLogRepository
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentLogDetailBinding
 import com.logit.app.databinding.ItemSpotStepBinding
 import com.logit.app.ui.common.MapStyle
 import com.logit.app.util.Format
+import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -38,7 +39,7 @@ class LogDetailFragment : Fragment() {
     private var _binding: FragmentLogDetailBinding? = null
     private val binding get() = _binding!!
 
-    private val repository = SampleLogRepository()
+    private val repository get() = Repositories.logs
     private val logId: String by lazy { arguments?.getString(ARG_LOG_ID) ?: "" }
     private var cachedLog: LogEntry? = null
 
@@ -63,11 +64,7 @@ class LogDetailFragment : Fragment() {
             .replace(R.id.heroMapContainer, mapFragment)
             .commit()
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            val log = repository.log(logId) ?: return@launch
-            cachedLog = log
-            bindLog(log, mapFragment)
-        }
+        loadLog(mapFragment)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -76,6 +73,33 @@ class LogDetailFragment : Fragment() {
                         if (log.authorId != SampleUsers.ME.id) {
                             updateSaveState(log.id in savedIds)
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadLog(mapFragment: SupportMapFragment) {
+        _binding?.progressBar?.visibility = View.VISIBLE
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val log = repository.log(logId)
+                _binding?.progressBar?.visibility = View.GONE
+                if (log != null) {
+                    cachedLog = log
+                    bindLog(log, mapFragment)
+                } else {
+                    _binding?.root?.let { view ->
+                        showLoadErrorSnackbar(view) {
+                            loadLog(mapFragment)
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                _binding?.progressBar?.visibility = View.GONE
+                _binding?.root?.let { view ->
+                    showLoadErrorSnackbar(view) {
+                        loadLog(mapFragment)
                     }
                 }
             }

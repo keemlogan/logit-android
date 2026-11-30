@@ -79,6 +79,48 @@ class FirestoreLogRepository(
         return allLogs.distinctBy { it.id }.sortedByDescending { it.createdAt }
     }
 
+    override suspend fun profileLogs(viewerId: String, authorId: String): List<LogEntry> {
+        val isOwner = viewerId == authorId
+        val visibilities = if (isOwner) {
+            null
+        } else {
+            val iFollow = db.collection("follows")
+                .document("${viewerId}_${authorId}")
+                .get()
+                .await()
+                .exists()
+
+            val theyFollow = db.collection("follows")
+                .document("${authorId}_${viewerId}")
+                .get()
+                .await()
+                .exists()
+
+            val isMutual = iFollow && theyFollow
+
+            when {
+                isMutual -> listOf(Visibility.PUBLIC.name, Visibility.FOLLOWERS.name, Visibility.FRIENDS.name)
+                iFollow -> listOf(Visibility.PUBLIC.name, Visibility.FOLLOWERS.name)
+                else -> listOf(Visibility.PUBLIC.name)
+            }
+        }
+
+        val query = if (visibilities != null) {
+            db.collection("logs")
+                .whereEqualTo("authorId", authorId)
+                .whereIn("visibility", visibilities)
+        } else {
+            db.collection("logs")
+                .whereEqualTo("authorId", authorId)
+        }
+
+        val snapshot = query.get().await()
+
+        return snapshot.documents
+            .mapNotNull { it.toLogEntry() }
+            .sortedByDescending { it.createdAt }
+    }
+
     override suspend fun log(id: String): LogEntry? {
         val snapshot = db.collection("logs")
             .document(id)

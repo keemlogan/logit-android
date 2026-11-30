@@ -29,12 +29,13 @@ service cloud.firestore {
                   || (isSignedIn() && resource.data.visibility == 'FOLLOWERS' && follows(request.auth.uid, resource.data.authorId))
                   || (isSignedIn() && resource.data.visibility == 'FRIENDS' && follows(request.auth.uid, resource.data.authorId) && follows(resource.data.authorId, request.auth.uid));
       allow create: if isAuthor(request.resource.data.authorId);
-      allow update, delete: if isAuthor(resource.data.authorId);
+      allow update: if isAuthor(resource.data.authorId) && request.resource.data.authorId == resource.data.authorId;
+      allow delete: if isAuthor(resource.data.authorId);
     }
 
     match /follows/{followId} {
       allow read: if isSignedIn();
-      allow create: if isFollower(request.resource.data.followerId);
+      allow create: if isFollower(request.resource.data.followerId) && followId == request.resource.data.followerId + '_' + request.resource.data.followeeId;
       allow delete: if isFollower(resource.data.followerId);
     }
 

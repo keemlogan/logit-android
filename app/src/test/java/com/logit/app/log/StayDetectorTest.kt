@@ -1,6 +1,7 @@
 package com.logit.app.log
 
 import com.logit.app.data.model.GeoPoint
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,64 +12,98 @@ class StayDetectorTest {
     private val baseLng = -122.4194
 
     @Test
-    fun nineMinutesStayDoesNotFire() {
+    fun tenMinuteStayWith5SecondIntervalsFiresOnce() {
         val detector = StayDetector(stayMinutes = 10)
-        val startTime = 1000L
-
-        var fired = false
-        for (minute in 0..9) {
-            val time = startTime + minute * 60 * 1000L
-            if (detector.addPoint(baseLat, baseLng, time)) {
-                fired = true
-            }
-        }
-        assertFalse("9 minute stay should not fire", fired)
-    }
-
-    @Test
-    fun tenMinuteStayFiresOnce() {
-        val detector = StayDetector(stayMinutes = 10)
-        val startTime = 1000L
+        val startTime = 0L
+        val intervalMs = 5 * 1000L // 5 seconds
+        val totalDurationMs = 10 * 60 * 1000L // 10 minutes
 
         var fireCount = 0
-        for (minute in 0..10) {
-            val time = startTime + minute * 60 * 1000L
+        var time = startTime
+        while (time <= totalDurationMs) {
             if (detector.addPoint(baseLat, baseLng, time)) {
                 fireCount++
             }
+            time += intervalMs
         }
-        assertTrue("10 minute stay should fire exactly once, fired $fireCount times", fireCount == 1)
 
-        val extraTime = startTime + 11 * 60 * 1000L
-        assertFalse("Staying longer at the same location should not fire again", detector.addPoint(baseLat, baseLng, extraTime))
+        assertEquals("10 minute stay with 5s intervals should fire exactly once", 1, fireCount)
     }
 
     @Test
-    fun walkingAwayAndStoppingAgainFiresAgain() {
+    fun nineMinutes55SecondsDoesNotFire() {
         val detector = StayDetector(stayMinutes = 10)
-        val startTime = 1000L
+        val startTime = 0L
+        val intervalMs = 5 * 1000L
+        val durationMs = (10 * 60 * 1000L) - 5000L // 9 minutes 55 seconds
 
-        // First 10 minute stay at location 1
-        for (minute in 0..10) {
-            val time = startTime + minute * 60 * 1000L
-            detector.addPoint(baseLat, baseLng, time)
-        }
-
-        // Walk away (> 100m away) at t = 15 minutes
-        val walkTime = startTime + 15 * 60 * 1000L
-        val farPointLat = baseLat + 0.01 // ~1.1 km away
-        val farPointLng = baseLng
-        assertFalse(detector.addPoint(farPointLat, farPointLng, walkTime))
-
-        // Stop at new location for 10 minutes starting at t = 20 minutes
-        val newStartTime = startTime + 20 * 60 * 1000L
-        var firedSecondTime = false
-        for (minute in 0..10) {
-            val time = newStartTime + minute * 60 * 1000L
-            if (detector.addPoint(farPointLat, farPointLng, time)) {
-                firedSecondTime = true
+        var fired = false
+        var time = startTime
+        while (time <= durationMs) {
+            if (detector.addPoint(baseLat, baseLng, time)) {
+                fired = true
             }
+            time += intervalMs
         }
-        assertTrue("Stopping again after walking away should fire again", firedSecondTime)
+
+        assertFalse("9 minutes 55 seconds should not fire", fired)
+    }
+
+    @Test
+    fun thirtyMinutesStayingStillFiresOnce() {
+        val detector = StayDetector(stayMinutes = 10)
+        val startTime = 0L
+        val intervalMs = 5 * 1000L
+        val totalDurationMs = 30 * 60 * 1000L // 30 minutes
+
+        var fireCount = 0
+        var time = startTime
+        while (time <= totalDurationMs) {
+            if (detector.addPoint(baseLat, baseLng, time)) {
+                fireCount++
+            }
+            time += intervalMs
+        }
+
+        assertEquals("Staying 30 minutes should still fire exactly once", 1, fireCount)
+    }
+
+    @Test
+    fun walking200mAwayAndStaying10MinutesFiresAgain() {
+        val detector = StayDetector(stayMinutes = 10)
+        val startTime = 0L
+        val intervalMs = 5 * 1000L
+        val firstStayDuration = 10 * 60 * 1000L
+
+        var fireCount = 0
+        var time = startTime
+
+        // First stay at base location for 10 minutes
+        while (time <= firstStayDuration) {
+            if (detector.addPoint(baseLat, baseLng, time)) {
+                fireCount++
+            }
+            time += intervalMs
+        }
+        assertEquals("First 10 minute stay should fire once", 1, fireCount)
+
+        // Walk 200m away at t = 12 minutes (720s)
+        time = 12 * 60 * 1000L
+        val farLat = baseLat + 0.002 // ~222 meters north
+        val farLng = baseLng
+        assertFalse(detector.addPoint(farLat, farLng, time))
+
+        // Stay at new location for 10 minutes (from t = 720s to t = 1320s)
+        val secondStayStart = time
+        val secondStayDuration = 10 * 60 * 1000L
+        time += intervalMs
+        while (time <= secondStayStart + secondStayDuration) {
+            if (detector.addPoint(farLat, farLng, time)) {
+                fireCount++
+            }
+            time += intervalMs
+        }
+
+        assertEquals("Walking 200m away and staying 10 minutes should fire again (total 2)", 2, fireCount)
     }
 }

@@ -12,7 +12,7 @@ class StayDetector(
         val time: Long
     )
 
-    private val points = mutableListOf<TimedPoint>()
+    private var anchor: TimedPoint? = null
     private var hasReportedStay = false
 
     fun addPoint(lat: Double, lng: Double, time: Long): Boolean {
@@ -20,40 +20,36 @@ class StayDetector(
     }
 
     fun addPoint(point: GeoPoint, time: Long): Boolean {
-        points.add(TimedPoint(point, time))
-        points.sortBy { it.time }
-
+        val currentAnchor = anchor
         val stayMinutesMs = stayMinutes * 60 * 1000L
-        val cutoffTime = time - stayMinutesMs
 
-        val windowPoints = points.filter { it.time >= cutoffTime }
-
-        if (windowPoints.isEmpty()) {
+        if (currentAnchor == null) {
+            anchor = TimedPoint(point, time)
             hasReportedStay = false
             return false
         }
 
-        val firstPoint = windowPoints.first()
-        val lastPoint = windowPoints.last()
-        val timeSpan = lastPoint.time - firstPoint.time
+        val distance = distanceMeters(currentAnchor.point, point)
+        if (distance > 100.0) {
+            anchor = TimedPoint(point, time)
+            hasReportedStay = false
+            return false
+        }
 
-        val durationReached = timeSpan >= stayMinutesMs
-        val withinRadius = windowPoints.all { distanceMeters(firstPoint.point, it.point) <= 100.0 }
-
-        if (durationReached && withinRadius) {
+        val durationReached = (time - currentAnchor.time) >= stayMinutesMs
+        if (durationReached) {
             if (!hasReportedStay) {
                 hasReportedStay = true
                 return true
             }
             return false
-        } else {
-            hasReportedStay = false
-            return false
         }
+
+        return false
     }
 
     fun reset() {
-        points.clear()
+        anchor = null
         hasReportedStay = false
     }
 }

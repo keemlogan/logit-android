@@ -1,0 +1,74 @@
+[
+  {
+    "id": "user_01",
+    "username": "jiwoo_walks",
+    "displayName": "Jiwoo Park",
+    "bio": "Seoul local. Finding cozy cafes and hidden alleys in Ikseon-dong."
+  },
+  {
+    "id": "user_02",
+    "username": "mateo_in_seoul",
+    "displayName": "Mateo Santos",
+    "bio": "Exchange student from Manila. Walking every alley in Nowon."
+  },
+  {
+    "id": "user_03",
+    "username": "chloe_kr",
+    "displayName": "Chloe Reyes",
+    "bio": "Filipina exchange student at SNU. Exploring Han River parks at sunset."
+  },
+  {
+    "id": "user_04",
+    "username": "donghyun_sea",
+    "displayName": "Donghyun Kim",
+    "bio": "Born and raised in Busan. Coastal runner and Haeundae sunset hunter."
+  },
+  {
+    "id": "user_05",
+    "username": "bea_busan",
+    "displayName": "Beatriz Garcia",
+    "bio": "Cebuana exchange student at PNU. Chasing ocean views in Yeongdo."
+  },
+  {
+    "id": "user_06",
+    "username": "sujin_wave",
+    "displayName": "Sujin Lee",
+    "bio": "Busan coffee enthusiast. Documenting Gamcheon village culture spots."
+  },
+  {
+    "id": "user_07",
+    "username": "hyunwoo_jeju",
+    "displayName": "Hyunwoo Kang",
+    "bio": "Jeju islander. Hiking Olle trails and recording volcanic oreum spots."
+  },
+  {
+    "id": "user_08",
+    "username": "gabriel_island",
+    "displayName": "Gabriel Flores",
+    "bio": "Davao exchange student living in Jeju. Photographing coastal basalt cliffs."
+  },
+  {
+    "id": "user_09",
+    "username": "sam_mnl",
+    "displayName": "Samantha Lim",
+    "bio": "Manila heritage guide. Exploring Intramuros cobblestone streets."
+  },
+  {
+    "id": "user_10",
+    "username": "minho_ph",
+    "displayName": "Minho Choi",
+    "bio": "Korean exchange student in Manila. Sampling street food across Binondo."
+  },
+  {
+    "id": "user_11",
+    "username": "paolo_cebu",
+    "displayName": "Paolo Navarro",
+    "bio": "Cebu islander and diver. Mapping food spots and beaches in Moalboal."
+  },
+  {
+    "id": "user_12",
+    "username": "yuna_in_cebu",
+    "displayName": "Yuna Han",
+    "bio": "Korean student studying in Cebu. Weekend explorer of island waterfalls."
+  }
+]

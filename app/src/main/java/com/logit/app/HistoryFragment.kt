@@ -23,6 +23,7 @@ import com.logit.app.data.model.LogEntry
 import com.logit.app.data.model.Visibility
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentHistoryBinding
+import com.logit.app.log.HistoryRange
 import com.logit.app.log.LocationHistoryPreferences
 import com.logit.app.log.db.LogDatabase
 import com.logit.app.util.Format
@@ -217,7 +218,7 @@ class HistoryFragment : Fragment() {
             val points = withContext(Dispatchers.IO) {
                 val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
                 val allPoints = dao.getAllPoints()
-                allPoints.filter { it.time in startTime..endTime }.map { GeoPoint(it.lat, it.lng) }
+                HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
             }
 
             var totalDist = 0.0
@@ -306,7 +307,7 @@ class HistoryFragment : Fragment() {
             val points = withContext(Dispatchers.IO) {
                 val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
                 val allPoints = dao.getAllPoints()
-                allPoints.filter { it.time in startTime..endTime }.map { GeoPoint(it.lat, it.lng) }
+                HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
             }
 
             if (points.size < 2) return@launch

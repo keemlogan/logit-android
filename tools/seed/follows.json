@@ -1,82 +1,82 @@
 [
   {
     "followerId": "user_01",
-    "followingId": "user_02"
+    "followeeId": "user_02"
   },
   {
     "followerId": "user_02",
-    "followingId": "user_01"
+    "followeeId": "user_01"
   },
   {
     "followerId": "user_04",
-    "followingId": "user_05"
+    "followeeId": "user_05"
   },
   {
     "followerId": "user_05",
-    "followingId": "user_04"
+    "followeeId": "user_04"
   },
   {
     "followerId": "user_07",
-    "followingId": "user_08"
+    "followeeId": "user_08"
   },
   {
     "followerId": "user_08",
-    "followingId": "user_07"
+    "followeeId": "user_07"
   },
   {
     "followerId": "user_09",
-    "followingId": "user_10"
+    "followeeId": "user_10"
   },
   {
     "followerId": "user_10",
-    "followingId": "user_09"
+    "followeeId": "user_09"
   },
   {
     "followerId": "user_01",
-    "followingId": "user_03"
+    "followeeId": "user_03"
   },
   {
     "followerId": "user_02",
-    "followingId": "user_03"
+    "followeeId": "user_03"
   },
   {
     "followerId": "user_03",
-    "followingId": "user_01"
+    "followeeId": "user_01"
   },
   {
     "followerId": "user_04",
-    "followingId": "user_06"
+    "followeeId": "user_06"
   },
   {
     "followerId": "user_05",
-    "followingId": "user_06"
+    "followeeId": "user_06"
   },
   {
     "followerId": "user_06",
-    "followingId": "user_04"
+    "followeeId": "user_04"
   },
   {
     "followerId": "user_02",
-    "followingId": "user_09"
+    "followeeId": "user_09"
   },
   {
     "followerId": "user_10",
-    "followingId": "user_02"
+    "followeeId": "user_02"
   },
   {
     "followerId": "user_11",
-    "followingId": "user_12"
+    "followeeId": "user_12"
   },
   {
     "followerId": "user_12",
-    "followingId": "user_05"
+    "followeeId": "user_05"
   },
   {
     "followerId": "user_08",
-    "followingId": "user_11"
+    "followeeId": "user_11"
   },
   {
     "followerId": "user_03",
-    "followingId": "user_08"
+    "followeeId": "user_08"
   }
 ]

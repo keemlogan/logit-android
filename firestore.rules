@@ -20,7 +20,7 @@ service cloud.firestore {
     }
 
     function follows(followerId, followeeId) {
-      return exists(/databases/$(database)/documents/follows/$(followerId)_$(followeeId));
+      return exists(/databases/$(database)/documents/follows/$(followerId + '_' + followeeId));
     }
 
     match /logs/{logId} {

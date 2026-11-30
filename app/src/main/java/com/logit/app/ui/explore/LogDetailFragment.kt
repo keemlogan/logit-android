@@ -1,6 +1,5 @@
 package com.logit.app.ui.explore
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -27,6 +26,7 @@ import com.logit.app.databinding.FragmentLogDetailBinding
 import com.logit.app.databinding.ItemSpotStepBinding
 import com.logit.app.ui.common.MapStyle
 import com.logit.app.util.Format
+import com.logit.app.util.ShareLinks
 import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -155,11 +155,7 @@ class LogDetailFragment : Fragment() {
 
         // Share button
         binding.btnShare.setOnClickListener {
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, "${log.title}\n${log.caption}")
-            }
-            startActivity(Intent.createChooser(intent, null))
+            ShareLinks.share(requireContext(), log, binding.root)
         }
 
         // Author row

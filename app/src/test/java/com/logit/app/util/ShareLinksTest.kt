@@ -14,19 +14,8 @@ class ShareLinksTest {
             authorName = "Test Author",
             title = "Awesome Hike"
         )
-        val link = ShareLinks.linkFor(log)
+        val baseUrl = "https://logit-jet.vercel.app/l/"
+        val link = ShareLinks.linkFor(baseUrl, log)
         assertEquals("https://logit-jet.vercel.app/l/test-log-456", link)
-    }
-
-    @Test
-    fun testTopLevelLinkFor() {
-        val log = LogEntry(
-            id = "test-log-789",
-            authorId = "user-2",
-            authorName = "Another Author",
-            title = "City Stroll"
-        )
-        val link = linkFor(log)
-        assertEquals("https://logit-jet.vercel.app/l/test-log-789", link)
     }
 }

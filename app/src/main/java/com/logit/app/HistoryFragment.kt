@@ -1,21 +1,31 @@
 package com.logit.app
 
+import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import com.google.firebase.auth.FirebaseAuth
+import com.logit.app.data.Repositories
 import com.logit.app.data.model.GeoPoint
+import com.logit.app.data.model.LogEntry
+import com.logit.app.data.model.Visibility
+import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentHistoryBinding
 import com.logit.app.log.LocationHistoryPreferences
-import com.logit.app.log.Recording
-import com.logit.app.log.LogSession
 import com.logit.app.log.db.LogDatabase
+import com.logit.app.util.Format
 import com.logit.app.util.distanceMeters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,6 +33,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class HistoryFragment : Fragment() {
 
@@ -33,6 +44,12 @@ class HistoryFragment : Fragment() {
     private var startMinute = 0
     private var endHour = 17
     private var endMinute = 30
+
+    private var selectedVisibility = Visibility.FOLLOWERS
+    private val repository get() = Repositories.logs
+
+    private var isTitleManuallyEdited = false
+    private var lastDayText = "Yesterday"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -62,6 +79,15 @@ class HistoryFragment : Fragment() {
         }
 
         setupDayChips()
+        setupVisibilityRows()
+
+        binding.etTitle.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                isTitleManuallyEdited = true
+            }
+        })
 
         binding.btnStartTime.setOnClickListener {
             val picker = MaterialTimePicker.Builder()
@@ -74,6 +100,7 @@ class HistoryFragment : Fragment() {
                 startHour = picker.hour
                 startMinute = picker.minute
                 binding.btnStartTime.text = formatTime(startHour, startMinute)
+                loadHistoryData()
             }
             picker.show(childFragmentManager, "startTimePicker")
         }
@@ -89,6 +116,7 @@ class HistoryFragment : Fragment() {
                 endHour = picker.hour
                 endMinute = picker.minute
                 binding.btnEndTime.text = formatTime(endHour, endMinute)
+                loadHistoryData()
             }
             picker.show(childFragmentManager, "endTimePicker")
         }
@@ -96,6 +124,8 @@ class HistoryFragment : Fragment() {
         binding.btnPostHistory.setOnClickListener {
             postHistoryLog()
         }
+
+        loadHistoryData()
     }
 
     private fun setupDayChips() {
@@ -107,13 +137,18 @@ class HistoryFragment : Fragment() {
         val days = listOf(
             Calendar.getInstance(),
             Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) },
-            Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -2) }
+            Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -2) },
+            Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -3) }
         )
 
         days.forEachIndexed { index, cal ->
             val chip = layoutInflater.inflate(R.layout.item_pill_chip, chipGroup, false) as Chip
             chip.id = View.generateViewId()
-            chip.text = dateFormat.format(cal.time)
+            chip.text = when (index) {
+                0 -> "Today"
+                1 -> "Yesterday"
+                else -> dateFormat.format(cal.time)
+            }
             chip.tag = cal.clone() as Calendar
             chip.isCheckable = true
             chip.isCheckedIconVisible = false
@@ -121,6 +156,34 @@ class HistoryFragment : Fragment() {
                 chip.isChecked = true
             }
             chipGroup.addView(chip)
+        }
+
+        chipGroup.setOnCheckedChangeListener { _, _ ->
+            isTitleManuallyEdited = false
+            loadHistoryData()
+        }
+    }
+
+    private fun setupVisibilityRows() {
+        val rows = listOf(
+            Triple(binding.rowFriends, Visibility.FRIENDS, Triple("Friends", "People you follow each other with", R.drawable.ic_users)),
+            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple("Followers", "Anyone who follows you", R.drawable.ic_user)),
+            Triple(binding.rowPublic, Visibility.PUBLIC, Triple("Public", "Everyone, and shown in Explore", R.drawable.ic_globe)),
+            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple("Only me", "Just you", R.drawable.ic_lock))
+        )
+
+        rows.forEach { (row, visibility, data) ->
+            row.tvName.text = data.first
+            row.tvDescription.text = data.second
+            row.ivIcon.setImageResource(data.third)
+            row.ivRadio.isSelected = (visibility == selectedVisibility)
+
+            row.root.setOnClickListener {
+                selectedVisibility = visibility
+                rows.forEach { (r, v, _) ->
+                    r.ivRadio.isSelected = (v == selectedVisibility)
+                }
+            }
         }
     }
 
@@ -130,7 +193,97 @@ class HistoryFragment : Fragment() {
         return String.format(Locale.US, "%d:%02d %s", h, minute, amPm)
     }
 
+    private fun loadHistoryData() {
+        val checkedChipId = binding.chipGroupDay.checkedChipId
+        val selectedChip = binding.chipGroupDay.findViewById<Chip>(checkedChipId)
+        val dayCal = (selectedChip?.tag as? Calendar) ?: Calendar.getInstance()
+        val dayText = selectedChip?.text?.toString() ?: "Yesterday"
+
+        val startCal = (dayCal.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, startHour)
+            set(Calendar.MINUTE, startMinute)
+            set(Calendar.SECOND, 0)
+        }
+        val endCal = (dayCal.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, endHour)
+            set(Calendar.MINUTE, endMinute)
+            set(Calendar.SECOND, 0)
+        }
+
+        val startTime = startCal.timeInMillis
+        val endTime = endCal.timeInMillis
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val points = withContext(Dispatchers.IO) {
+                val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
+                val allPoints = dao.getAllPoints()
+                allPoints.filter { it.time in startTime..endTime }.map { GeoPoint(it.lat, it.lng) }
+            }
+
+            var totalDist = 0.0
+            for (i in 1 until points.size) {
+                totalDist += distanceMeters(points[i - 1], points[i])
+            }
+
+            binding.routePreview.setRoute(points, emptyList())
+
+            binding.statDistance.label.text = "Distance"
+            binding.statDistance.value.text = Format.distance(totalDist)
+            binding.statDistance.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
+
+            binding.statTime.label.text = "Time"
+            val durationMillis = (endTime - startTime).coerceAtLeast(0L)
+            val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis).coerceAtLeast(0L)
+            val hours = totalMinutes / 60
+            val minutes = totalMinutes % 60
+            binding.statTime.value.text = String.format(Locale.US, "%dh %02dm", hours, minutes)
+            binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
+
+            binding.statPoints.label.text = "Points"
+            binding.statPoints.value.text = points.size.toString()
+            binding.statPoints.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
+
+            val firstPoint = points.firstOrNull()
+            val area = if (firstPoint != null) {
+                withContext(Dispatchers.IO) {
+                    try {
+                        val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
+                        val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
+                        addresses?.firstOrNull()?.subLocality
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+            } else {
+                null
+            }
+
+            val defaultTitle = if (!area.isNullOrEmpty()) {
+                "$dayText in $area"
+            } else {
+                "$dayText's walk"
+            }
+
+            if (!isTitleManuallyEdited || dayText != lastDayText) {
+                binding.etTitle.setText(defaultTitle)
+                isTitleManuallyEdited = false
+            }
+            lastDayText = dayText
+
+            binding.btnPostHistory.isEnabled = points.size >= 2
+        }
+    }
+
     private fun postHistoryLog() {
+        val title = binding.etTitle.text.toString().trim()
+        if (title.isEmpty()) {
+            Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
+                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                .setTextColor(Color.WHITE)
+                .show()
+            return
+        }
+
         val checkedChipId = binding.chipGroupDay.checkedChipId
         val selectedChip = binding.chipGroupDay.findViewById<Chip>(checkedChipId)
         val dayCal = (selectedChip?.tag as? Calendar) ?: Calendar.getInstance()
@@ -156,30 +309,61 @@ class HistoryFragment : Fragment() {
                 allPoints.filter { it.time in startTime..endTime }.map { GeoPoint(it.lat, it.lng) }
             }
 
-            val routePoints = if (points.isNotEmpty()) {
-                points
-            } else {
-                listOf(
-                    GeoPoint(37.6254, 127.0731),
-                    GeoPoint(37.6274, 127.0751),
-                    GeoPoint(37.6294, 127.0771)
-                )
-            }
+            if (points.size < 2) return@launch
 
             var totalDist = 0.0
-            for (i in 1 until routePoints.size) {
-                totalDist += distanceMeters(routePoints[i - 1], routePoints[i])
+            for (i in 1 until points.size) {
+                totalDist += distanceMeters(points[i - 1], points[i])
             }
 
-            val recording = Recording(
+            val firstPoint = points.firstOrNull()
+            val countryCode = if (firstPoint != null) {
+                withContext(Dispatchers.IO) {
+                    try {
+                        val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
+                        val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
+                        addresses?.firstOrNull()?.countryCode ?: "KR"
+                    } catch (_: Exception) {
+                        "KR"
+                    }
+                }
+            } else {
+                "KR"
+            }
+
+            val logId = "log_${System.currentTimeMillis()}"
+            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
+
+            val logEntry = LogEntry(
+                id = logId,
+                authorId = uid,
+                authorName = SampleUsers.ME.displayName,
+                title = title,
+                caption = "",
+                tags = emptyList(),
+                countryCode = countryCode,
+                route = points,
+                spots = emptyList(),
                 startedAt = startTime,
-                points = routePoints,
+                endedAt = endTime,
                 distanceMeters = totalDist,
-                finishedAt = endTime
+                visibility = selectedVisibility,
+                saveCount = 0,
+                createdAt = System.currentTimeMillis()
             )
 
-            LogSession.finished = recording
-            (requireActivity() as? MainActivity)?.push(PublishFragment())
+            repository.publish(logEntry)
+            (requireActivity() as? MainActivity)?.reloadFeed()
+
+            val fm = requireActivity().supportFragmentManager
+            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
+            (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
+
+            Snackbar.make(requireActivity().findViewById(android.R.id.content), "Log posted", Snackbar.LENGTH_LONG)
+                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                .setTextColor(Color.WHITE)
+                .show()
         }
     }
 

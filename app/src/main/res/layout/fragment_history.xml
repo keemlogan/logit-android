@@ -56,7 +56,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="24dp">
+            android:paddingBottom="32dp">
 
             <!-- Switch Row -->
             <LinearLayout
@@ -176,16 +176,178 @@
                     app:strokeColor="@color/line" />
             </LinearLayout>
 
-            <!-- Post Button -->
+            <!-- RouteView 210dp on map_bg -->
+            <com.logit.app.ui.common.RouteView
+                android:id="@+id/routePreview"
+                android:layout_width="match_parent"
+                android:layout_height="210dp"
+                android:layout_marginTop="20dp"
+                android:background="@color/map_bg" />
+
+            <!-- Stats Row: Distance · Time · Points -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/statDistance"
+                    layout="@layout/view_stat" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginEnd="18dp"
+                    android:background="@color/line" />
+
+                <include
+                    android:id="@+id/statTime"
+                    layout="@layout/view_stat" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginEnd="18dp"
+                    android:background="@color/line" />
+
+                <include
+                    android:id="@+id/statPoints"
+                    layout="@layout/view_stat" />
+            </LinearLayout>
+
+            <!-- Form Container with 16dp side margins for Title & Visibility -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical">
+
+                <!-- TITLE -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TITLE"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
+
+                <EditText
+                    android:id="@+id/etTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@null"
+                    android:inputType="textCapSentences"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldInput"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="8dp"
+                    tools:text="Yesterday in Mideast" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- WHO CAN SEE THIS LOG -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="WHO CAN SEE THIS LOG"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
+                    android:layout_marginBottom="4dp" />
+
+                <include
+                    android:id="@+id/rowFriends"
+                    layout="@layout/item_visibility_row" />
+
+                <include
+                    android:id="@+id/rowFollowers"
+                    layout="@layout/item_visibility_row" />
+
+                <include
+                    android:id="@+id/rowPublic"
+                    layout="@layout/item_visibility_row" />
+
+                <include
+                    android:id="@+id/rowOnlyMe"
+                    layout="@layout/item_visibility_row" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Hint Row 1: Pin -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_pin"
+                        app:tint="@color/navy" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:text="Spots are optional. You can add them after posting."
+                        android:textAppearance="@style/TextAppearance.Logit.Note" />
+                </LinearLayout>
+
+                <!-- Hint Row 2: Lock -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_lock"
+                        app:tint="@color/navy" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:text="Location history stays on this phone for 30 days. Only the range you post leaves it."
+                        android:textAppearance="@style/TextAppearance.Logit.Note" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Post Now Button -->
             <Button
                 android:id="@+id/btnPostHistory"
                 style="@style/Widget.Logit.Button.Key"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                android:text="Post log" />
+                android:text="Post now" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

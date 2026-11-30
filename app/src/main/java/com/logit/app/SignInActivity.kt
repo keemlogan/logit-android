@@ -3,9 +3,12 @@ package com.logit.app
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
+import com.logit.app.data.firestore.FirestoreUsers
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.ActivitySignInBinding
+import kotlinx.coroutines.launch
 
 class SignInActivity : AppCompatActivity() {
 
@@ -58,6 +61,11 @@ class SignInActivity : AppCompatActivity() {
                             val user = auth.currentUser
                             if (user != null) {
                                 SampleUsers.updateMe(user.uid, user.email)
+                                lifecycleScope.launch {
+                                    try {
+                                        FirestoreUsers.save(SampleUsers.ME)
+                                    } catch (_: Exception) {}
+                                }
                             }
                             startActivity(Intent(this, MainActivity::class.java))
                             finish()
@@ -74,6 +82,11 @@ class SignInActivity : AppCompatActivity() {
                             val user = auth.currentUser
                             if (user != null) {
                                 SampleUsers.updateMe(user.uid, user.email)
+                                lifecycleScope.launch {
+                                    try {
+                                        FirestoreUsers.save(SampleUsers.ME)
+                                    } catch (_: Exception) {}
+                                }
                             }
                             startActivity(Intent(this, MainActivity::class.java))
                             finish()

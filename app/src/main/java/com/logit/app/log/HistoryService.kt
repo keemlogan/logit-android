@@ -50,7 +50,7 @@ class HistoryService : Service() {
                     lng = location.longitude,
                     time = now
                 )
-                val cutoff = now - THIRTY_DAYS_MS
+                val cutoff = HistoryRange.calculateThirtyDayCutoff(now)
                 ioScope.launch {
                     dao?.insertPointAndDeleteOld(point, cutoff)
                 }

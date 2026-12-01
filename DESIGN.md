@@ -8,15 +8,19 @@
   2. **Log**: The core tracking hub (idle state vs. active tracking session).
   3. **Feed**: Activity stream of logs from followed users and friends.
   4. **Profile**: Personal user dashboard, saved items, and settings.
-- **Central Log Button**: Positioned in the middle of the tab bar. When idle, tapping it opens or initiates a new logging session. While recording, it transforms or displays a live recording timer.
+- **Central Log Button**: Positioned in the middle of the tab bar. When idle, tapping it opens or initiates a new logging session. While recording, it transforms or displays a live recording timer and indicator dot.
 
 ### Core User Flows
+- **Sign In**: Authentication and account creation screen (`activity_sign_in.xml`).
 - **Start**: Tap the central Log button or start button in the Log tab to initialize a GPS tracking session.
-- **Add Spot Sheet**: Accessible during active tracking (`sheet_add_spot.xml`). Allows users to drop points of interest, select nearby name suggestion pill chips (16dp corners), add notes, and attach photos.
+- **Stay Notification**: Ongoing system notification displayed while a log is recording; tapping it opens the Add spot screen.
+- **Add Spot Sheet**: Accessible during active tracking (`sheet_add_spot.xml`). Allows users to drop points of interest, select nearby name suggestion pill chips, add notes, and attach photos.
+- **From History**: `fragment_history.xml`. Allows picking a past time range and posting history data stored on the device.
 - **Finish**: Ends the active recording session and transitions the user to the Publish screen.
-- **Publish**: Review screen where users add a title, description, and visibility setting (Public/Private) before publishing their log.
-- **Log Detail**: Comprehensive view of a published log showing route map, statistics, spots timeline, and the Save reaction button.
-- **Profile**: User profile management displaying stats, saved logs, and personal activity history.
+- **Publish**: Review screen (`fragment_publish.xml`) where users add a title, caption, tags, visibility setting (Followers, Friends, Public, Only me), and spots before publishing their log.
+- **Log Detail**: Comprehensive view of a published log (`fragment_log_detail.xml`) showing hero map, author row, title, caption, stats, insight box (for own logs), Save button, and spots timeline.
+- **Share**: Public logs only, generating shareable links formatted as `https://logit-jet.vercel.app/l/{id}`.
+- **Profile**: User profile management (`fragment_profile.xml`) displaying avatar, name and handle, follow status, stats overview (logs, followers, following), bio, edit/share/follow buttons, and the user's logs list.
 
 ---
 
@@ -34,6 +38,8 @@
   - `colorOnSurface`: `@color/navy`
   - `colorOnSurfaceVariant`: `@color/navy_muted`
   - `colorOutline`: `@color/line`
+  - `android:statusBarColor`: `@color/light`
+  - `android:windowLightStatusBar`: `true`
 
 ### 2. Colors (`colors.xml`) & Roles
 - `black` (`#FF000000`): Pure black for high-contrast elements.
@@ -51,36 +57,38 @@
 
 ### 3. Typography (`TextAppearance.Logit.*`)
 - `TextAppearance.Logit.ScreenTitle`: 22sp, bold, navy
-- `TextAppearance.Logit.NavTitle`: 17sp, medium, navy
+- `TextAppearance.Logit.NavTitle`: 17sp, medium (`sans-serif-medium`), navy
 - `TextAppearance.Logit.DetailTitle`: 22sp, bold, navy
 - `TextAppearance.Logit.PanelTitle`: 20sp, bold, navy
 - `TextAppearance.Logit.CardTitle`: 18sp, bold, navy
 - `TextAppearance.Logit.SectionTitle`: 17sp, bold, navy
 - `TextAppearance.Logit.Body`: 15sp, navy
-- `TextAppearance.Logit.Name`: 15sp, medium, navy
+- `TextAppearance.Logit.Name`: 15sp, medium (`sans-serif-medium`), navy
 - `TextAppearance.Logit.Caption`: 14sp, navy_muted
 - `TextAppearance.Logit.Note`: 13sp, navy_muted
 - `TextAppearance.Logit.Meta`: 13sp, navy_hint
 - `TextAppearance.Logit.StatLabel`: 12sp, navy_muted
-- `TextAppearance.Logit.StatValue`: 22sp, medium, tabular figures (`tnum`), navy
-- `TextAppearance.Logit.StatValue.Small`: 18sp, medium, tabular figures (`tnum`), navy
-- `TextAppearance.Logit.Metric`: 28sp, medium, tabular figures (`tnum`), navy
+- `TextAppearance.Logit.StatValue`: 22sp, medium (`sans-serif-medium`), tabular figures (`tnum`), navy
+- `TextAppearance.Logit.StatValue.Small`: 18sp, medium (`sans-serif-medium`), tabular figures (`tnum`), navy
+- `TextAppearance.Logit.Metric`: 28sp, medium (`sans-serif-medium`), tabular figures (`tnum`), navy
 - `TextAppearance.Logit.FieldLabel`: 13sp, navy_muted
 - `TextAppearance.Logit.FieldInput`: 16sp, navy
 - `TextAppearance.Logit.TabLabel`: 11sp, navy
-- `Logit.SectionLabel`: 12sp, medium, uppercase, 0.04 letter spacing, `navy_hint`, 16dp horizontal padding
+- `TextAppearance.Logit.InputError`: 13sp, navy
+- `Logit.SectionLabel`: 12sp, medium (`sans-serif-medium`), uppercase, 0.04 letter spacing, `navy_hint`, 16dp horizontal padding
 
 ### 4. Styles (`Widget.Logit.*`) & Usage
-- `Widget.Logit.Chip`: Standard filter chip (32dp min height, 10dp corner radius, 1dp stroke). Used for general filters.
-- `Widget.Logit.Chip.Pill`: Pill chip for nearby name suggestions (32dp min height, **16dp corner radius**, 1dp stroke, transparent overlay theme).
-- `Widget.Logit.Button.Key`: Key action button (Amber background, navy text, 2dp navy stroke, 12dp rounded corners, 52dp min height). **Strictly one per screen**.
+- `Widget.Logit.Chip`: Standard filter chip (32dp min height, 10dp corner radius, 1dp stroke, 14sp). Used for general filters.
+- `Widget.Logit.Chip.Pill`: Pill chip for nearby name suggestions (32dp min height, 16dp corner radius, 1dp stroke, 13sp).
+- `Widget.Logit.Chip.Soft`: Soft chip (32dp min height, 10dp corner radius, 0dp stroke, 14sp).
+- `Widget.Logit.Button.Key`: Key action button (Amber background, navy text, 2dp navy stroke, 12dp rounded corners, 52dp min height, 16sp, bold). **Strictly one per screen**.
 - `Widget.Logit.Button.Key.Round`: Circular key button variant (42dp radius).
-- `Widget.Logit.Button.Soft.Round`: Soft round pill button (`navy_soft` fill, navy text/icon, 28dp radius).
-- `Widget.Logit.Button.Primary`: Primary action button (Navy fill, white text, 10dp corners, 40dp min height).
-- `Widget.Logit.Button.Outlined`: Outlined button (White fill, 1dp line stroke, navy text/icon, 10dp corners).
+- `Widget.Logit.Button.Soft.Round`: Soft round pill button (`navy_soft` fill, navy text/icon, 28dp radius, 11sp, bold).
+- `Widget.Logit.Button.Primary`: Primary action button (Navy fill, white text, 10dp corners, 40dp min height, 14sp).
+- `Widget.Logit.Button.Outlined`: Outlined button (White fill, 1dp line stroke, navy text/icon, 10dp corners, 40dp min height).
 - `Widget.Logit.Button.Text`: Text button (Custom text color, 16sp).
-- `Widget.Logit.Button.Ghost`: Ghost secondary button (`navy_muted` text).
-- `Widget.Logit.SegmentButton`: Segmented control button (0dp elevation/stroke, segment background).
+- `Widget.Logit.SegmentButton`: Segmented control button (0dp elevation/stroke, segment background, 14sp).
+- `Widget.Logit.Button.Ghost`: Ghost secondary button (`navy_muted` text, 16sp).
 
 ### 5. Drawables
 - `bg_card`: Layer-list background providing a 1dp `line` color outer border and solid `white` inner fill.
@@ -95,81 +103,121 @@
 
 ## Part 3: Screen Element Lists (Top to Bottom)
 
-### 1. Explore
+### 1. Sign In
+- **Prototype Link**: [https://logit-jet.vercel.app](https://logit-jet.vercel.app)
+- **Elements (Top to Bottom)**:
+  1. Logo image (`imgLogo`)
+  2. App name (`tvAppName`)
+  3. Tagline (`tvTagline`)
+  4. Email text input layout & edit text (`emailInput`)
+  5. Password text input layout & edit text (`passwordInput`)
+  6. Key submit button (`btnSubmit`, `Widget.Logit.Button.Key`)
+  7. Toggle mode button (`btnToggleMode`, `Widget.Logit.Button.Text`)
+
+### 2. Explore
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=explore](https://logit-jet.vercel.app/?s=explore)
 - **Elements (Top to Bottom)**:
   1. Logo + "Explore" title
-  2. Country search field
-  3. "SORT" label
-  4. Sort chips (Lesser-known first, Latest, Fewest saves, Most saves)
-  5. Tag chips
-  6. Note row with count and Shuffle
-  7. Log cards
+  2. Linear progress indicator (`progressBar`)
+  3. Country search field (`country`)
+  4. "SORT" section label (`Logit.SectionLabel`)
+  5. Sort chips (`sortChips`: Lesser-known first, Latest, Fewest saves, Most saves)
+  6. Tag chips (`tagChips`)
+  7. Note row with count and Shuffle button (`shuffle`)
+  8. Log cards RecyclerView (`list`)
 
-### 2. Feed
+### 3. Feed
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=feed](https://logit-jet.vercel.app/?s=feed)
 - **Elements (Top to Bottom)**:
-  1. Navy peek bar "Logging · time" (only visible while recording)
+  1. Navy peek bar "Logging · time" (`peekBar`, visible while recording)
   2. Logo + "Feed" title
-  3. Log cards
-  4. "You're all caught up."
+  3. Linear progress indicator (`progressBar`)
+  4. Log cards RecyclerView (`list`)
 
-### 3. Log (Idle)
+### 4. Log (Idle)
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=start](https://logit-jet.vercel.app/?s=start)
 - **Elements (Top to Bottom)**:
-  1. Full map with my location dot
-  2. "GPS ready" pill
-  3. Bottom panel with "New log" title
-  4. Two hint rows
-  5. Round amber Start button (`Widget.Logit.Button.Key.Round`)
+  1. Full map view (`map`)
+  2. Top-left Status pill (`pillStatus` - "GPS ready")
+  3. Top-right Feed pill (`pillFeed`)
+  4. Bottom panel (`bg_panel`) with:
+     - "New log" title
+     - Hint row 1 (Route)
+     - Hint row 2 (Pin)
+     - Round amber Start button (`btnStart`, `Widget.Logit.Button.Key.Round`)
+     - "From history" row (`rowFromHistory`)
 
-### 4. Log (Tracking)
+### 5. Log (Tracking)
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=track](https://logit-jet.vercel.app/?s=track)
 - **Elements (Top to Bottom)**:
   1. Map with navy route and numbered amber pins
-  2. "Logging" and "Feed" pills
-  3. Panel with Time, Distance, Spots stats
-  4. Round amber Add spot button in the middle
-  5. Soft round Finish button on the right (`Widget.Logit.Button.Soft.Round`)
+  2. Top-left Status pill (`pillStatus` - "Logging")
+  3. Top-right Feed pill (`pillFeed`)
+  4. Bottom panel with:
+     - Metrics row (Time, Distance, Spots stats)
+     - Buttons row: Round amber Add spot button (`btnAddSpot`, `Widget.Logit.Button.Key.Round`) and Soft round Finish button (`btnFinish`, `Widget.Logit.Button.Soft.Round`)
 
-### 5. Add Spot
+### 6. Add Spot
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=addspot](https://logit-jet.vercel.app/?s=addspot)
 - **Elements (Top to Bottom)**:
-  1. Header row: Cancel · Add spot · Add
-  2. Title field with suggestion pills under it
-  3. Location field with mini map and amber pin
-  4. "OPTIONAL · SKIP ANY OF THESE" label/divider
-  5. Type segments (Eat, Café, Do, Spot)
-  6. One line field / notes
+  1. Nav row: Cancel (`btnCancel`), "Add spot" title (`tvSheetTitle`), Add button (`btnAdd`)
+  2. Full-width photo preview container (`layoutPhotoPreview`) with remove pill (`btnRemovePhoto`)
+  3. Title field with suggestion pill chips (`chipGroupSuggestions`)
+  4. Location field with mini map (`mapView`) and amber pin hint (`tvLocationHint`)
+  5. "Optional · skip any of these" section label
+  6. Type segments (`toggleGroupType`: Eat, Café, Do, Spot)
+  7. Photo selection row (Camera tile, Gallery tile, Chosen photo tile, None tile)
+  8. One line field / notes (`etNote`)
 
-### 6. Publish
+### 7. From History
+- **Prototype Link**: [https://logit-jet.vercel.app](https://logit-jet.vercel.app)
+- **Elements (Top to Bottom)**:
+  1. Nav row: Back button (`btnBack`), "From history" title
+  2. Keep location history switch row (`switchHistory`)
+  3. Day field label & Day chip group (`chipGroupDay`)
+  4. Time range field label & Start/End time buttons (`btnStartTime`, `btnEndTime`)
+  5. Route preview map (`routePreview`, 210dp)
+  6. Stats row (Distance · Time · Points)
+  7. Title input field (`etTitle`)
+  8. Visibility rows (`rowFriends`, `rowFollowers`, `rowPublic`, `rowOnlyMe`)
+  9. Pin hint row & Lock hint row
+  10. Key Post now button (`btnPostHistory`, `Widget.Logit.Button.Key`)
+
+### 8. Publish
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=publish](https://logit-jet.vercel.app/?s=publish)
 - **Elements (Top to Bottom)**:
-  1. Route preview map
-  2. Summary stats
-  3. Title field
-  4. Caption field
-  5. Tag chips
-  6. Visibility rows (default Followers)
-  7. Spots list
-  8. Amber "Publish log" button (`Widget.Logit.Button.Key`) & "Discard log" ghost button
+  1. Nav row: Back button (`btnBack`), "Publish log" title, Publish top button (`btnPublishTop`)
+  2. Linear progress indicator (`progressBar`)
+  3. Route preview map (`routePreview`, 200dp)
+  4. Summary stats row (Distance · Time · Spots)
+  5. Title field (`etTitle`)
+  6. Caption field (`etCaption`)
+  7. Tag chips (`chipGroupTags`)
+  8. Visibility rows (`rowFriends`, `rowFollowers`, `rowPublic`, `rowOnlyMe`)
+  9. Spots list container (`spotsContainer`) & "Add a spot" row (`btnAddSpot`)
+  10. Amber "Publish log" button (`btnPublish`, `Widget.Logit.Button.Key`) & "Discard log" ghost button (`btnDiscard`)
 
-### 7. Log Detail
+### 9. Log Detail
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=log](https://logit-jet.vercel.app/?s=log)
 - **Elements (Top to Bottom)**:
-  1. Hero map with back and share buttons
-  2. Author row
-  3. Title
-  4. Caption
-  5. Stats row
-  6. Save button
-  7. Spot timeline
+  1. Hero map container (300dp) with back (`btnBack`) and share (`btnShare`) buttons
+  2. Author row (`layoutAuthor`) with avatar (`avatar`), name, and meta
+  3. Title (`title`)
+  4. Caption (`caption`)
+  5. Stats row (Distance · Time · Spots)
+  6. Insight box (`insightBox` for own logs) with save count (`tvSaveCount`)
+  7. Save button (`btnSave`, `Widget.Logit.Button.Outlined`)
+  8. Spots timeline container (`spotsContainer`) or no spots text (`tvNoSpots`)
 
-### 8. Profile
+### 10. Profile
 - **Prototype Link**: [https://logit-jet.vercel.app/?s=profile](https://logit-jet.vercel.app/?s=profile)
 - **Elements (Top to Bottom)**:
-  1. Avatar
-  2. Name and handle
-  3. Follow button
-  4. Stats overview
-  5. The person's logs list
+  1. Header row with optional back button (`btnBack`) and username title (`tvUsername`)
+  2. Linear progress indicator (`progressBar`)
+  3. Avatar (`avatar`) & Stats overview row (`layoutLogs`, `layoutFollowers`, `layoutFollowing`)
+  4. Bio section with display name (`tvDisplayName`), follows-you tag (`tvFollowsYouTag`), bio (`tvBio`), and mutual note (`tvMutualNote`)
+  5. Button row (`btnEditProfile`, `btnShareProfile`, `btnFollowPrimary`, `btnFollowOutlined`)
+  6. Tab strip with grid icon (`ic_grid`) and 1.5dp navy underline
+  7. RecyclerView for profile logs (`recyclerLogs`)
+  8. Empty view (`tvEmpty`)
+  9. Sign out button (`btnSignOut`)

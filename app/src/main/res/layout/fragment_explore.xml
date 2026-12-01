@@ -199,7 +199,7 @@
         android:layout_marginTop="32dp"
         android:gravity="center"
         android:textColor="@color/navy_muted"
-        android:textSize="16sp"
+        android:textAppearance="@style/TextAppearance.Logit.FieldInput"
         android:visibility="gone"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 

@@ -122,7 +122,7 @@
                         android:layout_marginStart="6dp"
                         tools:text="00:00"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
+                        android:textAppearance="@style/TextAppearance.Logit.StatLabel"
                         android:textStyle="bold" />
                 </LinearLayout>
             </FrameLayout>

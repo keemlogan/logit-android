@@ -1,6 +1,8 @@
 package com.logit.app.log
 
 import com.logit.app.data.model.GeoPoint
+import com.logit.app.data.model.Spot
+import com.logit.app.util.distanceMeters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -105,5 +107,25 @@ class StayDetectorTest {
         }
 
         assertEquals("Walking 200m away and staying 10 minutes should fire again (total 2)", 2, fireCount)
+    }
+
+    @Test
+    fun testSpotWithin100MetersCheck() {
+        val spotLocation = GeoPoint(baseLat, baseLng)
+        val stayLocationNearby = GeoPoint(baseLat + 0.0005, baseLng) // ~55 meters away
+        val stayLocationFar = GeoPoint(baseLat + 0.002, baseLng) // ~222 meters away
+
+        val spots = listOf(
+            Spot(
+                title = "Coffee Shop",
+                location = spotLocation
+            )
+        )
+
+        val existsNearby1 = spots.any { spot -> distanceMeters(spot.location, stayLocationNearby) <= 100.0 }
+        val existsNearby2 = spots.any { spot -> distanceMeters(spot.location, stayLocationFar) <= 100.0 }
+
+        assertTrue("Spot within 100m should be detected as nearby", existsNearby1)
+        assertFalse("Spot further than 100m should not be detected as nearby", existsNearby2)
     }
 }

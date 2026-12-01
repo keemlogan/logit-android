@@ -45,7 +45,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:text="GPS ready"
                 android:textColor="@color/navy"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.Logit.InputError" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -86,7 +86,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:text="Feed"
                 android:textColor="@color/navy"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.Logit.InputError" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -215,7 +215,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:text="From history"
                         android:textColor="@color/navy"
-                        android:textSize="15sp" />
+                        android:textAppearance="@style/TextAppearance.Logit.Name" />
 
                     <TextView
                         android:layout_width="wrap_content"

@@ -82,7 +82,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:text="Keep location history on this phone"
                         android:textColor="@color/navy"
-                        android:textSize="16sp" />
+                        android:textAppearance="@style/TextAppearance.Logit.FieldInput" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -147,7 +147,7 @@
 
                 <Button
                     android:id="@+id/btnStartTime"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Logit.Button.Outlined"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
@@ -166,7 +166,7 @@
 
                 <Button
                     android:id="@+id/btnEndTime"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Logit.Button.Outlined"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"

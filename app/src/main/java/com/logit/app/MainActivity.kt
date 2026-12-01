@@ -11,6 +11,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -244,9 +245,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun selectTab(tabId: Int) {
-        if (supportFragmentManager.backStackEntryCount > 0) {
-            supportFragmentManager.popBackStack()
-        }
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         currentTabId = tabId
         binding.tabExplore.isSelected = (tabId == R.id.tabExplore)
         binding.tabLog.isSelected = (tabId == R.id.tabLog)

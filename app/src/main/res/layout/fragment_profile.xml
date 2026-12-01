@@ -103,8 +103,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:fontFeatureSettings="tnum"
                         android:textColor="@color/navy"
-                        android:textSize="17sp"
-                        tools:text="12" />
+                        android:textAppearance="@style/TextAppearance.Logit.NavTitle" />
 
                     <TextView
                         android:id="@+id/tvLogsLabel"
@@ -112,7 +111,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/logs"
                         android:textColor="@color/navy_muted"
-                        android:textSize="13sp" />
+                        android:textAppearance="@style/TextAppearance.Logit.Note" />
                 </LinearLayout>
 
                 <!-- Followers Column -->
@@ -134,8 +133,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:fontFeatureSettings="tnum"
                         android:textColor="@color/navy"
-                        android:textSize="17sp"
-                        tools:text="48" />
+                        android:textAppearance="@style/TextAppearance.Logit.NavTitle" />
 
                     <TextView
                         android:id="@+id/tvFollowersLabel"
@@ -143,7 +141,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/followers"
                         android:textColor="@color/navy_muted"
-                        android:textSize="13sp" />
+                        android:textAppearance="@style/TextAppearance.Logit.Note" />
                 </LinearLayout>
 
                 <!-- Following Column -->
@@ -165,8 +163,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:fontFeatureSettings="tnum"
                         android:textColor="@color/navy"
-                        android:textSize="17sp"
-                        tools:text="32" />
+                        android:textAppearance="@style/TextAppearance.Logit.NavTitle" />
 
                     <TextView
                         android:id="@+id/tvFollowingLabel"
@@ -174,7 +171,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/following"
                         android:textColor="@color/navy_muted"
-                        android:textSize="13sp" />
+                        android:textAppearance="@style/TextAppearance.Logit.Note" />
                 </LinearLayout>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
@@ -200,7 +197,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/navy"
-                        android:textSize="15sp"
+                        android:textAppearance="@style/TextAppearance.Logit.Name"
                         android:textStyle="bold"
                         tools:text="You" />
 
@@ -216,7 +213,7 @@
                         android:paddingBottom="2dp"
                         android:text="@string/follows_you"
                         android:textColor="@color/navy_muted"
-                        android:textSize="12sp"
+                        android:textAppearance="@style/TextAppearance.Logit.StatLabel"
                         android:visibility="gone"
                         tools:visibility="visible" />
 
@@ -228,7 +225,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:textColor="@color/navy"
-                    android:textSize="14sp"
+                    android:textAppearance="@style/TextAppearance.Logit.Caption"
                     tools:text="Exploring the world, one log at a time." />
 
                 <TextView

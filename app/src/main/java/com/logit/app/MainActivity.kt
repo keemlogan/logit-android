@@ -140,6 +140,23 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra("open_add_spot", false) == true) {
+            val lat = intent.getDoubleExtra("lat", 0.0)
+            val lng = intent.getDoubleExtra("lng", 0.0)
+            intent.removeExtra("open_add_spot")
+            selectTab(R.id.tabLog)
+            AddSpotSheet.newInstance(lat, lng).show(supportFragmentManager, "AddSpotSheet")
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

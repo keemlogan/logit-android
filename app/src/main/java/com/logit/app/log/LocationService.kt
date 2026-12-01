@@ -22,6 +22,7 @@ import com.google.android.gms.location.Priority
 import com.logit.app.MainActivity
 import com.logit.app.R
 import com.logit.app.data.model.GeoPoint
+import com.logit.app.util.distanceMeters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,12 +31,17 @@ import kotlinx.coroutines.withContext
 class LocationService : Service() {
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private val stayDetector = StayDetector()
 
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             for (location in result.locations) {
                 val point = GeoPoint(location.latitude, location.longitude)
                 LogSession.addPoint(point)
+                val time = if (location.time > 0) location.time else System.currentTimeMillis()
+                if (stayDetector.addPoint(point, time)) {
+                    checkAndPostStayNotification(point)
+                }
             }
         }
     }
@@ -49,6 +55,7 @@ class LocationService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
+                stayDetector.reset()
                 startForegroundNotification()
                 if (!LogSession.isRecording) {
                     LogSession.start()
@@ -152,11 +159,67 @@ class LocationService : Service() {
         }
     }
 
+    private fun checkAndPostStayNotification(point: GeoPoint) {
+        val recording = LogSession.recording.value
+        val spots = recording?.spots ?: emptyList()
+        val existsNearby = spots.any { spot -> distanceMeters(spot.location, point) <= 100.0 }
+        if (!existsNearby) {
+            postStayNotification(point.lat, point.lng)
+        }
+    }
+
+    private fun postStayNotification(lat: Double, lng: Double) {
+        createStaysNotificationChannel()
+
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("open_add_spot", true)
+            putExtra("lat", lat)
+            putExtra("lng", lng)
+        }
+        val requestCode = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
+        val pendingIntent = PendingIntent.getActivity(
+            this,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(this, STAYS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_pin)
+            .setContentTitle("You've been here 10 min. Add a spot?")
+            .setContentText("Tap to add it. You name the place.")
+            .setColor(ContextCompat.getColor(this, R.color.navy))
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
+        notificationManager.notify(notificationId, notification)
+    }
+
+    private fun createStaysNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                STAYS_CHANNEL_ID,
+                "Stays",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Notifications for detected stays during recording"
+            }
+            val manager = getSystemService(NotificationManager::class.java)
+            manager?.createNotificationChannel(channel)
+        }
+    }
+
     companion object {
         private const val ACTION_START = "com.logit.app.action.START_LOGGING"
         private const val ACTION_STOP = "com.logit.app.action.STOP_LOGGING"
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "logging_channel"
+        private const val STAYS_CHANNEL_ID = "stays"
 
         fun start(context: Context) {
             val intent = Intent(context, LocationService::class.java).apply {

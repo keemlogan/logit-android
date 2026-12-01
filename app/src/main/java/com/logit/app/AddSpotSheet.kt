@@ -40,9 +40,16 @@ class AddSpotSheet : BottomSheetDialogFragment() {
 
     private var googleMap: GoogleMap? = null
     private var marker: Marker? = null
-    private var currentGeoPoint: GeoPoint = LogSession.recording.value?.points?.lastOrNull()
-        ?: LogSession.finished?.points?.lastOrNull()
-        ?: GeoPoint(37.6254, 127.0731)
+    private var currentGeoPoint: GeoPoint = run {
+        val args = arguments
+        if (args != null && args.containsKey("lat") && args.containsKey("lng")) {
+            GeoPoint(args.getDouble("lat"), args.getDouble("lng"))
+        } else {
+            LogSession.recording.value?.points?.lastOrNull()
+                ?: LogSession.finished?.points?.lastOrNull()
+                ?: GeoPoint(37.6254, 127.0731)
+        }
+    }
 
     private var photoUri: Uri? = null
     private var pendingCameraUri: Uri? = null
@@ -273,6 +280,17 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         googleMap = null
         marker = null
         _binding = null
+    }
+
+    companion object {
+        fun newInstance(lat: Double, lng: Double): AddSpotSheet {
+            return AddSpotSheet().apply {
+                arguments = Bundle().apply {
+                    putDouble("lat", lat)
+                    putDouble("lng", lng)
+                }
+            }
+        }
     }
 
     override fun onLowMemory() {

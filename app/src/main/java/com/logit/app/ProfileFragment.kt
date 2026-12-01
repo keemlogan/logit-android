@@ -18,6 +18,7 @@ import com.logit.app.ui.explore.GridSpacingItemDecoration
 import com.logit.app.ui.explore.LogDetailFragment
 import com.logit.app.ui.explore.ProfileTileAdapter
 import com.logit.app.util.showLoadErrorSnackbar
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 
@@ -103,12 +104,15 @@ class ProfileFragment : Fragment() {
                 val profile = if (isSignedIn) {
                     try {
                         FirestoreUsers.get(userId) ?: SampleUsers.get(userId)
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
                         SampleUsers.get(userId)
                     }
                 } else {
                     SampleUsers.get(userId)
                 }
+
+                if (_binding == null) return@launch
 
                 // Header
                 binding.tvUsername.text = "@${profile.username}"
@@ -142,8 +146,12 @@ class ProfileFragment : Fragment() {
                     iFollow = SampleFollows.doesFollow(SampleUsers.ME.id, userId)
                 }
 
+                if (_binding == null) return@launch
+
                 // Grid logs
                 val visibleLogs = repository.profileLogs(currentUserId, userId)
+
+                if (_binding == null) return@launch
 
                 // Stats
                 val logsCount = visibleLogs.size
@@ -209,16 +217,21 @@ class ProfileFragment : Fragment() {
 
                     val clickListener = View.OnClickListener {
                         viewLifecycleOwner.lifecycleScope.launch {
-                            if (isSignedIn) {
-                                if (iFollow) {
-                                    FirestoreFollows.unfollow(currentUserId, userId)
+                            try {
+                                if (isSignedIn) {
+                                    if (iFollow) {
+                                        FirestoreFollows.unfollow(currentUserId, userId)
+                                    } else {
+                                        FirestoreFollows.follow(currentUserId, userId)
+                                    }
                                 } else {
-                                    FirestoreFollows.follow(currentUserId, userId)
+                                    SampleFollows.toggleFollow(userId)
                                 }
-                            } else {
-                                SampleFollows.toggleFollow(userId)
+                                if (_binding == null) return@launch
+                                loadProfileData()
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
                             }
-                            loadProfileData()
                         }
                     }
 
@@ -242,11 +255,12 @@ class ProfileFragment : Fragment() {
                 binding.recyclerLogs.visibility = if (isEmpty) View.GONE else View.VISIBLE
                 binding.tvEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
 
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 _binding?.progressBar?.visibility = View.GONE
                 tileAdapter.submitList(emptyList())
-                binding.recyclerLogs.visibility = View.GONE
-                binding.tvEmpty.visibility = View.VISIBLE
+                _binding?.recyclerLogs?.visibility = View.GONE
+                _binding?.tvEmpty?.visibility = View.VISIBLE
                 _binding?.root?.let { view ->
                     showLoadErrorSnackbar(view) {
                         loadProfileData()

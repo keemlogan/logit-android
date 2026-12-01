@@ -14,6 +14,7 @@ To simulate realistic GPS walking tracks during the demo:
 3. Click **Load GPX** and select one of the generated GPX files (`demo/gpx/campus_loop.gpx` or `demo/gpx/gongneung_walk.gpx`).
 4. Set playback speed to **4× speed**.
 5. Click **Play** to start streaming mock GPS coordinates to the app.
+*(Alternatively, for headless/windowless emulators or command-line playback without an emulator window, run: `python3 tools/gpx/play_gpx.py demo/gpx/campus_loop.gpx --speed 4`)*
 
 ## 3. Demo Mode (Clean Status Bar)
 To ensure a pristine status bar (09:41 clock, full battery, no notifications/clutter) for screenshots and video recordings, run the following exact ADB commands:

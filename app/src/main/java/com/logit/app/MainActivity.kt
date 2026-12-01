@@ -140,7 +140,9 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -155,7 +157,9 @@ class MainActivity : AppCompatActivity() {
             val lng = intent.getDoubleExtra("lng", 0.0)
             intent.removeExtra("open_add_spot")
             selectTab(R.id.tabLog)
-            AddSpotSheet.newInstance(lat, lng).show(supportFragmentManager, "AddSpotSheet")
+            if (LogSession.isRecording) {
+                AddSpotSheet.newInstance(lat, lng).show(supportFragmentManager, "AddSpotSheet")
+            }
         }
     }
 

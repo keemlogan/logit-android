@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
@@ -33,10 +34,32 @@ class LocationService : Service() {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private val stayDetector = StayDetector()
 
+    private var lastPoint: GeoPoint? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var isTickRunning = false
+
+    private val tickRunnable = object : Runnable {
+        override fun run() {
+            if (!LogSession.isRecording) {
+                isTickRunning = false
+                return
+            }
+            val point = lastPoint ?: LogSession.recording.value?.points?.lastOrNull()
+            if (point != null) {
+                val time = System.currentTimeMillis()
+                if (stayDetector.addPoint(point, time)) {
+                    checkAndPostStayNotification(point)
+                }
+            }
+            handler.postDelayed(this, 30000L)
+        }
+    }
+
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             for (location in result.locations) {
                 val point = GeoPoint(location.latitude, location.longitude)
+                lastPoint = point
                 LogSession.addPoint(point)
                 val time = if (location.time > 0) location.time else System.currentTimeMillis()
                 if (stayDetector.addPoint(point, time)) {
@@ -56,13 +79,16 @@ class LocationService : Service() {
         when (intent?.action) {
             ACTION_START -> {
                 stayDetector.reset()
+                lastPoint = null
                 startForegroundNotification()
                 if (!LogSession.isRecording) {
                     LogSession.start()
                 }
                 startLocationUpdates()
+                startStayTick()
             }
             ACTION_STOP -> {
+                stopStayTick()
                 stopLocationUpdates()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -75,7 +101,9 @@ class LocationService : Service() {
                             if (restored || LogSession.isRecording) {
                                 startForegroundNotification()
                                 startLocationUpdates()
+                                startStayTick()
                             } else {
+                                stopStayTick()
                                 stopForeground(STOP_FOREGROUND_REMOVE)
                                 stopSelf()
                             }
@@ -84,10 +112,30 @@ class LocationService : Service() {
                 } else {
                     startForegroundNotification()
                     startLocationUpdates()
+                    startStayTick()
                 }
             }
         }
         return START_STICKY
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        stopStayTick()
+        stopLocationUpdates()
+    }
+
+    private fun startStayTick() {
+        if (!isTickRunning) {
+            isTickRunning = true
+            handler.removeCallbacks(tickRunnable)
+            handler.postDelayed(tickRunnable, 30000L)
+        }
+    }
+
+    private fun stopStayTick() {
+        isTickRunning = false
+        handler.removeCallbacks(tickRunnable)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

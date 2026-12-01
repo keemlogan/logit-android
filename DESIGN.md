@@ -7,20 +7,20 @@
   1. **Explore**: Browse public logs and trending explorations across countries/regions.
   2. **Log**: The core tracking hub (idle state vs. active tracking session).
   3. **Feed**: Activity stream of logs from followed users and friends.
-  4. **Profile**: Personal user dashboard, saved items, and settings.
+  4. **Profile**: Personal user dashboard.
 - **Central Log Button**: Positioned in the middle of the tab bar. When idle, tapping it opens or initiates a new logging session. While recording, it transforms or displays a live recording timer and indicator dot.
 
 ### Core User Flows
 - **Sign In**: Authentication and account creation screen (`activity_sign_in.xml`).
 - **Start**: Tap the central Log button or start button in the Log tab to initialize a GPS tracking session.
-- **Stay Notification**: Ongoing system notification displayed while a log is recording; tapping it opens the Add spot screen.
+- **Stay Notification**: While a log is recording, if the user stays within 100 m for 10 minutes (1 minute in debug, `BuildConfig.STAY_MINUTES`), `LocationService` posts one notification on the "stays" channel: "You've been here 10 min. Add a spot?". Tapping it opens Add spot at that place with an empty Title; if the Log was already finished it only opens the Log tab.
 - **Add Spot Sheet**: Accessible during active tracking (`sheet_add_spot.xml`). Allows users to drop points of interest, select nearby name suggestion pill chips, add notes, and attach photos.
 - **From History**: `fragment_history.xml`. Allows picking a past time range and posting history data stored on the device.
 - **Finish**: Ends the active recording session and transitions the user to the Publish screen.
 - **Publish**: Review screen (`fragment_publish.xml`) where users add a title, caption, tags, visibility setting (Followers, Friends, Public, Only me), and spots before publishing their log.
 - **Log Detail**: Comprehensive view of a published log (`fragment_log_detail.xml`) showing hero map, author row, title, caption, stats, insight box (for own logs), Save button, and spots timeline.
 - **Share**: Public logs only, generating shareable links formatted as `https://logit-jet.vercel.app/l/{id}`.
-- **Profile**: User profile management (`fragment_profile.xml`) displaying avatar, name and handle, follow status, stats overview (logs, followers, following), bio, edit/share/follow buttons, and the user's logs list.
+- **Profile**: User profile management (`fragment_profile.xml`) displaying avatar, name and handle, follow status, stats overview (logs, followers, following), bio, follow buttons, and the user's logs list.
 
 ---
 
@@ -216,7 +216,7 @@
   2. Linear progress indicator (`progressBar`)
   3. Avatar (`avatar`) & Stats overview row (`layoutLogs`, `layoutFollowers`, `layoutFollowing`)
   4. Bio section with display name (`tvDisplayName`), follows-you tag (`tvFollowsYouTag`), bio (`tvBio`), and mutual note (`tvMutualNote`)
-  5. Button row (`btnEditProfile`, `btnShareProfile`, `btnFollowPrimary`, `btnFollowOutlined`)
+  5. Button row (`btnEditProfile` / `btnShareProfile` [no-ops on own profile], `btnFollowPrimary`, `btnFollowOutlined`)
   6. Tab strip with grid icon (`ic_grid`) and 1.5dp navy underline
   7. RecyclerView for profile logs (`recyclerLogs`)
   8. Empty view (`tvEmpty`)

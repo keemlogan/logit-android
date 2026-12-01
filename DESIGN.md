@@ -104,7 +104,7 @@
 ## Part 3: Screen Element Lists (Top to Bottom)
 
 ### 1. Sign In
-- **Prototype Link**: [https://logit-jet.vercel.app](https://logit-jet.vercel.app)
+- **Prototype Link**: none
 - **Elements (Top to Bottom)**:
   1. Logo image (`imgLogo`)
   2. App name (`tvAppName`)
@@ -170,7 +170,7 @@
   8. One line field / notes (`etNote`)
 
 ### 7. From History
-- **Prototype Link**: [https://logit-jet.vercel.app](https://logit-jet.vercel.app)
+- **Prototype Link**: [https://logit-jet.vercel.app/?s=history](https://logit-jet.vercel.app/?s=history)
 - **Elements (Top to Bottom)**:
   1. Nav row: Back button (`btnBack`), "From history" title
   2. Keep location history switch row (`switchHistory`)

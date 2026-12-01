@@ -139,7 +139,7 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
                 android:textColor="@color/navy_muted"
-                android:textSize="15sp" />
+                android:textAppearance="@style/TextAppearance.Logit.Body" />
 
             <!-- Stats Row -->
             <LinearLayout
@@ -220,8 +220,7 @@
                     android:id="@+id/tvSaveCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="17sp"
-                    android:fontFamily="sans-serif-medium"
+                    android:textAppearance="@style/TextAppearance.Logit.NavTitle"
                     android:textColor="@color/navy" />
 
             </LinearLayout>

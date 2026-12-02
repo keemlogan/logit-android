@@ -61,7 +61,6 @@
 - `TextAppearance.Logit.DetailTitle`: 22sp, bold, navy
 - `TextAppearance.Logit.PanelTitle`: 20sp, bold, navy
 - `TextAppearance.Logit.CardTitle`: 18sp, bold, navy
-- `TextAppearance.Logit.SectionTitle`: 17sp, bold, navy
 - `TextAppearance.Logit.Body`: 15sp, navy
 - `TextAppearance.Logit.Name`: 15sp, medium (`sans-serif-medium`), navy
 - `TextAppearance.Logit.Caption`: 14sp, navy_muted

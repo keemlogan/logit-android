@@ -25,10 +25,6 @@
     <style name="Logit" />
     <style name="TextAppearance.Logit" parent="TextAppearance.Material3.BodyMedium" />
 
-    <!-- Shape Appearances -->
-    <style name="ShapeAppearance.Logit.Circle" parent="ShapeAppearance.Material3.Corner.Full">
-        <item name="cornerSize">50%</item>
-    </style>
 
     <!-- Chip Styles -->
     <style name="Widget.Logit.Chip" parent="Widget.Material3.Chip.Filter">
@@ -204,11 +200,6 @@
         <item name="android:textColor">@color/navy</item>
     </style>
 
-    <style name="TextAppearance.Logit.SectionTitle">
-        <item name="android:textSize">17sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/navy</item>
-    </style>
 
     <style name="TextAppearance.Logit.Body">
         <item name="android:textSize">15sp</item>

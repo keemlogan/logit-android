@@ -8,9 +8,7 @@
     <string name="sort_latest">Latest</string>
     <string name="sort_fewest_saves">Fewest saves</string>
     <string name="sort_most_saves">Most saves</string>
-    <string name="no_public_logs">No public Logs in %1$s yet.</string>
     <string name="no_public_logs_empty">No public logs here yet. Be the first to log one.</string>
-    <string name="search_country">Search a country</string>
     <string name="sort">Sort</string>
     <string name="shuffle">Shuffle</string>
     <plurals name="public_logs_count">

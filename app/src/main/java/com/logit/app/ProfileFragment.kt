@@ -338,7 +338,7 @@ class ProfileFragment : Fragment() {
                     } catch (e: Exception) {
                         if (e is CancellationException) throw e
                         if (_binding != null) {
-                            showLoadErrorSnackbar(binding.root) {
+                            showLoadErrorSnackbar(binding.root, "Couldn't save your bio. Check your connection.") {
                                 showEditBioDialog(profile)
                             }
                         }

@@ -45,6 +45,10 @@ class MainActivity : AppCompatActivity() {
     private var liveAnim: ObjectAnimator? = null
     private var liveTimerJob: Job? = null
 
+    private var pendingAddSpotLat: Double? = null
+    private var pendingAddSpotLng: Double? = null
+    private var isRestoring = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val currentUser = FirebaseAuth.getInstance().currentUser
@@ -93,19 +97,30 @@ class MainActivity : AppCompatActivity() {
                 .commit()
 
             if (!LogSession.isRecording) {
+                isRestoring = true
+                handleIntent(intent)
                 lifecycleScope.launch(Dispatchers.IO) {
                     val restored = LogSession.restoreIfNeeded(applicationContext)
                     withContext(Dispatchers.Main) {
+                        isRestoring = false
                         if (restored) {
-                            selectTab(R.id.tabLog)
                             LocationService.start(applicationContext)
+                        }
+                        if (pendingAddSpotLat != null && pendingAddSpotLng != null) {
+                            consumePendingAddSpot()
                         } else {
-                            selectTab(R.id.tabExplore)
+                            if (restored) {
+                                selectTab(R.id.tabLog)
+                            } else {
+                                selectTab(R.id.tabExplore)
+                            }
                         }
                     }
                 }
             } else {
+                handleIntent(intent)
                 selectTab(R.id.tabLog)
+                consumePendingAddSpot()
             }
         } else {
             currentTabId = savedInstanceState.getInt(KEY_SELECTED_TAB, R.id.tabExplore)
@@ -146,9 +161,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        if (savedInstanceState == null) {
-            handleIntent(intent)
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -162,10 +174,22 @@ class MainActivity : AppCompatActivity() {
             val lat = intent.getDoubleExtra("lat", 0.0)
             val lng = intent.getDoubleExtra("lng", 0.0)
             intent.removeExtra("open_add_spot")
-            selectTab(R.id.tabLog)
-            if (LogSession.isRecording) {
-                AddSpotSheet.newInstance(lat, lng).show(supportFragmentManager, "AddSpotSheet")
+            pendingAddSpotLat = lat
+            pendingAddSpotLng = lng
+            if (!isRestoring) {
+                consumePendingAddSpot()
             }
+        }
+    }
+
+    private fun consumePendingAddSpot() {
+        val lat = pendingAddSpotLat ?: return
+        val lng = pendingAddSpotLng ?: return
+        pendingAddSpotLat = null
+        pendingAddSpotLng = null
+        selectTab(R.id.tabLog)
+        if (LogSession.isRecording) {
+            AddSpotSheet.newInstance(lat, lng).show(supportFragmentManager, "AddSpotSheet")
         }
     }
 

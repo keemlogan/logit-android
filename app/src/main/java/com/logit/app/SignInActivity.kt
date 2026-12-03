@@ -63,7 +63,12 @@ class SignInActivity : AppCompatActivity() {
                                 SampleUsers.updateMe(user.uid, user.email)
                                 lifecycleScope.launch {
                                     try {
-                                        FirestoreUsers.save(SampleUsers.ME)
+                                        val existing = FirestoreUsers.get(user.uid)
+                                        if (existing == null) {
+                                            FirestoreUsers.save(SampleUsers.ME)
+                                        } else {
+                                            SampleUsers.ME = SampleUsers.ME.copy(bio = existing.bio)
+                                        }
                                     } catch (_: Exception) {}
                                 }
                             }
@@ -84,7 +89,12 @@ class SignInActivity : AppCompatActivity() {
                                 SampleUsers.updateMe(user.uid, user.email)
                                 lifecycleScope.launch {
                                     try {
-                                        FirestoreUsers.save(SampleUsers.ME)
+                                        val existing = FirestoreUsers.get(user.uid)
+                                        if (existing == null) {
+                                            FirestoreUsers.save(SampleUsers.ME)
+                                        } else {
+                                            SampleUsers.ME = SampleUsers.ME.copy(bio = existing.bio)
+                                        }
                                     } catch (_: Exception) {}
                                 }
                             }

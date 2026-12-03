@@ -286,7 +286,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun push(fragment: Fragment) {
-        val currentTabFragment = when (currentTabId) {
+        val topFragment = supportFragmentManager.fragments.lastOrNull { it.isAdded && !it.isHidden }
+        if (topFragment != null && topFragment::class == fragment::class) {
+            if (areBundlesEqual(topFragment.arguments, fragment.arguments)) {
+                return
+            }
+        }
+        val fragmentToHide = topFragment ?: when (currentTabId) {
             R.id.tabExplore -> exploreFragment
             R.id.tabLog -> logFragment
             R.id.tabFeed -> feedFragment
@@ -294,10 +300,25 @@ class MainActivity : AppCompatActivity() {
             else -> exploreFragment
         }
         supportFragmentManager.beginTransaction()
-            .hide(currentTabFragment)
+            .hide(fragmentToHide)
             .add(R.id.fragmentContainer, fragment)
             .addToBackStack(null)
             .commit()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun areBundlesEqual(b1: Bundle?, b2: Bundle?): Boolean {
+        if (b1 == null && b2 == null) return true
+        if (b1 == null || b2 == null) {
+            val nonNull = b1 ?: b2
+            return nonNull?.isEmpty == true
+        }
+        if (b1.size() != b2.size()) return false
+        for (key in b1.keySet()) {
+            if (!b2.containsKey(key)) return false
+            if (b1.get(key) != b2.get(key)) return false
+        }
+        return true
     }
 
     internal fun selectTab(tabId: Int) {

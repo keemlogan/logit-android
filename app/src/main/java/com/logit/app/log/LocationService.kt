@@ -21,6 +21,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.logit.app.BuildConfig
 import com.logit.app.MainActivity
 import com.logit.app.R
 import com.logit.app.data.model.GeoPoint
@@ -97,6 +98,7 @@ class LocationService : Service() {
             ACTION_STOP -> {
                 stopStayTick()
                 stopLocationUpdates()
+                cancelStayNotification()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
@@ -112,6 +114,7 @@ class LocationService : Service() {
                                 }
                             } else {
                                 stopStayTick()
+                                cancelStayNotification()
                                 stopForeground(STOP_FOREGROUND_REMOVE)
                                 stopSelf()
                             }
@@ -132,6 +135,7 @@ class LocationService : Service() {
         super.onDestroy()
         stopStayTick()
         stopLocationUpdates()
+        cancelStayNotification()
     }
 
     private fun startStayTick() {
@@ -246,17 +250,17 @@ class LocationService : Service() {
             putExtra("lat", lat)
             putExtra("lng", lng)
         }
-        val requestCode = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
         val pendingIntent = PendingIntent.getActivity(
             this,
-            requestCode,
+            0,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val stayMinutes = BuildConfig.STAY_MINUTES
         val notification = NotificationCompat.Builder(this, STAYS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_pin)
-            .setContentTitle("You've been here 10 min. Add a spot?")
+            .setContentTitle("You've been here $stayMinutes min. Add a spot?")
             .setContentText("Tap to add it. You name the place.")
             .setColor(ContextCompat.getColor(this, R.color.navy))
             .setAutoCancel(true)
@@ -265,8 +269,12 @@ class LocationService : Service() {
             .build()
 
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notificationId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
-        notificationManager.notify(notificationId, notification)
+        notificationManager.notify(STAY_NOTIFICATION_ID, notification)
+    }
+
+    private fun cancelStayNotification() {
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.cancel(STAY_NOTIFICATION_ID)
     }
 
     private fun createStaysNotificationChannel() {
@@ -287,6 +295,7 @@ class LocationService : Service() {
         private const val ACTION_START = "com.logit.app.action.START_LOGGING"
         private const val ACTION_STOP = "com.logit.app.action.STOP_LOGGING"
         private const val NOTIFICATION_ID = 1001
+        private const val STAY_NOTIFICATION_ID = 1003
         private const val CHANNEL_ID = "logging_channel"
         private const val STAYS_CHANNEL_ID = "stays"
 

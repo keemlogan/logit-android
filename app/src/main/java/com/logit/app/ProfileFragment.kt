@@ -15,6 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.logit.app.auth.signOutAndClear
 import com.logit.app.data.Repositories
 import com.logit.app.data.firestore.FirestoreFollows
 import com.logit.app.data.firestore.FirestoreUsers
@@ -83,13 +84,7 @@ class ProfileFragment : Fragment() {
                 requireContext().startActivity(chooserIntent)
             }
             binding.btnSignOut.setOnClickListener {
-                FirebaseAuth.getInstance().signOut()
-                SampleUsers.resetMe()
-                val intent = Intent(requireContext(), SignInActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                startActivity(intent)
-                requireActivity().finish()
+                showSignOutDialog()
             }
         } else {
             binding.btnBack.visibility = View.VISIBLE
@@ -228,13 +223,7 @@ class ProfileFragment : Fragment() {
                         requireContext().startActivity(chooserIntent)
                     }
                     binding.btnSignOut.setOnClickListener {
-                        FirebaseAuth.getInstance().signOut()
-                        SampleUsers.resetMe()
-                        val intent = Intent(requireContext(), SignInActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        }
-                        startActivity(intent)
-                        requireActivity().finish()
+                        showSignOutDialog()
                     }
                 } else {
                     binding.btnEditProfile.visibility = View.GONE
@@ -331,6 +320,24 @@ class ProfileFragment : Fragment() {
         snackbar?.dismiss()
         snackbar = null
         _binding = null
+    }
+
+    private fun showSignOutDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage("Sign out? A log in progress will be discarded.")
+            .setNegativeButton(android.R.string.cancel) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setPositiveButton(R.string.sign_out) { dialog, _ ->
+                dialog.dismiss()
+                signOutAndClear(requireContext())
+                val intent = Intent(requireContext(), SignInActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                startActivity(intent)
+                requireActivity().finish()
+            }
+            .show()
     }
 
     private fun showEditBioDialog(profile: UserProfile) {

@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
 import com.logit.app.MainActivity
 import com.logit.app.ProfileFragment
 import com.logit.app.R
@@ -21,6 +22,7 @@ import com.logit.app.data.model.LogEntry
 import com.logit.app.databinding.FragmentExploreBinding
 import com.logit.app.util.ShareLinks
 import com.logit.app.util.showLoadErrorSnackbar
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -28,6 +30,8 @@ class ExploreFragment : Fragment() {
 
     private var _binding: FragmentExploreBinding? = null
     private val binding get() = _binding!!
+
+    private var snackbar: Snackbar? = null
 
     private val repository get() = Repositories.logs
     private var allLogs: List<LogEntry> = emptyList()
@@ -162,10 +166,13 @@ class ExploreFragment : Fragment() {
     }
 
     private fun loadLogs(countryCode: String) {
+        snackbar?.dismiss()
+        snackbar = null
         _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 allLogs = repository.publicLogs(countryCode)
+                if (_binding == null) return@launch
                 _binding?.progressBar?.visibility = View.GONE
                 binding.empty.text = getString(R.string.no_public_logs_empty)
 
@@ -183,13 +190,22 @@ class ExploreFragment : Fragment() {
                 }
 
                 refreshList()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 _binding?.progressBar?.visibility = View.GONE
+                if (_binding == null) return@launch
                 binding.empty.text = getString(R.string.no_public_logs_empty)
                 showLogs(emptyList())
-                _binding?.root?.let { view ->
-                    showLoadErrorSnackbar(view) {
-                        loadLogs(countryCode)
+                if (!isHidden) {
+                    _binding?.root?.let { view ->
+                        val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                        snackbar = showLoadErrorSnackbar(
+                            view = view,
+                            message = "Couldn't load logs. Check your connection.",
+                            anchorView = anchor
+                        ) {
+                            loadLogs(countryCode)
+                        }
                     }
                 }
             }
@@ -246,8 +262,18 @@ class ExploreFragment : Fragment() {
         outState.putString(KEY_COUNTRY_CODE, currentCountryCode)
     }
 
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) {
+            snackbar?.dismiss()
+            snackbar = null
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        snackbar?.dismiss()
+        snackbar = null
         _binding = null
     }
 

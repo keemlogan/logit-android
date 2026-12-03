@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.logit.app.data.Repositories
@@ -34,6 +35,8 @@ class ProfileFragment : Fragment() {
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
+
+    private var snackbar: Snackbar? = null
 
     private val repository get() = Repositories.logs
     private lateinit var tileAdapter: ProfileTileAdapter
@@ -61,6 +64,33 @@ class ProfileFragment : Fragment() {
         binding.tvUsername.text = "@${profile.username}"
         if (isOwnProfile) {
             binding.btnBack.visibility = View.GONE
+            binding.btnEditProfile.visibility = View.VISIBLE
+            binding.btnShareProfile.visibility = View.VISIBLE
+            binding.btnFollowPrimary.visibility = View.GONE
+            binding.btnFollowOutlined.visibility = View.GONE
+            binding.btnSignOut.visibility = View.VISIBLE
+            binding.btnEditProfile.setOnClickListener {
+                showEditBioDialog(SampleUsers.ME)
+            }
+            binding.btnShareProfile.setOnClickListener {
+                val me = SampleUsers.ME
+                val text = "Follow @${me.username} on logit"
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    putExtra(Intent.EXTRA_TEXT, text)
+                    type = "text/plain"
+                }
+                val chooserIntent = Intent.createChooser(sendIntent, getString(R.string.share_profile))
+                requireContext().startActivity(chooserIntent)
+            }
+            binding.btnSignOut.setOnClickListener {
+                FirebaseAuth.getInstance().signOut()
+                SampleUsers.resetMe()
+                val intent = Intent(requireContext(), SignInActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                startActivity(intent)
+                requireActivity().finish()
+            }
         } else {
             binding.btnBack.visibility = View.VISIBLE
             binding.btnBack.setOnClickListener {
@@ -97,12 +127,17 @@ class ProfileFragment : Fragment() {
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        if (!hidden) {
+        if (hidden) {
+            snackbar?.dismiss()
+            snackbar = null
+        } else {
             loadProfileData()
         }
     }
 
     internal fun loadProfileData() {
+        snackbar?.dismiss()
+        snackbar = null
         _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -275,9 +310,16 @@ class ProfileFragment : Fragment() {
                 tileAdapter.submitList(emptyList())
                 _binding?.recyclerLogs?.visibility = View.GONE
                 _binding?.tvEmpty?.visibility = View.VISIBLE
-                _binding?.root?.let { view ->
-                    showLoadErrorSnackbar(view) {
-                        loadProfileData()
+                if (!isHidden) {
+                    _binding?.root?.let { view ->
+                        val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                        snackbar = showLoadErrorSnackbar(
+                            view = view,
+                            message = "Couldn't load this profile. Check your connection.",
+                            anchorView = anchor
+                        ) {
+                            loadProfileData()
+                        }
                     }
                 }
             }
@@ -286,6 +328,8 @@ class ProfileFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        snackbar?.dismiss()
+        snackbar = null
         _binding = null
     }
 

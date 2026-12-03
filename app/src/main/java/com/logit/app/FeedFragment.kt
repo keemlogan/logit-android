@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.snackbar.Snackbar
 import com.logit.app.data.SavedLogs
 import com.logit.app.data.Repositories
 import com.logit.app.data.sample.SampleUsers
@@ -19,6 +20,7 @@ import com.logit.app.ui.explore.LogCardAdapter
 import com.logit.app.ui.explore.LogDetailFragment
 import com.logit.app.util.ShareLinks
 import com.logit.app.util.showLoadErrorSnackbar
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -28,6 +30,8 @@ class FeedFragment : Fragment() {
 
     private var _binding: FragmentFeedBinding? = null
     private val binding get() = _binding!!
+
+    private var snackbar: Snackbar? = null
 
     private val repository get() = Repositories.logs
     private lateinit var adapter: LogCardAdapter
@@ -105,24 +109,39 @@ class FeedFragment : Fragment() {
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        if (!hidden) {
+        if (hidden) {
+            snackbar?.dismiss()
+            snackbar = null
+        } else {
             loadLogs()
         }
     }
 
     internal fun loadLogs() {
+        snackbar?.dismiss()
+        snackbar = null
         _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val feedLogs = repository.feedLogs(SampleUsers.ME.id)
+                if (_binding == null) return@launch
                 _binding?.progressBar?.visibility = View.GONE
                 adapter.submitList(feedLogs)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 _binding?.progressBar?.visibility = View.GONE
+                if (_binding == null) return@launch
                 adapter.submitList(emptyList())
-                _binding?.root?.let { view ->
-                    showLoadErrorSnackbar(view) {
-                        loadLogs()
+                if (!isHidden) {
+                    _binding?.root?.let { view ->
+                        val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                        snackbar = showLoadErrorSnackbar(
+                            view = view,
+                            message = "Couldn't load your feed. Check your connection.",
+                            anchorView = anchor
+                        ) {
+                            loadLogs()
+                        }
                     }
                 }
             }
@@ -174,6 +193,8 @@ class FeedFragment : Fragment() {
         super.onDestroyView()
         stopPeekTimer()
         stopPeekAnimation()
+        snackbar?.dismiss()
+        snackbar = null
         _binding = null
     }
 }

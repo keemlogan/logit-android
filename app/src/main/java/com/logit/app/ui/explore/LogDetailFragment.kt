@@ -15,6 +15,7 @@ import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.material.snackbar.Snackbar
 import com.logit.app.MainActivity
 import com.logit.app.ProfileFragment
 import com.logit.app.R
@@ -28,6 +29,7 @@ import com.logit.app.ui.common.MapStyle
 import com.logit.app.util.Format
 import com.logit.app.util.ShareLinks
 import com.logit.app.util.showLoadErrorSnackbar
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -38,6 +40,8 @@ class LogDetailFragment : Fragment() {
 
     private var _binding: FragmentLogDetailBinding? = null
     private val binding get() = _binding!!
+
+    private var snackbar: Snackbar? = null
 
     private val repository get() = Repositories.logs
     private val logId: String by lazy { arguments?.getString(ARG_LOG_ID) ?: "" }
@@ -80,26 +84,44 @@ class LogDetailFragment : Fragment() {
     }
 
     private fun loadLog(mapFragment: SupportMapFragment) {
+        snackbar?.dismiss()
+        snackbar = null
         _binding?.progressBar?.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val log = repository.log(logId)
+                if (_binding == null) return@launch
                 _binding?.progressBar?.visibility = View.GONE
                 if (log != null) {
                     cachedLog = log
                     bindLog(log, mapFragment)
                 } else {
-                    _binding?.root?.let { view ->
-                        showLoadErrorSnackbar(view) {
-                            loadLog(mapFragment)
+                    if (!isHidden) {
+                        _binding?.root?.let { view ->
+                            val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                            snackbar = showLoadErrorSnackbar(
+                                view = view,
+                                message = "This log is no longer available.",
+                                anchorView = anchor,
+                                onRetry = null
+                            )
                         }
                     }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 _binding?.progressBar?.visibility = View.GONE
-                _binding?.root?.let { view ->
-                    showLoadErrorSnackbar(view) {
-                        loadLog(mapFragment)
+                if (_binding == null) return@launch
+                if (!isHidden) {
+                    _binding?.root?.let { view ->
+                        val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                        snackbar = showLoadErrorSnackbar(
+                            view = view,
+                            message = "Couldn't load this log. Check your connection.",
+                            anchorView = anchor
+                        ) {
+                            loadLog(mapFragment)
+                        }
                     }
                 }
             }
@@ -270,8 +292,18 @@ class LogDetailFragment : Fragment() {
         }
     }
 
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) {
+            snackbar?.dismiss()
+            snackbar = null
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        snackbar?.dismiss()
+        snackbar = null
         _binding = null
     }
 

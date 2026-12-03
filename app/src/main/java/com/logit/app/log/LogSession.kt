@@ -224,6 +224,13 @@ object LogSession {
         }
     }
 
+    suspend fun clear(context: Context) {
+        init(context)
+        _recording.value = null
+        clearFinished(context)
+        dao?.clearAll()
+    }
+
     private fun saveFinishedToFile(context: Context, rec: Recording) {
         try {
             val file = File(context.filesDir, FINISHED_LOG_FILENAME)

@@ -20,4 +20,8 @@ object SavedLogs {
     fun isSaved(id: String): Boolean {
         return id in _savedIds.value
     }
+
+    fun clear() {
+        _savedIds.value = emptySet()
+    }
 }

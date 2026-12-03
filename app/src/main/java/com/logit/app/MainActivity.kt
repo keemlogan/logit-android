@@ -1,12 +1,15 @@
 package com.logit.app
 
+import android.Manifest
 import android.animation.ObjectAnimator
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -70,8 +73,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         LogSession.init(this)
+        val hasLocationPermission = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
         if (LocationHistoryPreferences.isEnabled(this)) {
-            HistoryService.start(this)
+            if (hasLocationPermission) {
+                HistoryService.start(this)
+            } else {
+                LocationHistoryPreferences.setEnabled(this, false)
+            }
         }
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -104,7 +117,14 @@ class MainActivity : AppCompatActivity() {
                     withContext(Dispatchers.Main) {
                         isRestoring = false
                         if (restored) {
-                            LocationService.start(applicationContext)
+                            val hasPermission = ContextCompat.checkSelfPermission(
+                                this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION
+                            ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                                this@MainActivity, Manifest.permission.ACCESS_COARSE_LOCATION
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (hasPermission) {
+                                LocationService.start(applicationContext)
+                            }
                         }
                         if (pendingAddSpotLat != null && pendingAddSpotLng != null) {
                             consumePendingAddSpot()

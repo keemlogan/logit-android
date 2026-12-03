@@ -1,5 +1,6 @@
 package com.logit.app.log
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -67,8 +68,9 @@ class HistoryService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
-                startForegroundNotification()
-                observeLogSession()
+                if (startForegroundNotification()) {
+                    observeLogSession()
+                }
             }
             ACTION_STOP -> {
                 stopLocationUpdates()
@@ -77,8 +79,9 @@ class HistoryService : Service() {
             }
             else -> {
                 if (LocationHistoryPreferences.isEnabled(this)) {
-                    startForegroundNotification()
-                    observeLogSession()
+                    if (startForegroundNotification()) {
+                        observeLogSession()
+                    }
                 } else {
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
@@ -114,7 +117,7 @@ class HistoryService : Service() {
         }
     }
 
-    private fun startForegroundNotification() {
+    private fun startForegroundNotification(): Boolean {
         createNotificationChannel()
 
         val notificationIntent = Intent(this, MainActivity::class.java).apply {
@@ -136,12 +139,24 @@ class HistoryService : Service() {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
 
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-        )
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            )
+            return true
+        } catch (e: SecurityException) {
+            stopSelf()
+            return false
+        } catch (e: Exception) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
+                stopSelf()
+                return false
+            }
+            throw e
+        }
     }
 
     private fun createNotificationChannel() {

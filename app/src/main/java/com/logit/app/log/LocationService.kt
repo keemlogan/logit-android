@@ -1,5 +1,6 @@
 package com.logit.app.log
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -80,12 +81,13 @@ class LocationService : Service() {
             ACTION_START -> {
                 stayDetector.reset()
                 lastPoint = null
-                startForegroundNotification()
-                if (!LogSession.isRecording) {
-                    LogSession.start()
+                if (startForegroundNotification()) {
+                    if (!LogSession.isRecording) {
+                        LogSession.start()
+                    }
+                    startLocationUpdates()
+                    startStayTick()
                 }
-                startLocationUpdates()
-                startStayTick()
             }
             ACTION_STOP -> {
                 stopStayTick()
@@ -99,9 +101,10 @@ class LocationService : Service() {
                         val restored = LogSession.restoreIfNeeded(applicationContext)
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                             if (restored || LogSession.isRecording) {
-                                startForegroundNotification()
-                                startLocationUpdates()
-                                startStayTick()
+                                if (startForegroundNotification()) {
+                                    startLocationUpdates()
+                                    startStayTick()
+                                }
                             } else {
                                 stopStayTick()
                                 stopForeground(STOP_FOREGROUND_REMOVE)
@@ -110,9 +113,10 @@ class LocationService : Service() {
                         }
                     }
                 } else {
-                    startForegroundNotification()
-                    startLocationUpdates()
-                    startStayTick()
+                    if (startForegroundNotification()) {
+                        startLocationUpdates()
+                        startStayTick()
+                    }
                 }
             }
         }
@@ -140,7 +144,7 @@ class LocationService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun startForegroundNotification() {
+    private fun startForegroundNotification(): Boolean {
         createNotificationChannel()
 
         val notificationIntent = Intent(this, MainActivity::class.java).apply {
@@ -162,12 +166,24 @@ class LocationService : Service() {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
 
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-        )
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            )
+            return true
+        } catch (e: SecurityException) {
+            stopSelf()
+            return false
+        } catch (e: Exception) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
+                stopSelf()
+                return false
+            }
+            throw e
+        }
     }
 
     private fun createNotificationChannel() {

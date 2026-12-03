@@ -61,6 +61,7 @@ class LogFragment : Fragment() {
             LocationService.start(requireContext())
         } else {
             showLocationDeniedSnackbar()
+            renderMapAndPills(LogSession.recording.value)
         }
     }
 
@@ -241,7 +242,20 @@ class LogFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) {
+            renderMapAndPills(LogSession.recording.value)
+        }
+    }
+
     private fun updatePills(isRecording: Boolean) {
+        val hasLocationPermission = ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
         if (isRecording) {
             binding.pillStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.navy))
             binding.pillStatusText.text = "Logging"
@@ -254,7 +268,7 @@ class LogFragment : Fragment() {
             binding.pillFeed.visibility = View.VISIBLE
         } else {
             binding.pillStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white))
-            binding.pillStatusText.text = "GPS ready"
+            binding.pillStatusText.text = if (hasLocationPermission) "GPS ready" else "GPS off"
             binding.pillStatusText.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy))
             val dotDrawable = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -286,7 +300,7 @@ class LogFragment : Fragment() {
     }
 
     private fun showLocationDeniedSnackbar() {
-        Snackbar.make(binding.root, "logit needs your location to record a Log.", Snackbar.LENGTH_SHORT)
+        Snackbar.make(binding.root, "Location is off. Allow it to start a log.", Snackbar.LENGTH_SHORT)
             .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
             .setTextColor(Color.WHITE)
             .show()

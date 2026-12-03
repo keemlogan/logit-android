@@ -28,8 +28,21 @@ service cloud.firestore {
                   || isAuthor(resource.data.authorId)
                   || (isSignedIn() && resource.data.visibility == 'FOLLOWERS' && follows(request.auth.uid, resource.data.authorId))
                   || (isSignedIn() && resource.data.visibility == 'FRIENDS' && follows(request.auth.uid, resource.data.authorId) && follows(resource.data.authorId, request.auth.uid));
-      allow create: if isAuthor(request.resource.data.authorId);
-      allow update: if isAuthor(resource.data.authorId) && request.resource.data.authorId == resource.data.authorId;
+      allow create: if isAuthor(request.resource.data.authorId)
+                  && request.resource.data.get('saveCount', 0) == 0
+                  && request.resource.data.visibility in ['PUBLIC', 'FOLLOWERS', 'FRIENDS', 'ONLY_ME'];
+      allow update: if (isAuthor(resource.data.authorId) && request.resource.data.authorId == resource.data.authorId)
+                  || (isSignedIn()
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saveCount'])
+                      && (
+                        (request.resource.data.saveCount == resource.data.get('saveCount', 0) + 1
+                         && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId))
+                         && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId)))
+                        ||
+                        (request.resource.data.saveCount == resource.data.get('saveCount', 0) - 1
+                         && exists(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId))
+                         && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId)))
+                      ));
       allow delete: if isAuthor(resource.data.authorId);
     }
 
@@ -42,6 +55,10 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isSignedIn();
       allow write: if isUser(userId);
+
+      match /saved/{logId} {
+        allow read, write: if isUser(userId);
+      }
     }
   }
 }

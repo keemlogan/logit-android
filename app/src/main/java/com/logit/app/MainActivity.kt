@@ -131,6 +131,9 @@ class MainActivity : AppCompatActivity() {
                         } else {
                             if (restored) {
                                 selectTab(R.id.tabLog)
+                            } else if (LogSession.finished != null) {
+                                selectTab(R.id.tabLog)
+                                push(PublishFragment())
                             } else {
                                 selectTab(R.id.tabExplore)
                             }

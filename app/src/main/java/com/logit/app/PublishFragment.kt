@@ -1,7 +1,6 @@
 package com.logit.app
 
 import android.graphics.Color
-import android.util.Log
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,26 +9,19 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
-import android.net.Uri
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.storage.FirebaseStorage
-import com.logit.app.data.Repositories
-import com.logit.app.util.PhotoCompressor
-import kotlinx.coroutines.tasks.await
-import com.logit.app.data.model.LogEntry
 import com.logit.app.data.model.Visibility
-import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentPublishBinding
 import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.log.LogSession
 import com.logit.app.util.Format
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -38,8 +30,8 @@ class PublishFragment : Fragment() {
     private var _binding: FragmentPublishBinding? = null
     private val binding get() = _binding!!
 
+    private val viewModel: PublishViewModel by viewModels()
     private var selectedVisibility = Visibility.FOLLOWERS
-    private val repository get() = Repositories.logs
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -106,6 +98,75 @@ class PublishFragment : Fragment() {
         }
 
         updateSpotsUI()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { state ->
+                    val binding = _binding ?: return@collect
+                    when (state) {
+                        is PublishUiState.Idle -> {
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnPublish.isEnabled = true
+                            binding.btnPublishTop.isEnabled = true
+                            binding.btnPublish.text = "Publish log"
+                        }
+                        is PublishUiState.Uploading -> {
+                            binding.progressBar.visibility = View.VISIBLE
+                            binding.btnPublish.isEnabled = false
+                            binding.btnPublishTop.isEnabled = false
+                            if (state.total > 0 && state.done in 1..state.total) {
+                                binding.btnPublish.text = "Uploading ${state.done}/${state.total}…"
+                            } else {
+                                binding.btnPublish.text = "Publish log"
+                            }
+                        }
+                        is PublishUiState.Done -> {
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnPublish.isEnabled = true
+                            binding.btnPublishTop.isEnabled = true
+                            binding.btnPublish.text = "Publish log"
+
+                            (requireActivity() as? MainActivity)?.reloadFeed()
+
+                            val fm = requireActivity().supportFragmentManager
+                            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                            (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
+
+                            val visibilityName = when (selectedVisibility) {
+                                Visibility.FRIENDS -> "Friends"
+                                Visibility.FOLLOWERS -> "Followers"
+                                Visibility.PUBLIC -> "Public"
+                                Visibility.ONLY_ME -> "Only me"
+                            }
+
+                            Snackbar.make(
+                                requireActivity().findViewById(android.R.id.content),
+                                "Log posted · Visible to: $visibilityName",
+                                Snackbar.LENGTH_LONG
+                            )
+                                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                                .setTextColor(Color.WHITE)
+                                .show()
+
+                            viewModel.resetState()
+                        }
+                        is PublishUiState.Error -> {
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnPublish.isEnabled = true
+                            binding.btnPublishTop.isEnabled = true
+                            binding.btnPublish.text = "Publish log"
+
+                            Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
+                                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                                .setTextColor(Color.WHITE)
+                                .show()
+
+                            viewModel.resetState()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -115,6 +176,7 @@ class PublishFragment : Fragment() {
 
     private fun updateSpotsUI() {
         val recording = LogSession.finished ?: return
+        val binding = _binding ?: return
         binding.spotsContainer.removeAllViews()
 
         binding.statDistance.value.text = Format.distance(recording.distanceMeters)
@@ -175,7 +237,6 @@ class PublishFragment : Fragment() {
             return
         }
 
-        val recording = LogSession.finished ?: return
         val caption = binding.etCaption.text.toString().trim()
 
         val tags = mutableListOf<String>()
@@ -186,115 +247,11 @@ class PublishFragment : Fragment() {
             }
         }
 
-        _binding?.progressBar?.visibility = View.VISIBLE
-        binding.btnPublish.isEnabled = false
-        binding.btnPublishTop.isEnabled = false
-
-        lifecycleScope.launch {
-            try {
-                val firstPoint = recording.points.firstOrNull()
-                val countryCode = if (firstPoint != null) {
-                    withContext(Dispatchers.IO) {
-                        try {
-                            val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
-                            val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
-                            addresses?.firstOrNull()?.countryCode ?: "KR"
-                        } catch (_: Exception) {
-                            "KR"
-                        }
-                    }
-                } else {
-                    "KR"
-                }
-
-                val logId = "log_${System.currentTimeMillis()}"
-                val uid = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
-
-                val localPhotoSpots = recording.spots.filter { spot ->
-                    val uri = spot.photoUrl?.let { runCatching { Uri.parse(it) }.getOrNull() }
-                    uri != null && (uri.scheme == "content" || uri.scheme == "file")
-                }
-                val totalPhotos = localPhotoSpots.size
-                var currentPhotoIndex = 0
-
-                val updatedSpots = recording.spots.map { spot ->
-                    val uri = spot.photoUrl?.let { runCatching { Uri.parse(it) }.getOrNull() }
-                    if (uri != null && (uri.scheme == "content" || uri.scheme == "file")) {
-                        currentPhotoIndex++
-                        val progressText = "Uploading $currentPhotoIndex/$totalPhotos…"
-                        withContext(Dispatchers.Main) {
-                            binding.btnPublish.text = progressText
-                        }
-                        val compressedBytes = PhotoCompressor.compress(requireContext(), uri)
-                        val storageRef = FirebaseStorage.getInstance().reference.child("photos/$uid/$logId/${spot.id}.jpg")
-                        storageRef.putBytes(compressedBytes).await()
-                        val downloadUrl = storageRef.downloadUrl.await().toString()
-                        spot.copy(photoUrl = downloadUrl)
-                    } else {
-                        spot
-                    }
-                }
-
-                val logEntry = LogEntry(
-                    id = logId,
-                    authorId = uid,
-                    authorName = SampleUsers.ME.displayName,
-                    title = title,
-                    caption = caption,
-                    tags = tags,
-                    countryCode = countryCode,
-                    route = recording.points,
-                    spots = updatedSpots,
-                    startedAt = recording.startedAt,
-                    endedAt = recording.finishedAt,
-                    distanceMeters = recording.distanceMeters,
-                    visibility = selectedVisibility,
-                    saveCount = 0,
-                    createdAt = System.currentTimeMillis()
-                )
-
-                repository.publish(logEntry)
-                (requireActivity() as? MainActivity)?.reloadFeed()
-                _binding?.progressBar?.visibility = View.GONE
-                binding.btnPublish.isEnabled = true
-                binding.btnPublishTop.isEnabled = true
-                binding.btnPublish.text = "Publish log"
-                LogSession.finished = null
-
-                val fm = requireActivity().supportFragmentManager
-                fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-
-                (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
-
-                val visibilityName = when (selectedVisibility) {
-                    Visibility.FRIENDS -> "Friends"
-                    Visibility.FOLLOWERS -> "Followers"
-                    Visibility.PUBLIC -> "Public"
-                    Visibility.ONLY_ME -> "Only me"
-                }
-
-                Snackbar.make(requireActivity().findViewById(android.R.id.content), "Log posted · Visible to: $visibilityName", Snackbar.LENGTH_LONG)
-                    .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
-                    .setTextColor(Color.WHITE)
-                    .show()
-            } catch (e: Exception) {
-                Log.e("PublishFragment", "Publish failed", e)
-                _binding?.progressBar?.visibility = View.GONE
-                binding.btnPublish.isEnabled = true
-                binding.btnPublishTop.isEnabled = true
-                binding.btnPublish.text = "Publish log"
-                _binding?.root?.let { view ->
-                    Snackbar.make(view, "Photo upload failed. Try again.", Snackbar.LENGTH_LONG)
-                        .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
-                        .setTextColor(Color.WHITE)
-                        .show()
-                }
-            }
-        }
+        viewModel.publishLog(title, caption, tags, selectedVisibility)
     }
 
     private fun discardLog() {
-        LogSession.finished = null
+        LogSession.clearFinished(requireContext())
         val fm = requireActivity().supportFragmentManager
         fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         (requireActivity() as? MainActivity)?.selectTab(R.id.tabLog)

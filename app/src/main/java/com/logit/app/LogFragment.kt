@@ -35,6 +35,7 @@ import com.logit.app.log.LogSession
 import com.logit.app.log.Recording
 import com.logit.app.ui.common.MapStyle
 import com.logit.app.util.Format
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -93,11 +94,13 @@ class LogFragment : Fragment() {
         }
 
         binding.btnFinish.setOnClickListener {
-            val recording = LogSession.recording.value
-            lastRecordedPoint = recording?.points?.lastOrNull() ?: lastRecordedPoint
-            LocationService.stop(requireContext())
-            LogSession.stop()
-            (requireActivity() as? MainActivity)?.push(PublishFragment())
+            binding.btnFinish.isEnabled = false
+            val stoppedRecording = LogSession.stop(requireContext())
+            if (stoppedRecording != null) {
+                lastRecordedPoint = stoppedRecording.points.lastOrNull() ?: lastRecordedPoint
+                LocationService.stop(requireContext())
+                (requireActivity() as? MainActivity)?.push(PublishFragment())
+            }
         }
 
         binding.pillFeed.setOnClickListener {
@@ -118,6 +121,7 @@ class LogFragment : Fragment() {
                     if (recording != null) {
                         binding.idlePanel.visibility = View.GONE
                         binding.recordingPanel.visibility = View.VISIBLE
+                        binding.btnFinish.isEnabled = true
                         startTimer(recording.startedAt)
                         updateMetrics(recording.startedAt, recording.distanceMeters, recording.spots.size)
                     } else {
@@ -237,7 +241,8 @@ class LogFragment : Fragment() {
                 drawable.draw(canvas)
                 bitmap
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
             return null
         }
     }

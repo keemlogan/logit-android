@@ -1,6 +1,7 @@
 package com.logit.app.log
 
 import android.content.Context
+import android.util.Log
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.data.model.Spot
 import com.logit.app.data.model.SpotType
@@ -10,6 +11,7 @@ import com.logit.app.log.db.RunningLogEntity
 import com.logit.app.log.db.RunningPointEntity
 import com.logit.app.log.db.RunningSpotEntity
 import com.logit.app.util.distanceMeters
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,6 +19,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 
 data class Recording(
     val startedAt: Long,
@@ -27,6 +32,8 @@ data class Recording(
 )
 
 object LogSession {
+    private const val FINISHED_LOG_FILENAME = "finished_log.json"
+
     private val _recording = MutableStateFlow<Recording?>(null)
     val recording: StateFlow<Recording?> = _recording.asStateFlow()
 
@@ -36,11 +43,28 @@ object LogSession {
         get() = _recording.value != null
 
     private var dao: RunningLogDao? = null
+    private var appContext: Context? = null
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
     fun init(context: Context) {
+        appContext = context.applicationContext
         if (dao == null) {
             dao = LogDatabase.getInstance(context).runningLogDao()
+        }
+        if (finished == null) {
+            val file = File(context.filesDir, FINISHED_LOG_FILENAME)
+            if (file.exists()) {
+                try {
+                    val jsonStr = file.readText()
+                    val rec = jsonToRecording(jsonStr)
+                    if (rec != null) {
+                        finished = rec
+                    }
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.e("LogSession", "Error restoring finished log", e)
+                }
+            }
         }
     }
 
@@ -54,7 +78,12 @@ object LogSession {
                 time = s.time,
                 photoUrl = s.photoUri,
                 type = s.type?.let { typeStr ->
-                    try { SpotType.valueOf(typeStr) } catch (e: Exception) { null }
+                    try {
+                        SpotType.valueOf(typeStr)
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        null
+                    }
                 },
                 note = s.note
             )
@@ -68,6 +97,7 @@ object LogSession {
     }
 
     suspend fun restoreIfNeeded(context: Context): Boolean {
+        init(context)
         val d = dao ?: LogDatabase.getInstance(context).runningLogDao().also { dao = it }
         val running = d.getRunning()
         if (running != null) {
@@ -79,8 +109,9 @@ object LogSession {
         return false
     }
 
-    fun start() {
-        finished = null
+    fun start(context: Context? = null) {
+        val ctx = context?.applicationContext ?: appContext
+        clearFinished(ctx)
         val newRec = Recording(
             startedAt = System.currentTimeMillis(),
             points = emptyList(),
@@ -155,17 +186,144 @@ object LogSession {
                     spots = finishedRec.spots + spot
                 )
                 finished = updatedFinished
+                appContext?.let { ctx ->
+                    saveFinishedToFile(ctx, updatedFinished)
+                }
             }
         }
     }
 
-    fun stop(): Recording? {
-        val rec = _recording.value?.copy(finishedAt = System.currentTimeMillis())
+    fun stop(context: Context? = null): Recording? {
+        val current = _recording.value ?: return null
+        val rec = current.copy(finishedAt = System.currentTimeMillis())
         finished = rec
         _recording.value = null
         ioScope.launch {
             dao?.clearAll()
         }
+        val ctx = context?.applicationContext ?: appContext
+        if (ctx != null) {
+            saveFinishedToFile(ctx, rec)
+        }
         return rec
+    }
+
+    fun clearFinished(context: Context? = null) {
+        finished = null
+        val ctx = context?.applicationContext ?: appContext
+        if (ctx != null) {
+            try {
+                val file = File(ctx.filesDir, FINISHED_LOG_FILENAME)
+                if (file.exists()) {
+                    file.delete()
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e("LogSession", "Error deleting finished log", e)
+            }
+        }
+    }
+
+    private fun saveFinishedToFile(context: Context, rec: Recording) {
+        try {
+            val file = File(context.filesDir, FINISHED_LOG_FILENAME)
+            val json = recordingToJson(rec)
+            file.writeText(json)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e("LogSession", "Error saving finished log", e)
+        }
+    }
+
+    private fun recordingToJson(rec: Recording): String {
+        val obj = JSONObject()
+        obj.put("startedAt", rec.startedAt)
+        obj.put("finishedAt", rec.finishedAt)
+        obj.put("distanceMeters", rec.distanceMeters)
+
+        val pointsArr = JSONArray()
+        for (pt in rec.points) {
+            val ptObj = JSONObject()
+            ptObj.put("lat", pt.lat)
+            ptObj.put("lng", pt.lng)
+            pointsArr.put(ptObj)
+        }
+        obj.put("points", pointsArr)
+
+        val spotsArr = JSONArray()
+        for (sp in rec.spots) {
+            val spObj = JSONObject()
+            spObj.put("id", sp.id)
+            spObj.put("title", sp.title)
+            val locObj = JSONObject()
+            locObj.put("lat", sp.location.lat)
+            locObj.put("lng", sp.location.lng)
+            spObj.put("location", locObj)
+            spObj.put("time", sp.time)
+            if (sp.photoUrl != null) spObj.put("photoUrl", sp.photoUrl)
+            if (sp.type != null) spObj.put("type", sp.type.name)
+            if (sp.note != null) spObj.put("note", sp.note)
+            spotsArr.put(spObj)
+        }
+        obj.put("spots", spotsArr)
+
+        return obj.toString()
+    }
+
+    private fun jsonToRecording(jsonStr: String): Recording? {
+        return try {
+            val obj = JSONObject(jsonStr)
+            val startedAt = obj.getLong("startedAt")
+            val finishedAt = obj.optLong("finishedAt", System.currentTimeMillis())
+            val distanceMeters = obj.getDouble("distanceMeters")
+
+            val pointsArr = obj.getJSONArray("points")
+            val points = ArrayList<GeoPoint>(pointsArr.length())
+            for (i in 0 until pointsArr.length()) {
+                val ptObj = pointsArr.getJSONObject(i)
+                points.add(GeoPoint(ptObj.getDouble("lat"), ptObj.getDouble("lng")))
+            }
+
+            val spotsArr = obj.getJSONArray("spots")
+            val spots = ArrayList<Spot>(spotsArr.length())
+            for (i in 0 until spotsArr.length()) {
+                val spObj = spotsArr.getJSONObject(i)
+                val locObj = spObj.getJSONObject("location")
+                val photoUrl = if (spObj.has("photoUrl") && !spObj.isNull("photoUrl")) spObj.getString("photoUrl") else null
+                val typeStr = if (spObj.has("type") && !spObj.isNull("type")) spObj.getString("type") else null
+                val spotType = typeStr?.let {
+                    try {
+                        SpotType.valueOf(it)
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        null
+                    }
+                }
+                val note = if (spObj.has("note") && !spObj.isNull("note")) spObj.getString("note") else null
+
+                spots.add(
+                    Spot(
+                        id = spObj.getString("id"),
+                        title = spObj.getString("title"),
+                        location = GeoPoint(locObj.getDouble("lat"), locObj.getDouble("lng")),
+                        time = spObj.getLong("time"),
+                        photoUrl = photoUrl,
+                        type = spotType,
+                        note = note
+                    )
+                )
+            }
+
+            Recording(
+                startedAt = startedAt,
+                points = points,
+                distanceMeters = distanceMeters,
+                spots = spots,
+                finishedAt = finishedAt
+            )
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            null
+        }
     }
 }

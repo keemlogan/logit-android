@@ -1,6 +1,9 @@
 package com.logit.app
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -8,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -52,6 +56,20 @@ class HistoryFragment : Fragment() {
     private var isTitleManuallyEdited = false
     private var lastDayText = "Yesterday"
 
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+        if (fineGranted || coarseGranted) {
+            LocationHistoryPreferences.setEnabled(requireContext(), true)
+            binding.switchHistory.isChecked = true
+        } else {
+            binding.switchHistory.isChecked = false
+            showLocationOffSnackbar()
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -76,7 +94,21 @@ class HistoryFragment : Fragment() {
         val isEnabled = LocationHistoryPreferences.isEnabled(requireContext())
         binding.switchHistory.isChecked = isEnabled
         binding.switchHistory.setOnCheckedChangeListener { _, isChecked ->
-            LocationHistoryPreferences.setEnabled(requireContext(), isChecked)
+            if (isChecked) {
+                val hasLocationPermission = ContextCompat.checkSelfPermission(
+                    requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                    requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (hasLocationPermission) {
+                    LocationHistoryPreferences.setEnabled(requireContext(), true)
+                } else {
+                    requestLocationPermission()
+                }
+            } else {
+                LocationHistoryPreferences.setEnabled(requireContext(), false)
+            }
         }
 
         setupDayChips()
@@ -366,6 +398,24 @@ class HistoryFragment : Fragment() {
                 .setTextColor(Color.WHITE)
                 .show()
         }
+    }
+
+    private fun requestLocationPermission() {
+        val permissions = mutableListOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        permissionLauncher.launch(permissions.toTypedArray())
+    }
+
+    private fun showLocationOffSnackbar() {
+        Snackbar.make(binding.root, "Location is off. Allow it in Settings to keep history.", Snackbar.LENGTH_SHORT)
+            .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+            .setTextColor(Color.WHITE)
+            .show()
     }
 
     override fun onDestroyView() {

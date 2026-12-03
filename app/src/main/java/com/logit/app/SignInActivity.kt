@@ -3,6 +3,7 @@ package com.logit.app
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
 import com.logit.app.data.firestore.FirestoreUsers
@@ -25,6 +26,13 @@ class SignInActivity : AppCompatActivity() {
 
     private fun setupUI() {
         updateModeUI()
+
+        binding.emailInput.doAfterTextChanged {
+            binding.emailTextInputLayout.error = null
+        }
+        binding.passwordInput.doAfterTextChanged {
+            binding.passwordTextInputLayout.error = null
+        }
 
         binding.btnToggleMode.setOnClickListener {
             isSignUpMode = !isSignUpMode
@@ -54,58 +62,55 @@ class SignInActivity : AppCompatActivity() {
             binding.btnSubmit.isEnabled = false
 
             val auth = FirebaseAuth.getInstance()
+            val handleComplete = { task: com.google.android.gms.tasks.Task<*> ->
+                binding.btnSubmit.isEnabled = true
+                if (task.isSuccessful) {
+                    val user = auth.currentUser
+                    if (user != null) {
+                        SampleUsers.updateMe(user.uid, user.email)
+                        lifecycleScope.launch {
+                            try {
+                                val existing = FirestoreUsers.get(user.uid)
+                                if (existing == null) {
+                                    FirestoreUsers.save(SampleUsers.ME)
+                                } else {
+                                    SampleUsers.ME = SampleUsers.ME.copy(bio = existing.bio)
+                                }
+                            } catch (_: Exception) {}
+                        }
+                    }
+                    startActivity(Intent(this, MainActivity::class.java))
+                    finish()
+                } else {
+                    val exception = task.exception
+                    val errorMsg = when (exception) {
+                        is com.google.firebase.auth.FirebaseAuthUserCollisionException -> "That email is already used."
+                        is com.google.firebase.auth.FirebaseAuthWeakPasswordException -> "Password must be at least 6 characters."
+                        is com.google.firebase.FirebaseNetworkException -> "Check your connection."
+                        else -> {
+                            val msg = exception?.localizedMessage?.lowercase() ?: ""
+                            when {
+                                msg.contains("network") || msg.contains("connect") || msg.contains("internet") -> "Check your connection."
+                                msg.contains("already in use") || msg.contains("collision") -> "That email is already used."
+                                msg.contains("password") && (msg.contains("weak") || msg.contains("short") || msg.contains("6")) -> "Password must be at least 6 characters."
+                                else -> "Wrong email or password."
+                            }
+                        }
+                    }
+                    if (errorMsg == "Password must be at least 6 characters.") {
+                        binding.passwordTextInputLayout.error = errorMsg
+                    } else {
+                        binding.emailTextInputLayout.error = errorMsg
+                    }
+                }
+            }
+
             if (isSignUpMode) {
                 auth.createUserWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(this) { task ->
-                        if (task.isSuccessful) {
-                            val user = auth.currentUser
-                            if (user != null) {
-                                SampleUsers.updateMe(user.uid, user.email)
-                                lifecycleScope.launch {
-                                    try {
-                                        val existing = FirestoreUsers.get(user.uid)
-                                        if (existing == null) {
-                                            FirestoreUsers.save(SampleUsers.ME)
-                                        } else {
-                                            SampleUsers.ME = SampleUsers.ME.copy(bio = existing.bio)
-                                        }
-                                    } catch (_: Exception) {}
-                                }
-                            }
-                            startActivity(Intent(this, MainActivity::class.java))
-                            finish()
-                        } else {
-                            binding.btnSubmit.isEnabled = true
-                            val errorMsg = task.exception?.localizedMessage ?: "Sign up failed"
-                            binding.emailTextInputLayout.error = errorMsg
-                        }
-                    }
+                    .addOnCompleteListener(this, handleComplete)
             } else {
                 auth.signInWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(this) { task ->
-                        if (task.isSuccessful) {
-                            val user = auth.currentUser
-                            if (user != null) {
-                                SampleUsers.updateMe(user.uid, user.email)
-                                lifecycleScope.launch {
-                                    try {
-                                        val existing = FirestoreUsers.get(user.uid)
-                                        if (existing == null) {
-                                            FirestoreUsers.save(SampleUsers.ME)
-                                        } else {
-                                            SampleUsers.ME = SampleUsers.ME.copy(bio = existing.bio)
-                                        }
-                                    } catch (_: Exception) {}
-                                }
-                            }
-                            startActivity(Intent(this, MainActivity::class.java))
-                            finish()
-                        } else {
-                            binding.btnSubmit.isEnabled = true
-                            val errorMsg = task.exception?.localizedMessage ?: "Sign in failed"
-                            binding.emailTextInputLayout.error = errorMsg
-                        }
-                    }
+                    .addOnCompleteListener(this, handleComplete)
             }
         }
     }

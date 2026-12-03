@@ -126,11 +126,16 @@ class FeedFragment : Fragment() {
                 val feedLogs = repository.feedLogs(SampleUsers.ME.id)
                 if (_binding == null) return@launch
                 _binding?.progressBar?.visibility = View.GONE
+                val isEmpty = feedLogs.isEmpty()
+                binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+                binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE
                 adapter.submitList(feedLogs)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 _binding?.progressBar?.visibility = View.GONE
                 if (_binding == null) return@launch
+                binding.empty.visibility = View.GONE
+                binding.list.visibility = View.GONE
                 adapter.submitList(emptyList())
                 if (!isHidden) {
                     _binding?.root?.let { view ->

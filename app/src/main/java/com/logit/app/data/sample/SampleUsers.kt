@@ -7,7 +7,7 @@ object SampleUsers {
         id = "me",
         username = "you",
         displayName = "You",
-        bio = "Exploring the world, one log at a time."
+        bio = ""
     )
 
     fun updateMe(uid: String, email: String?) {
@@ -28,7 +28,7 @@ object SampleUsers {
             id = "me",
             username = "you",
             displayName = "You",
-            bio = "Exploring the world, one log at a time."
+            bio = ""
         )
         SampleFollows.remapUserId(oldId, "me")
     }

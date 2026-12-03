@@ -344,7 +344,8 @@
                     app:cardElevation="0dp"
                     app:strokeWidth="0dp"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:contentDescription="Take a photo">
 
                     <ImageView
                         android:layout_width="22dp"
@@ -365,7 +366,8 @@
                     app:cardElevation="0dp"
                     app:strokeWidth="0dp"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:contentDescription="Choose from gallery">
 
                     <ImageView
                         android:layout_width="22dp"
@@ -406,7 +408,8 @@
                     app:cardElevation="0dp"
                     app:strokeWidth="0dp"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:contentDescription="No photo">
 
                     <TextView
                         android:layout_width="wrap_content"

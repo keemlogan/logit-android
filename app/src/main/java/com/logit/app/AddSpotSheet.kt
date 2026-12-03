@@ -40,16 +40,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
 
     private var googleMap: GoogleMap? = null
     private var marker: Marker? = null
-    private var currentGeoPoint: GeoPoint = run {
-        val args = arguments
-        if (args != null && args.containsKey("lat") && args.containsKey("lng")) {
-            GeoPoint(args.getDouble("lat"), args.getDouble("lng"))
-        } else {
-            LogSession.recording.value?.points?.lastOrNull()
-                ?: LogSession.finished?.points?.lastOrNull()
-                ?: GeoPoint(37.6254, 127.0731)
-        }
-    }
+    private lateinit var currentGeoPoint: GeoPoint
 
     private var photoUri: Uri? = null
     private var pendingCameraUri: Uri? = null
@@ -65,6 +56,24 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         if (success && pendingCameraUri != null) {
             photoUri = pendingCameraUri
             updatePhotoUI()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        currentGeoPoint = when {
+            savedInstanceState != null && savedInstanceState.containsKey("current_lat") && savedInstanceState.containsKey("current_lng") -> {
+                GeoPoint(savedInstanceState.getDouble("current_lat"), savedInstanceState.getDouble("current_lng"))
+            }
+            arguments != null && arguments?.containsKey("lat") == true && arguments?.containsKey("lng") == true -> {
+                val args = requireArguments()
+                GeoPoint(args.getDouble("lat"), args.getDouble("lng"))
+            }
+            else -> {
+                LogSession.recording.value?.points?.lastOrNull()
+                    ?: LogSession.finished?.points?.lastOrNull()
+                    ?: GeoPoint(37.6254, 127.0731)
+            }
         }
     }
 
@@ -195,10 +204,25 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         loadSuggestions()
     }
 
+    override fun onStart() {
+        super.onStart()
+        binding.mapView.onStart()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putParcelable("photo_uri", photoUri)
         outState.putParcelable("pending_camera_uri", pendingCameraUri)
+        outState.putDouble("current_lat", currentGeoPoint.lat)
+        outState.putDouble("current_lng", currentGeoPoint.lng)
+        if (_binding != null) {
+            binding.mapView.onSaveInstanceState(outState)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        binding.mapView.onStop()
     }
 
     private fun updatePhotoUI() {

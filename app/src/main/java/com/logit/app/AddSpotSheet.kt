@@ -47,7 +47,18 @@ class AddSpotSheet : BottomSheetDialogFragment() {
 
     private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
-            photoUri = uri
+            try {
+                val photosDir = File(requireContext().filesDir, "photos").apply { mkdirs() }
+                val photoFile = File(photosDir, "spot_${System.currentTimeMillis()}.jpg")
+                requireContext().contentResolver.openInputStream(uri)?.use { input ->
+                    photoFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                photoUri = Uri.fromFile(photoFile)
+            } catch (_: Exception) {
+                photoUri = uri
+            }
             updatePhotoUI()
         }
     }

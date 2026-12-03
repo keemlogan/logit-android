@@ -23,6 +23,7 @@ import com.logit.app.databinding.FragmentExploreBinding
 import com.logit.app.util.ShareLinks
 import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -32,6 +33,7 @@ class ExploreFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var snackbar: Snackbar? = null
+    private var loadJob: Job? = null
 
     private val repository get() = Repositories.logs
     private var allLogs: List<LogEntry> = emptyList()
@@ -166,10 +168,11 @@ class ExploreFragment : Fragment() {
     }
 
     private fun loadLogs(countryCode: String) {
+        loadJob?.cancel()
         snackbar?.dismiss()
         snackbar = null
         _binding?.progressBar?.visibility = View.VISIBLE
-        viewLifecycleOwner.lifecycleScope.launch {
+        loadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 allLogs = repository.publicLogs(countryCode)
                 if (_binding == null) return@launch
@@ -272,6 +275,8 @@ class ExploreFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        loadJob?.cancel()
+        loadJob = null
         snackbar?.dismiss()
         snackbar = null
         _binding = null

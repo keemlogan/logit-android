@@ -132,16 +132,21 @@ class PublishFragment : Fragment() {
                             fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
                             (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
 
-                            val visibilityName = when (selectedVisibility) {
-                                Visibility.FRIENDS -> "Friends"
-                                Visibility.FOLLOWERS -> "Followers"
-                                Visibility.PUBLIC -> "Public"
-                                Visibility.ONLY_ME -> "Only me"
+                            val message = if (state.queued) {
+                                "Saved. It will sync when you're back online."
+                            } else {
+                                val visibilityName = when (selectedVisibility) {
+                                    Visibility.FRIENDS -> "Friends"
+                                    Visibility.FOLLOWERS -> "Followers"
+                                    Visibility.PUBLIC -> "Public"
+                                    Visibility.ONLY_ME -> "Only me"
+                                }
+                                "Log posted · Visible to: $visibilityName"
                             }
 
                             Snackbar.make(
                                 requireActivity().findViewById(android.R.id.content),
-                                "Log posted · Visible to: $visibilityName",
+                                message,
                                 Snackbar.LENGTH_LONG
                             )
                                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))

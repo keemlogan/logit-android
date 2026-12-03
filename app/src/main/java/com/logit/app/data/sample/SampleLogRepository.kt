@@ -56,8 +56,9 @@ class SampleLogRepository : LogRepository {
         return SampleLogs.all.find { it.id == id }
     }
 
-    override suspend fun publish(log: LogEntry) {
+    override suspend fun publish(log: LogEntry): Boolean {
         SampleLogs.add(log)
+        return true
     }
 }
 

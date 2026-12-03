@@ -27,7 +27,7 @@ import java.util.Locale
 sealed class PublishUiState {
     object Idle : PublishUiState()
     data class Uploading(val done: Int, val total: Int) : PublishUiState()
-    object Done : PublishUiState()
+    data class Done(val queued: Boolean = false) : PublishUiState()
     data class Error(val message: String) : PublishUiState()
 }
 
@@ -122,9 +122,9 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                     createdAt = System.currentTimeMillis()
                 )
 
-                repository.publish(logEntry)
+                val confirmed = repository.publish(logEntry)
                 LogSession.clearFinished(context)
-                _state.value = PublishUiState.Done
+                _state.value = PublishUiState.Done(queued = !confirmed)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e("PublishViewModel", "Publish failed", e)

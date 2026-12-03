@@ -12,6 +12,7 @@ import com.logit.app.data.model.SpotType
 import com.logit.app.data.model.TransportMode
 import com.logit.app.data.model.Visibility
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
 class FirestoreLogRepository(
@@ -130,12 +131,16 @@ class FirestoreLogRepository(
         return snapshot.toLogEntry()
     }
 
-    override suspend fun publish(log: LogEntry) {
+    override suspend fun publish(log: LogEntry): Boolean {
         val map = logToMap(log)
-        db.collection("logs")
-            .document(log.id)
-            .set(map)
-            .await()
+        val result = withTimeoutOrNull(10_000) {
+            db.collection("logs")
+                .document(log.id)
+                .set(map)
+                .await()
+            true
+        }
+        return result != null
     }
 
     private fun logToMap(log: LogEntry): Map<String, Any?> {

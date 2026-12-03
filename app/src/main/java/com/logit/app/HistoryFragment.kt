@@ -32,6 +32,8 @@ import com.logit.app.log.LocationHistoryPreferences
 import com.logit.app.log.db.LogDatabase
 import com.logit.app.util.Format
 import com.logit.app.util.distanceMeters
+import android.widget.LinearLayout
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,6 +46,8 @@ class HistoryFragment : Fragment() {
 
     private var _binding: FragmentHistoryBinding? = null
     private val binding get() = _binding!!
+
+    private var progressBar: com.google.android.material.progressindicator.LinearProgressIndicator? = null
 
     private var startHour = 13
     private var startMinute = 0
@@ -80,6 +84,19 @@ class HistoryFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val pBar = com.google.android.material.progressindicator.LinearProgressIndicator(requireContext()).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            isIndeterminate = true
+            setIndicatorColor(ContextCompat.getColor(requireContext(), R.color.amber))
+            trackColor = ContextCompat.getColor(requireContext(), R.color.navy_soft)
+            visibility = View.GONE
+        }
+        binding.root.addView(pBar, 1)
+        progressBar = pBar
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -336,67 +353,97 @@ class HistoryFragment : Fragment() {
         val endTime = endCal.timeInMillis
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val points = withContext(Dispatchers.IO) {
-                val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
-                val allPoints = dao.getAllPoints()
-                HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
-            }
+            try {
+                binding.btnPostHistory.isEnabled = false
+                progressBar?.visibility = View.VISIBLE
 
-            if (points.size < 2) return@launch
-
-            var totalDist = 0.0
-            for (i in 1 until points.size) {
-                totalDist += distanceMeters(points[i - 1], points[i])
-            }
-
-            val firstPoint = points.firstOrNull()
-            val countryCode = if (firstPoint != null) {
-                withContext(Dispatchers.IO) {
-                    try {
-                        val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
-                        val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
-                        addresses?.firstOrNull()?.countryCode ?: "KR"
-                    } catch (_: Exception) {
-                        "KR"
-                    }
+                val points = withContext(Dispatchers.IO) {
+                    val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
+                    val allPoints = dao.getAllPoints()
+                    HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
                 }
-            } else {
-                "KR"
+
+                if (points.size < 2) {
+                    binding.btnPostHistory.isEnabled = true
+                    progressBar?.visibility = View.GONE
+                    return@launch
+                }
+
+                var totalDist = 0.0
+                for (i in 1 until points.size) {
+                    totalDist += distanceMeters(points[i - 1], points[i])
+                }
+
+                val firstPoint = points.firstOrNull()
+                val countryCode = if (firstPoint != null) {
+                    withContext(Dispatchers.IO) {
+                        try {
+                            val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
+                            val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
+                            addresses?.firstOrNull()?.countryCode ?: "KR"
+                        } catch (e: Exception) {
+                            if (e is CancellationException) throw e
+                            "KR"
+                        }
+                    }
+                } else {
+                    "KR"
+                }
+
+                val logId = "log_${System.currentTimeMillis()}"
+                val uid = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
+
+                val logEntry = LogEntry(
+                    id = logId,
+                    authorId = uid,
+                    authorName = SampleUsers.ME.displayName,
+                    title = title,
+                    caption = "",
+                    tags = emptyList(),
+                    countryCode = countryCode,
+                    route = points,
+                    spots = emptyList(),
+                    startedAt = startTime,
+                    endedAt = endTime,
+                    distanceMeters = totalDist,
+                    visibility = selectedVisibility,
+                    saveCount = 0,
+                    createdAt = System.currentTimeMillis()
+                )
+
+                val confirmed = repository.publish(logEntry)
+
+                if (_binding == null) return@launch
+
+                (requireActivity() as? MainActivity)?.reloadFeed()
+
+                val fm = requireActivity().supportFragmentManager
+                fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
+                (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
+
+                val message = if (confirmed) {
+                    "Log posted"
+                } else {
+                    "Saved. It will sync when you're back online."
+                }
+
+                Snackbar.make(requireActivity().findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG)
+                    .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                    .setTextColor(Color.WHITE)
+                    .show()
+
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (_binding != null) {
+                    binding.btnPostHistory.isEnabled = true
+                    progressBar?.visibility = View.GONE
+                    Snackbar.make(binding.root, "Couldn't post. Check your connection.", Snackbar.LENGTH_LONG)
+                        .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                        .setTextColor(Color.WHITE)
+                        .show()
+                }
             }
-
-            val logId = "log_${System.currentTimeMillis()}"
-            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
-
-            val logEntry = LogEntry(
-                id = logId,
-                authorId = uid,
-                authorName = SampleUsers.ME.displayName,
-                title = title,
-                caption = "",
-                tags = emptyList(),
-                countryCode = countryCode,
-                route = points,
-                spots = emptyList(),
-                startedAt = startTime,
-                endedAt = endTime,
-                distanceMeters = totalDist,
-                visibility = selectedVisibility,
-                saveCount = 0,
-                createdAt = System.currentTimeMillis()
-            )
-
-            repository.publish(logEntry)
-            (requireActivity() as? MainActivity)?.reloadFeed()
-
-            val fm = requireActivity().supportFragmentManager
-            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-
-            (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
-
-            Snackbar.make(requireActivity().findViewById(android.R.id.content), "Log posted", Snackbar.LENGTH_LONG)
-                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
-                .setTextColor(Color.WHITE)
-                .show()
         }
     }
 
@@ -420,6 +467,7 @@ class HistoryFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        progressBar = null
         _binding = null
     }
 }

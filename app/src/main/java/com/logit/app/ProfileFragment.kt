@@ -30,6 +30,7 @@ import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.lifecycle.lifecycleScope
 
 class ProfileFragment : Fragment() {
@@ -256,19 +257,33 @@ class ProfileFragment : Fragment() {
                     val clickListener = View.OnClickListener {
                         viewLifecycleOwner.lifecycleScope.launch {
                             try {
+                                binding.btnFollowPrimary.isEnabled = false
+                                binding.btnFollowOutlined.isEnabled = false
+                                var timedOut = false
                                 if (isSignedIn) {
                                     if (iFollow) {
-                                        FirestoreFollows.unfollow(currentUserId, userId)
+                                        val success = FirestoreFollows.unfollow(currentUserId, userId)
+                                        if (!success) timedOut = true
                                     } else {
-                                        FirestoreFollows.follow(currentUserId, userId)
+                                        val success = FirestoreFollows.follow(currentUserId, userId)
+                                        if (!success) timedOut = true
                                     }
                                 } else {
                                     SampleFollows.toggleFollow(userId)
                                 }
                                 if (_binding == null) return@launch
                                 loadProfileData()
+                                if (timedOut) {
+                                    val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                                    Snackbar.make(binding.root, "Saved. It will sync when you're back online.", Snackbar.LENGTH_LONG)
+                                        .setAnchorView(anchor)
+                                        .show()
+                                }
                             } catch (e: Exception) {
                                 if (e is CancellationException) throw e
+                            } finally {
+                                _binding?.btnFollowPrimary?.isEnabled = true
+                                _binding?.btnFollowOutlined?.isEnabled = true
                             }
                         }
                     }
@@ -370,14 +385,29 @@ class ProfileFragment : Fragment() {
                 val isSignedIn = FirebaseAuth.getInstance().currentUser != null
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
+                        var timedOut = false
                         if (isSignedIn) {
                             try {
-                                FirebaseFirestore.getInstance().collection("users").document(currentUserId)
-                                    .update("bio", newBio).await()
+                                val res = withTimeoutOrNull(10_000) {
+                                    FirebaseFirestore.getInstance().collection("users").document(currentUserId)
+                                        .update("bio", newBio).await()
+                                    true
+                                }
+                                if (res == null) {
+                                    timedOut = true
+                                }
                             } catch (e: Exception) {
                                 if (e is CancellationException) throw e
-                                val currentProfile = FirestoreUsers.get(currentUserId) ?: profile.copy(bio = newBio)
-                                FirestoreUsers.save(currentProfile.copy(bio = newBio))
+                                val currentProfile = withTimeoutOrNull(5_000) {
+                                    FirestoreUsers.get(currentUserId)
+                                } ?: profile.copy(bio = newBio)
+                                val res = withTimeoutOrNull(10_000) {
+                                    FirestoreUsers.save(currentProfile.copy(bio = newBio))
+                                    true
+                                }
+                                if (res == null) {
+                                    timedOut = true
+                                }
                             }
                         }
                         if (userId == SampleUsers.ME.id || currentUserId == SampleUsers.ME.id) {
@@ -386,6 +416,12 @@ class ProfileFragment : Fragment() {
                         if (_binding == null) return@launch
                         binding.tvBio.text = newBio
                         binding.tvBio.visibility = if (newBio.isEmpty()) View.GONE else View.VISIBLE
+                        if (timedOut) {
+                            val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                            Snackbar.make(binding.root, "Saved. It will sync when you're back online.", Snackbar.LENGTH_LONG)
+                                .setAnchorView(anchor)
+                                .show()
+                        }
                     } catch (e: Exception) {
                         if (e is CancellationException) throw e
                         if (_binding != null) {

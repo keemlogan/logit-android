@@ -56,7 +56,12 @@ class MainActivity : AppCompatActivity() {
         SampleUsers.updateMe(currentUser.uid, currentUser.email)
         lifecycleScope.launch {
             try {
-                FirestoreUsers.save(SampleUsers.ME)
+                val existing = FirestoreUsers.get(currentUser.uid)
+                if (existing == null) {
+                    FirestoreUsers.save(SampleUsers.ME)
+                } else {
+                    SampleUsers.ME = SampleUsers.ME.copy(bio = existing.bio)
+                }
             } catch (_: Exception) {}
         }
 

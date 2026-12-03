@@ -2,15 +2,22 @@ package com.logit.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.logit.app.data.Repositories
 import com.logit.app.data.firestore.FirestoreFollows
 import com.logit.app.data.firestore.FirestoreUsers
+import com.logit.app.data.model.UserProfile
 import com.logit.app.data.sample.SampleFollows
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentProfileBinding
@@ -20,6 +27,7 @@ import com.logit.app.ui.explore.ProfileTileAdapter
 import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import androidx.lifecycle.lifecycleScope
 
 class ProfileFragment : Fragment() {
@@ -173,10 +181,16 @@ class ProfileFragment : Fragment() {
                     binding.btnFollowOutlined.visibility = View.GONE
                     binding.btnSignOut.visibility = View.VISIBLE
                     binding.btnEditProfile.setOnClickListener {
-                        // No-op / Edit profile action
+                        showEditBioDialog(profile)
                     }
                     binding.btnShareProfile.setOnClickListener {
-                        // No-op / Share profile action
+                        val text = "Follow @${profile.username} on logit"
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            putExtra(Intent.EXTRA_TEXT, text)
+                            type = "text/plain"
+                        }
+                        val chooserIntent = Intent.createChooser(sendIntent, getString(R.string.share_profile))
+                        requireContext().startActivity(chooserIntent)
                     }
                     binding.btnSignOut.setOnClickListener {
                         FirebaseAuth.getInstance().signOut()
@@ -273,6 +287,65 @@ class ProfileFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun showEditBioDialog(profile: UserProfile) {
+        val context = requireContext()
+        val editText = EditText(context).apply {
+            setText(profile.bio)
+            filters = arrayOf(InputFilter.LengthFilter(80))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            setSelection(text.length)
+        }
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val container = FrameLayout(context).apply {
+            setPadding(pad, pad / 2, pad, 0)
+            addView(editText, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+        }
+
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.edit_profile)
+            .setView(container)
+            .setNegativeButton(android.R.string.cancel) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setPositiveButton(R.string.save) { dialog, _ ->
+                val newBio = editText.text.toString().trim()
+                dialog.dismiss()
+                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: userId
+                val isSignedIn = FirebaseAuth.getInstance().currentUser != null
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        if (isSignedIn) {
+                            try {
+                                FirebaseFirestore.getInstance().collection("users").document(currentUserId)
+                                    .update("bio", newBio).await()
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
+                                val currentProfile = FirestoreUsers.get(currentUserId) ?: profile.copy(bio = newBio)
+                                FirestoreUsers.save(currentProfile.copy(bio = newBio))
+                            }
+                        }
+                        if (userId == SampleUsers.ME.id || currentUserId == SampleUsers.ME.id) {
+                            SampleUsers.ME = SampleUsers.ME.copy(bio = newBio)
+                        }
+                        if (_binding == null) return@launch
+                        binding.tvBio.text = newBio
+                        binding.tvBio.visibility = if (newBio.isEmpty()) View.GONE else View.VISIBLE
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        if (_binding != null) {
+                            showLoadErrorSnackbar(binding.root) {
+                                showEditBioDialog(profile)
+                            }
+                        }
+                    }
+                }
+            }
+            .show()
     }
 
     companion object {

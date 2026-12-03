@@ -10,7 +10,10 @@ import com.logit.app.log.db.RunningLogDao
 import com.logit.app.log.db.RunningLogEntity
 import com.logit.app.log.db.RunningPointEntity
 import com.logit.app.log.db.RunningSpotEntity
+import com.logit.app.util.FilterResult
+import com.logit.app.util.LocationFix
 import com.logit.app.util.distanceMeters
+import com.logit.app.util.filterLocation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,8 +46,10 @@ object LogSession {
         get() = _recording.value != null
 
     private var dao: RunningLogDao? = null
+    private var lastKeptPoint: LocationFix? = null
     private var appContext: Context? = null
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+
 
     fun init(context: Context) {
         appContext = context.applicationContext
@@ -70,6 +75,7 @@ object LogSession {
 
     fun restore(running: RunningLogEntity, points: List<RunningPointEntity>, spots: List<RunningSpotEntity>) {
         val geoPoints = points.map { GeoPoint(it.lat, it.lng) }
+        lastKeptPoint = points.lastOrNull()?.let { LocationFix(it.lat, it.lng, 0f, it.time) }
         val spotList = spots.map { s ->
             Spot(
                 id = s.id,
@@ -112,6 +118,7 @@ object LogSession {
     fun start(context: Context? = null) {
         val ctx = context?.applicationContext ?: appContext
         clearFinished(ctx)
+        lastKeptPoint = null
         val newRec = Recording(
             startedAt = System.currentTimeMillis(),
             points = emptyList(),
@@ -122,42 +129,52 @@ object LogSession {
         ioScope.launch {
             dao?.insert(
                 RunningLogEntity(id = 1L, startedAt = newRec.startedAt, distanceMeters = 0.0),
-                emptyList(),
-                emptyList()
+                emptyList<RunningPointEntity>(),
+                emptyList<RunningSpotEntity>()
             )
         }
     }
 
-    fun addPoint(point: GeoPoint) {
-        val current = _recording.value ?: return
-        val newPoints = current.points + point
-        val distanceDelta = if (current.points.isNotEmpty()) {
-            distanceMeters(current.points.last(), point)
-        } else {
-            0.0
-        }
-        val newDistance = current.distanceMeters + distanceDelta
-        val updated = current.copy(
-            points = newPoints,
-            distanceMeters = newDistance
-        )
-        _recording.value = updated
+    fun addPoint(point: GeoPoint, accuracy: Float = 0f, time: Long = System.currentTimeMillis()): Boolean {
+        return addPoint(point.lat, point.lng, accuracy, time)
+    }
 
-        val pointEntity = RunningPointEntity(
-            lat = point.lat,
-            lng = point.lng,
-            time = System.currentTimeMillis()
-        )
-        val logEntity = RunningLogEntity(
-            id = 1L,
-            startedAt = updated.startedAt,
-            distanceMeters = updated.distanceMeters
-        )
-        ioScope.launch {
-            dao?.insertPoint(pointEntity)
-            dao?.insertLog(logEntity)
+    fun addPoint(lat: Double, lng: Double, accuracy: Float = 0f, time: Long = System.currentTimeMillis()): Boolean {
+        val current = _recording.value ?: return false
+        val newFix = LocationFix(lat, lng, accuracy, time)
+        val filterResult = filterLocation(lastKeptPoint, newFix)
+        return when (filterResult) {
+            is FilterResult.Ignored -> false
+            is FilterResult.Accepted -> {
+                val point = GeoPoint(lat, lng)
+                val newPoints = current.points + point
+                val newDistance = current.distanceMeters + filterResult.distanceDelta
+                val updated = current.copy(
+                    points = newPoints,
+                    distanceMeters = newDistance
+                )
+                _recording.value = updated
+                lastKeptPoint = newFix
+
+                val pointEntity = RunningPointEntity(
+                    lat = point.lat,
+                    lng = point.lng,
+                    time = time
+                )
+                val logEntity = RunningLogEntity(
+                    id = 1L,
+                    startedAt = updated.startedAt,
+                    distanceMeters = updated.distanceMeters
+                )
+                ioScope.launch {
+                    dao?.insertPoint(pointEntity)
+                    dao?.insertLog(logEntity)
+                }
+                true
+            }
         }
     }
+
 
     fun addSpot(spot: Spot) {
         val current = _recording.value
@@ -227,6 +244,7 @@ object LogSession {
     suspend fun clear(context: Context) {
         init(context)
         _recording.value = null
+        lastKeptPoint = null
         clearFinished(context)
         dao?.clearAll()
     }

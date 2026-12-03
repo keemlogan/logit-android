@@ -25,6 +25,9 @@ import com.logit.app.R
 import com.logit.app.log.db.HistoryPointDao
 import com.logit.app.log.db.HistoryPointEntity
 import com.logit.app.log.db.LogDatabase
+import com.logit.app.util.FilterResult
+import com.logit.app.util.LocationFix
+import com.logit.app.util.filterLocation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,18 +45,34 @@ class HistoryService : Service() {
     private var recordingObserverJob: Job? = null
     private var isLocationUpdatesActive = false
 
+    private var lastKeptPoint: LocationFix? = null
+
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             for (location in result.locations) {
-                val now = System.currentTimeMillis()
-                val point = HistoryPointEntity(
-                    lat = location.latitude,
-                    lng = location.longitude,
-                    time = now
-                )
-                val cutoff = HistoryRange.calculateThirtyDayCutoff(now)
-                ioScope.launch {
-                    dao?.insertPointAndDeleteOld(point, cutoff)
+                val lat = location.latitude
+                val lng = location.longitude
+                val accuracy = if (location.hasAccuracy()) location.accuracy else 0f
+                val time = if (location.time > 0) location.time else System.currentTimeMillis()
+                val fix = LocationFix(lat, lng, accuracy, time)
+                val filterResult = filterLocation(lastKeptPoint, fix)
+                when (filterResult) {
+                    is FilterResult.Ignored -> {
+                        // ignore bad fix
+                    }
+                    is FilterResult.Accepted -> {
+                        lastKeptPoint = fix
+                        val now = System.currentTimeMillis()
+                        val point = HistoryPointEntity(
+                            lat = lat,
+                            lng = lng,
+                            time = time
+                        )
+                        val cutoff = HistoryRange.calculateThirtyDayCutoff(now)
+                        ioScope.launch {
+                            dao?.insertPointAndDeleteOld(point, cutoff)
+                        }
+                    }
                 }
             }
         }

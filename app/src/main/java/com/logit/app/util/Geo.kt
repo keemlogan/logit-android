@@ -32,3 +32,56 @@ fun routeLength(route: List<GeoPoint>): Double {
     return total
 }
 
+data class LocationFix(
+    val lat: Double,
+    val lng: Double,
+    val accuracy: Float,
+    val time: Long
+)
+
+sealed interface FilterResult {
+    data object Ignored : FilterResult
+    data class Accepted(
+        val distanceDelta: Double,
+        val startNewSegment: Boolean
+    ) : FilterResult
+}
+
+fun filterLocation(
+    prev: LocationFix?,
+    newFix: LocationFix,
+    maxAccuracyMeters: Float = 50f,
+    maxSpeedMps: Double = 60.0
+): FilterResult {
+    if (newFix.accuracy > maxAccuracyMeters) {
+        return FilterResult.Ignored
+    }
+
+    if (prev == null) {
+        return FilterResult.Accepted(distanceDelta = 0.0, startNewSegment = true)
+    }
+
+    val prevPoint = GeoPoint(prev.lat, prev.lng)
+    val newPoint = GeoPoint(newFix.lat, newFix.lng)
+    val dist = distanceMeters(prevPoint, newPoint)
+    val timeDeltaMs = newFix.time - prev.time
+
+    if (timeDeltaMs <= 0) {
+        if (dist == 0.0) {
+            return FilterResult.Accepted(distanceDelta = 0.0, startNewSegment = false)
+        } else {
+            return FilterResult.Accepted(distanceDelta = 0.0, startNewSegment = true)
+        }
+    }
+
+    val timeSeconds = timeDeltaMs / 1000.0
+    val speedMps = dist / timeSeconds
+
+    if (speedMps > maxSpeedMps) {
+        return FilterResult.Accepted(distanceDelta = 0.0, startNewSegment = true)
+    }
+
+    return FilterResult.Accepted(distanceDelta = dist, startNewSegment = false)
+}
+
+

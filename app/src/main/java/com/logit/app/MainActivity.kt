@@ -19,6 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.firebase.auth.FirebaseAuth
+import com.logit.app.data.SavedLogs
 import com.logit.app.data.firestore.FirestoreUsers
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.ActivityMainBinding
@@ -69,6 +70,9 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     SampleUsers.ME = SampleUsers.ME.copy(bio = existing.bio)
                 }
+            } catch (_: Exception) {}
+            try {
+                SavedLogs.load(currentUser.uid)
             } catch (_: Exception) {}
         }
 

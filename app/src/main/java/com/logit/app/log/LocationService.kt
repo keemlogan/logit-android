@@ -59,12 +59,17 @@ class LocationService : Service() {
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             for (location in result.locations) {
-                val point = GeoPoint(location.latitude, location.longitude)
-                lastPoint = point
-                LogSession.addPoint(point)
+                val lat = location.latitude
+                val lng = location.longitude
+                val accuracy = if (location.hasAccuracy()) location.accuracy else 0f
                 val time = if (location.time > 0) location.time else System.currentTimeMillis()
-                if (stayDetector.addPoint(point, time)) {
-                    checkAndPostStayNotification(point)
+                val point = GeoPoint(lat, lng)
+                val accepted = LogSession.addPoint(point, accuracy, time)
+                if (accepted) {
+                    lastPoint = point
+                    if (stayDetector.addPoint(point, time)) {
+                        checkAndPostStayNotification(point)
+                    }
                 }
             }
         }

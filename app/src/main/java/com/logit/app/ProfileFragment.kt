@@ -276,36 +276,53 @@ class ProfileFragment : Fragment() {
                     }
 
                     val clickListener = View.OnClickListener {
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            try {
-                                binding.btnFollowPrimary.isEnabled = false
-                                binding.btnFollowOutlined.isEnabled = false
-                                var timedOut = false
-                                if (isSignedIn) {
-                                    if (iFollow) {
-                                        val success = FirestoreFollows.unfollow(currentUserId, userId)
-                                        if (!success) timedOut = true
+                        val executeToggle = {
+                            viewLifecycleOwner.lifecycleScope.launch {
+                                try {
+                                    binding.btnFollowPrimary.isEnabled = false
+                                    binding.btnFollowOutlined.isEnabled = false
+                                    var timedOut = false
+                                    if (isSignedIn) {
+                                        if (iFollow) {
+                                            val success = FirestoreFollows.unfollow(currentUserId, userId)
+                                            if (!success) timedOut = true
+                                        } else {
+                                            val success = FirestoreFollows.follow(currentUserId, userId)
+                                            if (!success) timedOut = true
+                                        }
                                     } else {
-                                        val success = FirestoreFollows.follow(currentUserId, userId)
-                                        if (!success) timedOut = true
+                                        SampleFollows.toggleFollow(userId)
                                     }
-                                } else {
-                                    SampleFollows.toggleFollow(userId)
+                                    if (_binding == null) return@launch
+                                    loadProfileData()
+                                    if (timedOut) {
+                                        val anchor = activity?.findViewById<View>(R.id.bottomNav)
+                                        Snackbar.make(binding.root, "Saved. It will sync when you're back online.", Snackbar.LENGTH_LONG)
+                                            .setAnchorView(anchor)
+                                            .show()
+                                    }
+                                } catch (e: Exception) {
+                                    if (e is CancellationException) throw e
+                                } finally {
+                                    _binding?.btnFollowPrimary?.isEnabled = true
+                                    _binding?.btnFollowOutlined?.isEnabled = true
                                 }
-                                if (_binding == null) return@launch
-                                loadProfileData()
-                                if (timedOut) {
-                                    val anchor = activity?.findViewById<View>(R.id.bottomNav)
-                                    Snackbar.make(binding.root, "Saved. It will sync when you're back online.", Snackbar.LENGTH_LONG)
-                                        .setAnchorView(anchor)
-                                        .show()
-                                }
-                            } catch (e: Exception) {
-                                if (e is CancellationException) throw e
-                            } finally {
-                                _binding?.btnFollowPrimary?.isEnabled = true
-                                _binding?.btnFollowOutlined?.isEnabled = true
                             }
+                        }
+
+                        if (iFollow) {
+                            MaterialAlertDialogBuilder(requireContext())
+                                .setMessage("Unfollow @${profile.username}?")
+                                .setNegativeButton(android.R.string.cancel) { dialog, _ ->
+                                    dialog.dismiss()
+                                }
+                                .setPositiveButton("Unfollow") { dialog, _ ->
+                                    dialog.dismiss()
+                                    executeToggle()
+                                }
+                                .show()
+                        } else {
+                            executeToggle()
                         }
                     }
 
@@ -379,23 +396,29 @@ class ProfileFragment : Fragment() {
 
     private fun showEditBioDialog(profile: UserProfile) {
         val context = requireContext()
+        val textInputLayout = com.google.android.material.textfield.TextInputLayout(context).apply {
+            hint = "Write a short bio"
+            isCounterEnabled = true
+            counterMaxLength = 150
+        }
         val editText = EditText(context).apply {
             setText(profile.bio)
-            filters = arrayOf(InputFilter.LengthFilter(80))
+            filters = arrayOf(InputFilter.LengthFilter(150))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
             setSelection(text.length)
         }
+        textInputLayout.addView(editText)
         val pad = (16 * resources.displayMetrics.density).toInt()
         val container = FrameLayout(context).apply {
             setPadding(pad, pad / 2, pad, 0)
-            addView(editText, FrameLayout.LayoutParams(
+            addView(textInputLayout, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
             ))
         }
 
         MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.edit_profile)
+            .setTitle("Edit bio")
             .setView(container)
             .setNegativeButton(android.R.string.cancel) { dialog, _ ->
                 dialog.dismiss()

@@ -9,7 +9,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.logit.app.R
 import com.logit.app.data.model.LogEntry
-import com.logit.app.data.model.Visibility
 import com.logit.app.databinding.ItemLogCardBinding
 import com.logit.app.util.Format
 
@@ -55,12 +54,7 @@ class LogCardAdapter(
             binding.avatar.text = initials
 
             binding.author.text = log.authorName
-            val visibilityStr = when (log.visibility) {
-                Visibility.FRIENDS -> "Friends"
-                Visibility.FOLLOWERS -> "Followers"
-                Visibility.PUBLIC -> "Public"
-                Visibility.ONLY_ME -> "Only me"
-            }
+            val visibilityStr = Format.visibility(log.visibility)
             binding.area.text = if (showVisibility) {
                 if (log.area.isNotEmpty()) "${log.area} · $visibilityStr" else visibilityStr
             } else {
@@ -96,11 +90,18 @@ class LogCardAdapter(
             }
 
             // Save
-            val isSaved = log.id in savedLogIds
-            binding.save.text = if (isSaved) binding.root.context.getString(R.string.saved) else binding.root.context.getString(R.string.save)
-            binding.save.setIconResource(if (isSaved) R.drawable.ic_save_filled else R.drawable.ic_save)
-            binding.save.setOnClickListener {
-                onSave(log)
+            val currentUserId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: com.logit.app.data.sample.SampleUsers.ME.id
+            val isMine = log.authorId == currentUserId || log.authorId == com.logit.app.data.sample.SampleUsers.ME.id
+            if (isMine) {
+                binding.save.visibility = View.GONE
+            } else {
+                binding.save.visibility = View.VISIBLE
+                val isSaved = log.id in savedLogIds
+                binding.save.text = if (isSaved) binding.root.context.getString(R.string.saved) else binding.root.context.getString(R.string.save)
+                binding.save.setIconResource(if (isSaved) R.drawable.ic_save_filled else R.drawable.ic_save)
+                binding.save.setOnClickListener {
+                    onSave(log)
+                }
             }
         }
     }

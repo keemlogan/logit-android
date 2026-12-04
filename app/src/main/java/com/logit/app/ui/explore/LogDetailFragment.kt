@@ -202,7 +202,7 @@ class LogDetailFragment : Fragment() {
             .uppercase()
         binding.avatar.text = initials
         binding.authorName.text = log.authorName
-        val visibilityStr = log.visibility.name.lowercase().replaceFirstChar { it.uppercase() }
+        val visibilityStr = Format.visibility(log.visibility)
         binding.authorMeta.text = if (log.area.isNotEmpty()) "${log.area} · $visibilityStr" else visibilityStr
 
         binding.layoutAuthor.setOnClickListener {
@@ -233,7 +233,7 @@ class LogDetailFragment : Fragment() {
         if (isMine) {
             binding.btnSave.visibility = View.GONE
             binding.insightBox.visibility = View.VISIBLE
-            binding.tvSaveCount.text = "${log.saveCount} saves"
+            binding.tvSaveCount.text = resources.getQuantityString(R.plurals.save_count, log.saveCount, log.saveCount)
         } else {
             binding.insightBox.visibility = View.GONE
             binding.btnSave.visibility = View.VISIBLE

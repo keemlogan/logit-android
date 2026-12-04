@@ -1,5 +1,6 @@
 package com.logit.app.util
 
+import com.logit.app.data.model.Visibility
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -21,6 +22,15 @@ object Format {
         } else {
             val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(millis).coerceAtLeast(1L)
             String.format(Locale.US, "%d min", totalMinutes)
+        }
+    }
+
+    fun visibility(visibility: Visibility): String {
+        return when (visibility) {
+            Visibility.PUBLIC -> "Public"
+            Visibility.FOLLOWERS -> "Followers"
+            Visibility.FRIENDS -> "Friends"
+            Visibility.ONLY_ME -> "Only me"
         }
     }
 }

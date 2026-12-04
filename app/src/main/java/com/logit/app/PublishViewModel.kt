@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.Locale
 
@@ -131,8 +132,26 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                             isUploadingPhotos = true
                             val compressedBytes = PhotoCompressor.compress(context, uri)
                             val storageRef = FirebaseStorage.getInstance().reference.child("photos/$uid/$logId/${spot.id}.jpg")
-                            storageRef.putBytes(compressedBytes).await()
-                            val downloadUrl = storageRef.downloadUrl.await().toString()
+                            
+                            val putResult = withTimeoutOrNull(20_000) {
+                                storageRef.putBytes(compressedBytes).await()
+                                true
+                            }
+                            if (putResult == null) {
+                                isUploadingPhotos = false
+                                _state.value = PublishUiState.Error("Photo upload needs a connection. Try again when you're online.")
+                                return@launch
+                            }
+
+                            val downloadUrlResult = withTimeoutOrNull(20_000) {
+                                storageRef.downloadUrl.await().toString()
+                            }
+                            if (downloadUrlResult == null) {
+                                isUploadingPhotos = false
+                                _state.value = PublishUiState.Error("Photo upload needs a connection. Try again when you're online.")
+                                return@launch
+                            }
+                            val downloadUrl = downloadUrlResult
                             spot.copy(photoUrl = downloadUrl)
                         }
                     } else {

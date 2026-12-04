@@ -22,12 +22,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Locale
 
 sealed class PublishUiState {
     object Idle : PublishUiState()
     data class Uploading(val done: Int, val total: Int) : PublishUiState()
-    data class Done(val queued: Boolean = false) : PublishUiState()
+    data class Done(val queued: Boolean = false, val photoSkipped: Boolean = false) : PublishUiState()
     data class Error(val message: String) : PublishUiState()
 }
 
@@ -64,6 +65,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             val context = getApplication<Application>()
             var isUploadingPhotos = false
+            var photoSkipped = false
             try {
                 val firstPoint = recording.points.firstOrNull()
                 val countryCode = if (firstPoint != null) {
@@ -86,7 +88,18 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
 
                 val localPhotoSpots = recording.spots.filter { spot ->
                     val uri = spot.photoUrl?.let { runCatching { Uri.parse(it) }.getOrNull() }
-                    uri != null && (uri.scheme == "content" || uri.scheme == "file")
+                    if (uri != null && (uri.scheme == "content" || uri.scheme == "file")) {
+                        if (uri.scheme == "file") {
+                            val path = uri.path
+                            path != null && File(path).exists()
+                        } else {
+                            try {
+                                context.contentResolver.openInputStream(uri)?.use { } != null
+                            } catch (_: Exception) {
+                                false
+                            }
+                        }
+                    } else false
                 }
                 val totalPhotos = localPhotoSpots.size
                 var currentPhotoIndex = 0
@@ -96,19 +109,36 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                 val updatedSpots = recording.spots.map { spot ->
                     val uri = spot.photoUrl?.let { runCatching { Uri.parse(it) }.getOrNull() }
                     if (uri != null && (uri.scheme == "content" || uri.scheme == "file")) {
-                        currentPhotoIndex++
-                        _state.value = PublishUiState.Uploading(done = currentPhotoIndex, total = totalPhotos)
-                        isUploadingPhotos = true
-                        val compressedBytes = PhotoCompressor.compress(context, uri)
-                        val storageRef = FirebaseStorage.getInstance().reference.child("photos/$uid/$logId/${spot.id}.jpg")
-                        storageRef.putBytes(compressedBytes).await()
-                        val downloadUrl = storageRef.downloadUrl.await().toString()
-                        isUploadingPhotos = false
-                        spot.copy(photoUrl = downloadUrl)
+                        val fileMissing = if (uri.scheme == "file") {
+                            val path = uri.path
+                            path == null || !File(path).exists()
+                        } else {
+                            try {
+                                context.contentResolver.openInputStream(uri)?.use { } == null
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
+                                true
+                            }
+                        }
+
+                        if (fileMissing) {
+                            photoSkipped = true
+                            spot.copy(photoUrl = null)
+                        } else {
+                            currentPhotoIndex++
+                            _state.value = PublishUiState.Uploading(done = currentPhotoIndex, total = totalPhotos)
+                            isUploadingPhotos = true
+                            val compressedBytes = PhotoCompressor.compress(context, uri)
+                            val storageRef = FirebaseStorage.getInstance().reference.child("photos/$uid/$logId/${spot.id}.jpg")
+                            storageRef.putBytes(compressedBytes).await()
+                            val downloadUrl = storageRef.downloadUrl.await().toString()
+                            spot.copy(photoUrl = downloadUrl)
+                        }
                     } else {
                         spot
                     }
                 }
+                isUploadingPhotos = false
 
                 val logEntry = LogEntry(
                     id = logId,
@@ -130,7 +160,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
 
                 val confirmed = repository.publish(logEntry)
                 LogSession.clearFinished(context)
-                _state.value = PublishUiState.Done(queued = !confirmed)
+                _state.value = PublishUiState.Done(queued = !confirmed, photoSkipped = photoSkipped)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e("PublishViewModel", "Publish failed", e)

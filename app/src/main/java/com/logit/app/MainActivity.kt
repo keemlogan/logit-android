@@ -113,6 +113,12 @@ class MainActivity : AppCompatActivity() {
                 .show(exploreFragment)
                 .commit()
 
+            val openLogTab = intent?.getBooleanExtra("open_log_tab", false) == true
+            if (openLogTab) {
+                intent?.removeExtra("open_log_tab")
+                selectTab(R.id.tabLog)
+            }
+
             if (!LogSession.isRecording) {
                 isRestoring = true
                 handleIntent(intent)
@@ -132,6 +138,8 @@ class MainActivity : AppCompatActivity() {
                         }
                         if (pendingAddSpotLat != null && pendingAddSpotLng != null) {
                             consumePendingAddSpot()
+                        } else if (openLogTab) {
+                            selectTab(R.id.tabLog)
                         } else {
                             if (restored) {
                                 selectTab(R.id.tabLog)
@@ -146,7 +154,9 @@ class MainActivity : AppCompatActivity() {
                 }
             } else {
                 handleIntent(intent)
-                selectTab(R.id.tabLog)
+                if (!openLogTab) {
+                    selectTab(R.id.tabLog)
+                }
                 consumePendingAddSpot()
             }
         } else {
@@ -157,10 +167,10 @@ class MainActivity : AppCompatActivity() {
             binding.tabProfile.isSelected = (currentTabId == R.id.tabProfile)
         }
 
-        binding.tabExplore.setOnClickListener { selectTab(R.id.tabExplore) }
-        binding.tabLog.setOnClickListener { selectTab(R.id.tabLog) }
-        binding.tabFeed.setOnClickListener { selectTab(R.id.tabFeed) }
-        binding.tabProfile.setOnClickListener { selectTab(R.id.tabProfile) }
+        binding.tabExplore.setOnClickListener { selectTab(R.id.tabExplore, confirmLeave = true) }
+        binding.tabLog.setOnClickListener { selectTab(R.id.tabLog, confirmLeave = true) }
+        binding.tabFeed.setOnClickListener { selectTab(R.id.tabFeed, confirmLeave = true) }
+        binding.tabProfile.setOnClickListener { selectTab(R.id.tabProfile, confirmLeave = true) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -206,6 +216,10 @@ class MainActivity : AppCompatActivity() {
             if (!isRestoring) {
                 consumePendingAddSpot()
             }
+        }
+        if (intent?.getBooleanExtra("open_log_tab", false) == true) {
+            intent.removeExtra("open_log_tab")
+            selectTab(R.id.tabLog)
         }
     }
 
@@ -321,7 +335,25 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    internal fun selectTab(tabId: Int) {
+    internal fun selectTab(tabId: Int, confirmLeave: Boolean = false) {
+        val topFragment = supportFragmentManager.fragments.lastOrNull { it.isAdded && !it.isHidden }
+        if (confirmLeave && topFragment is PublishFragment) {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setMessage("Leave without posting? Your log is kept and you can finish it from the Log tab.")
+                .setNegativeButton("Stay") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .setPositiveButton("Leave") { dialog, _ ->
+                    dialog.dismiss()
+                    switchTab(tabId)
+                }
+                .show()
+            return
+        }
+        switchTab(tabId)
+    }
+
+    private fun switchTab(tabId: Int) {
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         currentTabId = tabId
         binding.tabExplore.isSelected = (tabId == R.id.tabExplore)

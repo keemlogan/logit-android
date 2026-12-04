@@ -123,12 +123,34 @@ class FirestoreLogRepository(
     }
 
     override suspend fun log(id: String): LogEntry? {
-        val snapshot = db.collection("logs")
-            .document(id)
-            .get()
-            .await()
-
-        return snapshot.toLogEntry()
+        return try {
+            val snapshot = db.collection("logs")
+                .document(id)
+                .get()
+                .await()
+            if (!snapshot.exists()) return null
+            snapshot.toLogEntry()
+        } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+            if (e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED ||
+                e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND) {
+                null
+            } else {
+                throw e
+            }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            val cause = e.cause
+            if (cause is com.google.firebase.firestore.FirebaseFirestoreException) {
+                if (cause.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED ||
+                    cause.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND) {
+                    return null
+                }
+            }
+            if (e.message?.contains("PERMISSION_DENIED") == true || e.message?.contains("NOT_FOUND") == true) {
+                return null
+            }
+            throw e
+        }
     }
 
     override suspend fun publish(log: LogEntry): Boolean {

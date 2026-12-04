@@ -87,25 +87,34 @@ class ProfileFragment : Fragment() {
             binding.btnSignOut.setOnClickListener {
                 showSignOutDialog()
             }
+            // Avatar
+            val initials = profile.displayName.split(" ")
+                .mapNotNull { it.firstOrNull()?.toString() }
+                .take(2)
+                .joinToString("")
+                .uppercase()
+            binding.avatar.text = initials
+
+            // Bio
+            binding.tvDisplayName.text = profile.displayName
+            binding.tvBio.text = profile.bio
+            binding.tvBio.visibility = if (profile.bio.isEmpty()) View.GONE else View.VISIBLE
         } else {
             binding.btnBack.visibility = View.VISIBLE
             binding.btnBack.setOnClickListener {
                 requireActivity().supportFragmentManager.popBackStack()
             }
+            binding.tvUsername.text = ""
+            binding.tvDisplayName.text = ""
+            binding.tvBio.text = ""
+            binding.tvBio.visibility = View.GONE
+            binding.avatar.text = ""
+            binding.btnEditProfile.visibility = View.GONE
+            binding.btnShareProfile.visibility = View.GONE
+            binding.btnFollowPrimary.visibility = View.GONE
+            binding.btnFollowOutlined.visibility = View.GONE
+            binding.btnSignOut.visibility = View.GONE
         }
-
-        // Avatar
-        val initials = profile.displayName.split(" ")
-            .mapNotNull { it.firstOrNull()?.toString() }
-            .take(2)
-            .joinToString("")
-            .uppercase()
-        binding.avatar.text = initials
-
-        // Bio
-        binding.tvDisplayName.text = profile.displayName
-        binding.tvBio.text = profile.bio
-        binding.tvBio.visibility = if (profile.bio.isEmpty()) View.GONE else View.VISIBLE
 
         // Profile Logs Grid
         binding.recyclerLogs.layoutManager = GridLayoutManager(requireContext(), 3)
@@ -140,15 +149,27 @@ class ProfileFragment : Fragment() {
                 val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
                 val isSignedIn = FirebaseAuth.getInstance().currentUser != null
                 val isOwnProfile = userId == currentUserId
-                val profile = if (isSignedIn) {
+                val profile = if (isOwnProfile) {
                     try {
-                        FirestoreUsers.get(userId) ?: SampleUsers.get(userId)
-                    } catch (e: Exception) {
-                        if (e is CancellationException) throw e
-                        SampleUsers.get(userId)
+                        FirestoreUsers.get(userId) ?: SampleUsers.ME
+                    } catch (_: Exception) {
+                        SampleUsers.ME
                     }
                 } else {
-                    SampleUsers.get(userId)
+                    var fetched: UserProfile? = null
+                    try {
+                        fetched = withTimeoutOrNull(5_000) { FirestoreUsers.get(userId) }
+                    } catch (_: Exception) {}
+
+                    if (fetched == null) {
+                        if (userId.startsWith("user_")) {
+                            SampleUsers.get(userId)
+                        } else {
+                            throw IllegalStateException("Profile not cached")
+                        }
+                    } else {
+                        fetched
+                    }
                 }
 
                 if (_binding == null) return@launch
@@ -313,6 +334,7 @@ class ProfileFragment : Fragment() {
                 _binding?.progressBar?.visibility = View.GONE
                 tileAdapter.submitList(emptyList())
                 _binding?.recyclerLogs?.visibility = View.GONE
+                _binding?.tvEmpty?.text = "Couldn't load this profile."
                 _binding?.tvEmpty?.visibility = View.VISIBLE
                 if (!isHidden) {
                     _binding?.root?.let { view ->

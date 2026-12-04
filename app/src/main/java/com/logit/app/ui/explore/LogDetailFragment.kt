@@ -62,6 +62,10 @@ class LogDetailFragment : Fragment() {
             requireActivity().supportFragmentManager.popBackStack()
         }
 
+        binding.btnBackNotAvailable.setOnClickListener {
+            requireActivity().supportFragmentManager.popBackStack()
+        }
+
         val mapOptions = GoogleMapOptions().liteMode(true)
         val mapFragment = SupportMapFragment.newInstance(mapOptions)
         childFragmentManager.beginTransaction()
@@ -87,6 +91,8 @@ class LogDetailFragment : Fragment() {
         snackbar?.dismiss()
         snackbar = null
         _binding?.progressBar?.visibility = View.VISIBLE
+        _binding?.tvNotAvailable?.visibility = View.GONE
+        _binding?.btnBackNotAvailable?.visibility = View.GONE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val log = repository.log(logId)
@@ -94,18 +100,26 @@ class LogDetailFragment : Fragment() {
                 _binding?.progressBar?.visibility = View.GONE
                 if (log != null) {
                     cachedLog = log
+                    _binding?.heroContainer?.visibility = View.VISIBLE
+                    _binding?.layoutAuthor?.visibility = View.VISIBLE
+                    _binding?.title?.visibility = View.VISIBLE
+                    (_binding?.statDistance?.root?.parent as? View)?.visibility = View.VISIBLE
+                    _binding?.spotsContainer?.visibility = View.VISIBLE
                     bindLog(log, mapFragment)
                 } else {
                     if (!isHidden) {
-                        _binding?.root?.let { view ->
-                            val anchor = activity?.findViewById<View>(R.id.bottomNav)
-                            snackbar = showLoadErrorSnackbar(
-                                view = view,
-                                message = "This log is no longer available.",
-                                anchorView = anchor,
-                                onRetry = null
-                            )
-                        }
+                        _binding?.heroContainer?.visibility = View.GONE
+                        _binding?.layoutAuthor?.visibility = View.GONE
+                        _binding?.title?.visibility = View.GONE
+                        _binding?.caption?.visibility = View.GONE
+                        (_binding?.statDistance?.root?.parent as? View)?.visibility = View.GONE
+                        _binding?.insightBox?.visibility = View.GONE
+                        _binding?.btnSave?.visibility = View.GONE
+                        _binding?.spotsContainer?.visibility = View.GONE
+                        _binding?.tvNoSpots?.visibility = View.GONE
+
+                        _binding?.tvNotAvailable?.visibility = View.VISIBLE
+                        _binding?.btnBackNotAvailable?.visibility = View.VISIBLE
                     }
                 }
             } catch (e: Exception) {

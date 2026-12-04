@@ -1,23 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
     android:clickable="true"
-    android:focusable="true"
-    android:orientation="vertical">
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/progressBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:indeterminate="true"
-        android:visibility="gone"
-        app:indicatorColor="@color/navy"
-        app:trackColor="@color/navy_soft"
-        app:trackThickness="2dp" />
+    android:focusable="true">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -262,4 +251,41 @@
 
     </androidx.core.widget.NestedScrollView>
 
-</LinearLayout>
+    <TextView
+        android:id="@+id/tvNotAvailable"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="This log is no longer available."
+        android:textAppearance="@style/TextAppearance.Logit.Note"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/btnBackNotAvailable"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_round_white"
+        android:elevation="2dp"
+        android:src="@drawable/ic_back"
+        android:tint="@color/navy"
+        android:contentDescription="@string/back"
+        android:visibility="gone"
+        tools:ignore="UseAppTint" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progressBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:indicatorColor="@color/navy"
+        app:trackColor="@color/navy_soft"
+        app:trackThickness="2dp" />
+
+</FrameLayout>

@@ -2,6 +2,8 @@ package com.logit.app
 
 import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -31,7 +33,6 @@ class PublishFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: PublishViewModel by viewModels()
-    private var selectedVisibility = Visibility.FOLLOWERS
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -75,6 +76,40 @@ class PublishFragment : Fragment() {
         }
 
         setupVisibilityRows()
+
+        // Restore title and caption
+        binding.etTitle.setText(viewModel.title)
+        binding.etTitle.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                viewModel.title = s?.toString() ?: ""
+            }
+        })
+
+        binding.etCaption.setText(viewModel.caption)
+        binding.etCaption.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                viewModel.caption = s?.toString() ?: ""
+            }
+        })
+
+        // Restore tags
+        for (i in 0 until binding.chipGroupTags.childCount) {
+            val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
+            if (chip != null) {
+                chip.isChecked = viewModel.selectedTags.contains(chip.text.toString())
+                chip.setOnCheckedChangeListener { _, isChecked ->
+                    if (isChecked) {
+                        viewModel.selectedTags.add(chip.text.toString())
+                    } else {
+                        viewModel.selectedTags.remove(chip.text.toString())
+                    }
+                }
+            }
+        }
 
         val recording = LogSession.finished
         if (recording != null) {
@@ -135,7 +170,7 @@ class PublishFragment : Fragment() {
                             val message = if (state.queued) {
                                 "Saved. It will sync when you're back online."
                             } else {
-                                val visibilityName = when (selectedVisibility) {
+                                val visibilityName = when (viewModel.selectedVisibility) {
                                     Visibility.FRIENDS -> "Friends"
                                     Visibility.FOLLOWERS -> "Followers"
                                     Visibility.PUBLIC -> "Public"
@@ -221,18 +256,27 @@ class PublishFragment : Fragment() {
             row.tvName.text = data.first
             row.tvDescription.text = data.second
             row.ivIcon.setImageResource(data.third)
-            row.ivRadio.isSelected = (visibility == selectedVisibility)
+            row.ivRadio.isSelected = (visibility == viewModel.selectedVisibility)
 
             row.root.setOnClickListener {
-                selectedVisibility = visibility
+                viewModel.selectedVisibility = visibility
                 rows.forEach { (r, v, _) ->
-                    r.ivRadio.isSelected = (v == selectedVisibility)
+                    r.ivRadio.isSelected = (v == viewModel.selectedVisibility)
                 }
             }
         }
     }
 
     private fun publishLog() {
+        val recording = LogSession.finished
+        if (recording == null || recording.points.isEmpty() || recording.distanceMeters <= 0.0) {
+            Snackbar.make(binding.root, "This log has no route yet.", Snackbar.LENGTH_SHORT)
+                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                .setTextColor(Color.WHITE)
+                .show()
+            return
+        }
+
         val title = binding.etTitle.text.toString().trim()
         if (title.isEmpty()) {
             Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
@@ -252,7 +296,7 @@ class PublishFragment : Fragment() {
             }
         }
 
-        viewModel.publishLog(title, caption, tags, selectedVisibility)
+        viewModel.publishLog(title, caption, tags, viewModel.selectedVisibility)
     }
 
     private fun discardLog() {

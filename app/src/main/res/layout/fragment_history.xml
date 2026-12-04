@@ -307,7 +307,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
-                        android:text="Spots are optional. You can add them after posting."
+                        android:text="Spots are optional. You can add spots by editing the log after posting."
                         android:textAppearance="@style/TextAppearance.Logit.Note" />
                 </LinearLayout>
 
@@ -338,16 +338,33 @@
 
             </LinearLayout>
 
-            <!-- Post Now Button -->
-            <Button
-                android:id="@+id/btnPostHistory"
-                style="@style/Widget.Logit.Button.Key"
+            <!-- Post Now Button Container -->
+            <LinearLayout
+                android:id="@+id/containerPostHistory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                android:text="Post now" />
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/btnPostHistory"
+                    style="@style/Widget.Logit.Button.Key"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Post now" />
+
+                <TextView
+                    android:id="@+id/tvPostReason"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Logit.Note"
+                    android:visibility="gone"
+                    tools:text="End time must be after start time." />
+            </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

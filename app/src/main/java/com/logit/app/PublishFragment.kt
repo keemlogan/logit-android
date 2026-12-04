@@ -4,9 +4,11 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -169,6 +171,8 @@ class PublishFragment : Fragment() {
 
                             val message = if (state.queued) {
                                 "Saved. It will sync when you're back online."
+                            } else if (state.photoSkipped) {
+                                "A photo was missing and was skipped."
                             } else {
                                 val visibilityName = when (viewModel.selectedVisibility) {
                                     Visibility.FRIENDS -> "Friends"
@@ -239,6 +243,37 @@ class PublishFragment : Fragment() {
                 spotBinding.ivSpotPhoto.setImageResource(R.drawable.ic_pin)
                 spotBinding.ivSpotPhoto.setColorFilter(ContextCompat.getColor(requireContext(), R.color.navy))
             }
+
+            val btnRemove = com.google.android.material.button.MaterialButton(
+                requireContext(),
+                null,
+                com.google.android.material.R.attr.borderlessButtonStyle
+            ).apply {
+                text = "Remove"
+                setTextAppearance(R.style.TextAppearance_Logit_Note)
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_muted))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                }
+                setOnClickListener {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Remove this spot?")
+                        .setMessage("Are you sure you want to remove \"${spot.title}\"?")
+                        .setNegativeButton("Cancel") { dialog, _ ->
+                            dialog.dismiss()
+                        }
+                        .setPositiveButton("Remove") { dialog, _ ->
+                            dialog.dismiss()
+                            LogSession.removeFinishedSpot(requireContext(), index)
+                            updateSpotsUI()
+                        }
+                        .show()
+                }
+            }
+            spotBinding.root.addView(btnRemove)
 
             binding.spotsContainer.addView(spotBinding.root)
         }

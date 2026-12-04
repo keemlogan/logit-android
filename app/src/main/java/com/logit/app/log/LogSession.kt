@@ -263,6 +263,39 @@ object LogSession {
         }
     }
 
+    fun removeFinishedSpot(context: Context, index: Int) {
+        val ctx = context.applicationContext
+        val currentRec = finished ?: return
+        if (index !in currentRec.spots.indices) return
+
+        val spotToRemove = currentRec.spots[index]
+        val newSpots = currentRec.spots.filterIndexed { i, _ -> i != index }
+        val updatedRec = currentRec.copy(spots = newSpots)
+        finished = updatedRec
+
+        val url = spotToRemove.photoUrl
+        if (url != null) {
+            try {
+                val uri = android.net.Uri.parse(url)
+                val path = uri.path
+                if (path != null) {
+                    val file = File(path)
+                    if (file.exists()) file.delete()
+                }
+                val fileName = uri.lastPathSegment
+                if (fileName != null) {
+                    File(File(ctx.cacheDir, "photos"), fileName).takeIf { it.exists() }?.delete()
+                    File(File(ctx.filesDir, "photos"), fileName).takeIf { it.exists() }?.delete()
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e("LogSession", "Error deleting spot photo file", e)
+            }
+        }
+
+        saveFinishedToFile(ctx, updatedRec)
+    }
+
     suspend fun clear(context: Context) {
         init(context)
         _recording.value = null

@@ -8,6 +8,7 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -20,8 +21,10 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.data.model.Spot
 import com.logit.app.data.model.SpotType
@@ -44,6 +47,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
 
     private var photoUri: Uri? = null
     private var pendingCameraUri: Uri? = null
+    private var isDiscardConfirmed = false
 
     private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -95,11 +99,25 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             val bottomSheet = bottomSheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             bottomSheet?.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_panel)
             if (bottomSheet != null) {
-                val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(bottomSheet)
+                val behavior = BottomSheetBehavior.from(bottomSheet)
+                behavior.isDraggable = false
+                behavior.isHideable = false
                 behavior.skipCollapsed = true
-                behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+                behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            }
+
+            val touchOutside = bottomSheetDialog.findViewById<View>(com.google.android.material.R.id.touch_outside)
+            touchOutside?.setOnClickListener {
+                confirmDiscardOrDismiss()
             }
         }
+
+        (dialog as? BottomSheetDialog)?.onBackPressedDispatcher?.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                confirmDiscardOrDismiss()
+            }
+        })
+
         return dialog
     }
 
@@ -121,7 +139,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         }
 
         binding.btnCancel.setOnClickListener {
-            dismiss()
+            confirmDiscardOrDismiss()
         }
 
         binding.btnAdd.setOnClickListener {
@@ -144,6 +162,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
                 )
                 LogSession.addSpot(spot)
                 parentFragmentManager.setFragmentResult("add_spot_request", Bundle())
+                isDiscardConfirmed = true
                 dismiss()
             }
         }
@@ -162,7 +181,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         }
 
         binding.cardCamera.setOnClickListener {
-            val photosDir = File(requireContext().cacheDir, "photos").apply { mkdirs() }
+            val photosDir = File(requireContext().filesDir, "photos").apply { mkdirs() }
             val photoFile = File(photosDir, "spot_${System.currentTimeMillis()}.jpg")
             val authority = "${requireContext().packageName}.fileprovider"
             pendingCameraUri = FileProvider.getUriForFile(requireContext(), authority, photoFile)
@@ -218,6 +237,12 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         binding.mapView.onStart()
+        getBottomSheetBehavior()?.apply {
+            isDraggable = false
+            isHideable = false
+            skipCollapsed = true
+            state = BottomSheetBehavior.STATE_EXPANDED
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -312,6 +337,41 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     override fun onPause() {
         super.onPause()
         binding.mapView.onPause()
+    }
+
+    private fun getBottomSheetBehavior(): BottomSheetBehavior<*>? {
+        val bottomSheetDialog = dialog as? BottomSheetDialog ?: return null
+        val bottomSheet = bottomSheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return null
+        return BottomSheetBehavior.from(bottomSheet)
+    }
+
+    private fun hasTypedSomething(): Boolean {
+        val binding = _binding ?: return false
+        val title = binding.etTitle.text?.toString()?.trim()
+        val note = binding.etNote.text?.toString()?.trim()
+        return !title.isNullOrEmpty() || !note.isNullOrEmpty() || photoUri != null || binding.toggleGroupType.checkedButtonId != View.NO_ID
+    }
+
+    private fun confirmDiscardOrDismiss() {
+        if (isDiscardConfirmed) {
+            dismiss()
+            return
+        }
+        if (hasTypedSomething()) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Discard this spot?")
+                .setNegativeButton("Keep editing") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .setPositiveButton("Discard") { dialog, _ ->
+                    dialog.dismiss()
+                    isDiscardConfirmed = true
+                    dismiss()
+                }
+                .show()
+        } else {
+            dismiss()
+        }
     }
 
     override fun onDestroyView() {

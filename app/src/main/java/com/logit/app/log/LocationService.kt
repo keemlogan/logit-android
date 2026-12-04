@@ -15,6 +15,10 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.google.android.gms.location.ActivityRecognition
+import com.google.android.gms.location.ActivityTransition
+import com.google.android.gms.location.ActivityTransitionRequest
+import com.google.android.gms.location.DetectedActivity
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -92,12 +96,14 @@ class LocationService : Service() {
                         LogSession.start()
                     }
                     startLocationUpdates()
+                    startActivityTransitionUpdates()
                     startStayTick()
                 }
             }
             ACTION_STOP -> {
                 stopStayTick()
                 stopLocationUpdates()
+                stopActivityTransitionUpdates()
                 cancelStayNotification()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -110,10 +116,12 @@ class LocationService : Service() {
                             if (restored || LogSession.isRecording) {
                                 if (startForegroundNotification()) {
                                     startLocationUpdates()
+                                    startActivityTransitionUpdates()
                                     startStayTick()
                                 }
                             } else {
                                 stopStayTick()
+                                stopActivityTransitionUpdates()
                                 cancelStayNotification()
                                 stopForeground(STOP_FOREGROUND_REMOVE)
                                 stopSelf()
@@ -123,6 +131,7 @@ class LocationService : Service() {
                 } else {
                     if (startForegroundNotification()) {
                         startLocationUpdates()
+                        startActivityTransitionUpdates()
                         startStayTick()
                     }
                 }
@@ -135,7 +144,57 @@ class LocationService : Service() {
         super.onDestroy()
         stopStayTick()
         stopLocationUpdates()
+        stopActivityTransitionUpdates()
         cancelStayNotification()
+    }
+
+    private fun startActivityTransitionUpdates() {
+        try {
+            val transitions = listOf(
+                ActivityTransition.Builder()
+                    .setActivityType(DetectedActivity.WALKING)
+                    .setActivityTransition(ActivityTransition.ACTIVITY_TRANSITION_ENTER)
+                    .build(),
+                ActivityTransition.Builder()
+                    .setActivityType(DetectedActivity.ON_BICYCLE)
+                    .setActivityTransition(ActivityTransition.ACTIVITY_TRANSITION_ENTER)
+                    .build(),
+                ActivityTransition.Builder()
+                    .setActivityType(DetectedActivity.IN_VEHICLE)
+                    .setActivityTransition(ActivityTransition.ACTIVITY_TRANSITION_ENTER)
+                    .build()
+            )
+            val request = ActivityTransitionRequest(transitions)
+            val pendingIntent = getActivityTransitionPendingIntent()
+            @android.annotation.SuppressLint("MissingPermission")
+            ActivityRecognition.getClient(this).requestActivityTransitionUpdates(request, pendingIntent)
+        } catch (e: SecurityException) {
+            // permission not granted
+        } catch (e: Exception) {
+            // ignore
+        }
+    }
+
+    private fun stopActivityTransitionUpdates() {
+        try {
+            val pendingIntent = getActivityTransitionPendingIntent()
+            @android.annotation.SuppressLint("MissingPermission")
+            ActivityRecognition.getClient(this).removeActivityTransitionUpdates(pendingIntent)
+        } catch (e: SecurityException) {
+            // permission not granted
+        } catch (e: Exception) {
+            // ignore
+        }
+    }
+
+    private fun getActivityTransitionPendingIntent(): PendingIntent {
+        val intent = Intent(this, ActivityTransitionReceiver::class.java)
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+        return PendingIntent.getBroadcast(this, 0, intent, flags)
     }
 
     private fun startStayTick() {

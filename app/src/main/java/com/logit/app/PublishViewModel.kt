@@ -179,6 +179,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                     tags = tags,
                     countryCode = countryCode,
                     route = recording.points,
+                    segments = recording.segments,
                     spots = updatedSpots,
                     startedAt = recording.startedAt,
                     endedAt = recording.finishedAt,

@@ -161,15 +161,7 @@ class ProfileFragment : Fragment() {
                         fetched = withTimeoutOrNull(5_000) { FirestoreUsers.get(userId) }
                     } catch (_: Exception) {}
 
-                    if (fetched == null) {
-                        if (userId.startsWith("user_")) {
-                            SampleUsers.get(userId)
-                        } else {
-                            throw IllegalStateException("Profile not cached")
-                        }
-                    } else {
-                        fetched
-                    }
+                    fetched ?: throw IllegalStateException("Profile not cached")
                 }
 
                 if (_binding == null) return@launch
@@ -378,7 +370,7 @@ class ProfileFragment : Fragment() {
 
     private fun showSignOutDialog() {
         MaterialAlertDialogBuilder(requireContext())
-            .setMessage("Sign out? A log in progress will be discarded.")
+            .setMessage("Sign out? A log in progress or not posted yet will be discarded.")
             .setNegativeButton(android.R.string.cancel) { dialog, _ ->
                 dialog.dismiss()
             }
@@ -401,8 +393,9 @@ class ProfileFragment : Fragment() {
             isCounterEnabled = true
             counterMaxLength = 150
         }
+        val currentBio = _binding?.tvBio?.text?.toString() ?: profile.bio
         val editText = EditText(context).apply {
-            setText(profile.bio)
+            setText(currentBio)
             filters = arrayOf(InputFilter.LengthFilter(150))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
             setSelection(text.length)

@@ -39,6 +39,8 @@ class FeedFragment : Fragment() {
     private var peekAnim: ObjectAnimator? = null
     private var peekTimerJob: Job? = null
 
+    var scrollToTopOnNextLoad = false
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -130,7 +132,10 @@ class FeedFragment : Fragment() {
                 binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
                 binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE
                 adapter.submitList(feedLogs) {
-                    binding.list.scrollToPosition(0)
+                    if (scrollToTopOnNextLoad) {
+                        scrollToTopOnNextLoad = false
+                        _binding?.list?.scrollToPosition(0)
+                    }
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e

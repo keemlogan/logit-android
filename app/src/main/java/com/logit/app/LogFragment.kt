@@ -1,6 +1,7 @@
 package com.logit.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -52,6 +53,7 @@ class LogFragment : Fragment() {
     private var meMarker: Marker? = null
     private val spotMarkers = mutableMapOf<String, Marker>()
     private var lastRecordedPoint: GeoPoint? = null
+    private var permissionDeniedPermanently = false
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -59,9 +61,16 @@ class LogFragment : Fragment() {
         val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
         val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
         if (fineGranted || coarseGranted) {
+            permissionDeniedPermanently = false
             LocationService.start(requireContext())
         } else {
-            showLocationDeniedSnackbar()
+            val showRationale = androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(
+                requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION
+            )
+            if (!showRationale) {
+                permissionDeniedPermanently = true
+            }
+            showLocationDeniedSnackbar(permanentlyDenied = !showRationale)
             renderMapAndPills(LogSession.recording.value)
         }
     }
@@ -82,7 +91,46 @@ class LogFragment : Fragment() {
         binding.metricSpots.metricLabel.text = "Spots"
 
         binding.btnStart.setOnClickListener {
-            checkAndRequestPermissions()
+            if (LogSession.finished != null) {
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Discard this log?")
+                    .setMessage("You have an unposted log. Continue editing or discard and start a new one?")
+                    .setNegativeButton("Continue") { dialog, _ ->
+                        dialog.dismiss()
+                        refreshUnpublishedCard()
+                        if (LogSession.finished == null) return@setNegativeButton
+                        (requireActivity() as? MainActivity)?.push(PublishFragment())
+                    }
+                    .setPositiveButton("Discard and start") { dialog, _ ->
+                        dialog.dismiss()
+                        LogSession.clearFinished(requireContext())
+                        refreshUnpublishedCard()
+                        checkAndRequestPermissions()
+                    }
+                    .show()
+            } else {
+                checkAndRequestPermissions()
+            }
+        }
+
+        binding.btnContinueUnpublished.setOnClickListener {
+            refreshUnpublishedCard()
+            if (LogSession.finished == null) return@setOnClickListener
+            (requireActivity() as? MainActivity)?.push(PublishFragment())
+        }
+
+        binding.btnDiscardUnpublished.setOnClickListener {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Discard this log?")
+                .setNegativeButton("Keep editing") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .setPositiveButton("Discard") { dialog, _ ->
+                    dialog.dismiss()
+                    LogSession.clearFinished(requireContext())
+                    binding.cardUnpublishedLog.visibility = View.GONE
+                }
+                .show()
         }
 
         binding.rowFromHistory.setOnClickListener {
@@ -129,9 +177,23 @@ class LogFragment : Fragment() {
                         binding.recordingPanel.visibility = View.GONE
                         binding.idlePanel.visibility = View.VISIBLE
                     }
+                    refreshUnpublishedCard()
                     renderMapAndPills(recording)
                 }
             }
+        }
+    }
+
+    private fun refreshUnpublishedCard() {
+        if (_binding != null) {
+            binding.cardUnpublishedLog.visibility = if (LogSession.recording.value == null && LogSession.finished != null) View.VISIBLE else View.GONE
+        }
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) {
+            refreshUnpublishedCard()
         }
     }
 
@@ -251,6 +313,7 @@ class LogFragment : Fragment() {
         super.onResume()
         if (_binding != null) {
             renderMapAndPills(LogSession.recording.value)
+            refreshUnpublishedCard()
         }
     }
 
@@ -298,17 +361,32 @@ class LogFragment : Fragment() {
         }
 
         if (missing) {
-            permissionLauncher.launch(requiredPermissions.toTypedArray())
+            val fineNotGranted = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            val showRationale = androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION)
+            if (fineNotGranted && !showRationale && permissionDeniedPermanently) {
+                showLocationDeniedSnackbar(permanentlyDenied = true)
+            } else {
+                permissionLauncher.launch(requiredPermissions.toTypedArray())
+            }
         } else {
             LocationService.start(requireContext())
         }
     }
 
-    private fun showLocationDeniedSnackbar() {
-        Snackbar.make(binding.root, "Location is off. Allow it to start a log.", Snackbar.LENGTH_SHORT)
+    private fun showLocationDeniedSnackbar(permanentlyDenied: Boolean = false) {
+        val snackbar = Snackbar.make(binding.root, "Location is off. Allow it to start a log.", Snackbar.LENGTH_LONG)
             .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
             .setTextColor(Color.WHITE)
-            .show()
+        if (permanentlyDenied) {
+            snackbar.setAction("Settings") {
+                val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = android.net.Uri.fromParts("package", requireContext().packageName, null)
+                }
+                startActivity(intent)
+            }
+            snackbar.setActionTextColor(ContextCompat.getColor(requireContext(), R.color.amber))
+        }
+        snackbar.show()
     }
 
     private fun startTimer(startedAt: Long) {

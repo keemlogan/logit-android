@@ -158,6 +158,7 @@ class LocationService : Service() {
 
         val notificationIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("open_log_tab", true)
         }
         val pendingIntent = PendingIntent.getActivity(
             this,

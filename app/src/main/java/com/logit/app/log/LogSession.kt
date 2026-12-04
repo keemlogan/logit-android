@@ -226,8 +226,30 @@ object LogSession {
     }
 
     fun clearFinished(context: Context? = null) {
-        finished = null
         val ctx = context?.applicationContext ?: appContext
+        val rec = finished
+        if (rec != null && ctx != null) {
+            for (spot in rec.spots) {
+                val url = spot.photoUrl ?: continue
+                try {
+                    val uri = android.net.Uri.parse(url)
+                    val path = uri.path
+                    if (path != null) {
+                        val file = File(path)
+                        if (file.exists()) file.delete()
+                    }
+                    val fileName = uri.lastPathSegment
+                    if (fileName != null) {
+                        File(File(ctx.cacheDir, "photos"), fileName).takeIf { it.exists() }?.delete()
+                        File(File(ctx.filesDir, "photos"), fileName).takeIf { it.exists() }?.delete()
+                    }
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.e("LogSession", "Error deleting spot photo file", e)
+                }
+            }
+        }
+        finished = null
         if (ctx != null) {
             try {
                 val file = File(ctx.filesDir, FINISHED_LOG_FILENAME)

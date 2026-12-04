@@ -18,10 +18,16 @@ class SignInActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isSignUpMode = savedInstanceState?.getBoolean(KEY_IS_SIGN_UP_MODE, false) ?: false
         binding = ActivitySignInBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         setupUI()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_IS_SIGN_UP_MODE, isSignUpMode)
     }
 
     private fun setupUI() {
@@ -51,6 +57,9 @@ class SignInActivity : AppCompatActivity() {
             var hasError = false
             if (email.isEmpty()) {
                 binding.emailTextInputLayout.error = "Email is required"
+                hasError = true
+            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                binding.emailTextInputLayout.error = "Enter a valid email."
                 hasError = true
             }
             if (password.isEmpty()) {
@@ -84,8 +93,11 @@ class SignInActivity : AppCompatActivity() {
                 } else {
                     val exception = task.exception
                     val errorMsg = when (exception) {
-                        is com.google.firebase.auth.FirebaseAuthUserCollisionException -> "That email is already used."
                         is com.google.firebase.auth.FirebaseAuthWeakPasswordException -> "Password must be at least 6 characters."
+                        is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException -> {
+                            if (isSignUpMode) "Enter a valid email." else "Wrong email or password."
+                        }
+                        is com.google.firebase.auth.FirebaseAuthUserCollisionException -> "That email is already used."
                         is com.google.firebase.FirebaseNetworkException -> "Check your connection."
                         else -> {
                             val msg = exception?.localizedMessage?.lowercase() ?: ""
@@ -93,6 +105,7 @@ class SignInActivity : AppCompatActivity() {
                                 msg.contains("network") || msg.contains("connect") || msg.contains("internet") -> "Check your connection."
                                 msg.contains("already in use") || msg.contains("collision") -> "That email is already used."
                                 msg.contains("password") && (msg.contains("weak") || msg.contains("short") || msg.contains("6")) -> "Password must be at least 6 characters."
+                                msg.contains("email") || msg.contains("invalid") || msg.contains("bad") -> "Enter a valid email."
                                 else -> "Wrong email or password."
                             }
                         }
@@ -123,5 +136,9 @@ class SignInActivity : AppCompatActivity() {
             binding.btnSubmit.text = getString(R.string.sign_in)
             binding.btnToggleMode.text = getString(R.string.create_account)
         }
+    }
+
+    companion object {
+        private const val KEY_IS_SIGN_UP_MODE = "is_sign_up_mode"
     }
 }

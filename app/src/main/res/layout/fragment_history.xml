@@ -24,7 +24,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@null"
+            android:contentDescription="@string/back"
             android:src="@drawable/ic_back"
             android:tint="@color/navy"
             tools:ignore="UseAppTint" />
@@ -96,6 +96,7 @@
                     android:id="@+id/switchHistory"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="Keep location history on this phone"
                     app:thumbTint="@color/switch_thumb"
                     app:trackTint="@color/switch_track" />
             </LinearLayout>

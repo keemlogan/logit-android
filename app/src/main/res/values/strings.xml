@@ -18,6 +18,10 @@
     <string name="lesser_known_note_suffix">. Lesser-known logs get 3× the chance to come first, reshuffled every visit.</string>
     <string name="save">Save</string>
     <string name="saved">Saved</string>
+    <plurals name="save_count">
+        <item quantity="one">%1$d save</item>
+        <item quantity="other">%1$d saves</item>
+    </plurals>
     <string name="share">Share</string>
     <string name="share_base_url">https://logit-jet.vercel.app/l/</string>
     <string name="back">Back</string>

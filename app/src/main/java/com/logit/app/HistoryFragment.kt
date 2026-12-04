@@ -31,9 +31,13 @@ import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentHistoryBinding
 import com.logit.app.log.HistoryRange
 import com.logit.app.log.LocationHistoryPreferences
+import com.logit.app.log.db.HistoryPointEntity
 import com.logit.app.log.db.LogDatabase
 import com.logit.app.util.Format
+import com.logit.app.util.SegmentBuilder
 import com.logit.app.util.distanceMeters
+import com.logit.app.util.mergeShort
+import com.logit.app.util.modeForSpeed
 import android.widget.LinearLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -374,11 +378,13 @@ class HistoryFragment : Fragment() {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val points = withContext(Dispatchers.IO) {
+            val historyPoints = withContext(Dispatchers.IO) {
                 val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
                 val allPoints = dao.getAllPoints()
-                HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
+                HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime)
             }
+
+            val points = historyPoints.map { GeoPoint(it.lat, it.lng) }
 
             if (points.size < 2) {
                 Snackbar.make(binding.root, "No location points in this time range.", Snackbar.LENGTH_SHORT)
@@ -388,11 +394,12 @@ class HistoryFragment : Fragment() {
                 return@launch
             }
 
-            postHistoryLog(startTime, endTime, points)
+            postHistoryLog(startTime, endTime, historyPoints)
         }
     }
 
-    private fun postHistoryLog(startTime: Long, endTime: Long, points: List<GeoPoint>) {
+    private fun postHistoryLog(startTime: Long, endTime: Long, historyPoints: List<HistoryPointEntity>) {
+        val points = historyPoints.map { GeoPoint(it.lat, it.lng) }
         val title = viewModel.title.trim()
         if (title.isEmpty()) {
             Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
@@ -411,6 +418,22 @@ class HistoryFragment : Fragment() {
                 for (i in 1 until points.size) {
                     totalDist += distanceMeters(points[i - 1], points[i])
                 }
+
+                val segmentBuilder = SegmentBuilder()
+                for (i in historyPoints.indices) {
+                    val speed = if (i > 0) {
+                        val prev = historyPoints[i - 1]
+                        val curr = historyPoints[i]
+                        val dist = distanceMeters(GeoPoint(prev.lat, prev.lng), GeoPoint(curr.lat, curr.lng))
+                        val timeDeltaMs = curr.time - prev.time
+                        if (timeDeltaMs > 0) dist / (timeDeltaMs / 1000.0) else 0.0
+                    } else {
+                        0.0
+                    }
+                    val mode = modeForSpeed(speed)
+                    segmentBuilder.add(i, mode)
+                }
+                val segments = mergeShort(segmentBuilder.build(), points)
 
                 val firstPoint = points.firstOrNull()
                 val countryCode = if (firstPoint != null) {
@@ -450,6 +473,7 @@ class HistoryFragment : Fragment() {
                     tags = emptyList(),
                     countryCode = countryCode,
                     route = points,
+                    segments = segments,
                     spots = emptyList(),
                     startedAt = startTime,
                     endedAt = endTime,

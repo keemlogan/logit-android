@@ -3,8 +3,10 @@ package com.logit.app.log
 import android.content.Context
 import android.util.Log
 import com.logit.app.data.model.GeoPoint
+import com.logit.app.data.model.Segment
 import com.logit.app.data.model.Spot
 import com.logit.app.data.model.SpotType
+import com.logit.app.data.model.TransportMode
 import com.logit.app.log.db.LogDatabase
 import com.logit.app.log.db.RunningLogDao
 import com.logit.app.log.db.RunningLogEntity
@@ -12,8 +14,11 @@ import com.logit.app.log.db.RunningPointEntity
 import com.logit.app.log.db.RunningSpotEntity
 import com.logit.app.util.FilterResult
 import com.logit.app.util.LocationFix
+import com.logit.app.util.SegmentBuilder
 import com.logit.app.util.distanceMeters
 import com.logit.app.util.filterLocation
+import com.logit.app.util.mergeShort
+import com.logit.app.util.modeForSpeed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +36,8 @@ data class Recording(
     val points: List<GeoPoint>,
     val distanceMeters: Double,
     val spots: List<Spot> = emptyList(),
-    val finishedAt: Long = System.currentTimeMillis()
+    val finishedAt: Long = System.currentTimeMillis(),
+    val segments: List<Segment> = emptyList()
 )
 
 object LogSession {
@@ -47,9 +53,16 @@ object LogSession {
 
     private var dao: RunningLogDao? = null
     private var lastKeptPoint: LocationFix? = null
+    private var segmentBuilder = SegmentBuilder()
+    private var latestActivityMode: TransportMode? = null
+    private var latestActivityTime: Long = 0L
     private var appContext: Context? = null
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
+    fun setActivityRecognitionMode(mode: TransportMode) {
+        latestActivityMode = mode
+        latestActivityTime = System.currentTimeMillis()
+    }
 
     fun init(context: Context) {
         appContext = context.applicationContext
@@ -76,6 +89,22 @@ object LogSession {
     fun restore(running: RunningLogEntity, points: List<RunningPointEntity>, spots: List<RunningSpotEntity>) {
         val geoPoints = points.map { GeoPoint(it.lat, it.lng) }
         lastKeptPoint = points.lastOrNull()?.let { LocationFix(it.lat, it.lng, 0f, it.time) }
+        segmentBuilder = SegmentBuilder()
+        for (i in points.indices) {
+            val speed = if (i > 0) {
+                val prev = points[i - 1]
+                val curr = points[i]
+                val dist = distanceMeters(GeoPoint(prev.lat, prev.lng), GeoPoint(curr.lat, curr.lng))
+                val timeDeltaMs = curr.time - prev.time
+                if (timeDeltaMs > 0) dist / (timeDeltaMs / 1000.0) else 0.0
+            } else {
+                0.0
+            }
+            val mode = modeForSpeed(speed)
+            segmentBuilder.add(i, mode)
+        }
+        val restoredSegments = segmentBuilder.build()
+
         val spotList = spots.map { s ->
             Spot(
                 id = s.id,
@@ -98,7 +127,8 @@ object LogSession {
             startedAt = running.startedAt,
             points = geoPoints,
             distanceMeters = running.distanceMeters,
-            spots = spotList
+            spots = spotList,
+            segments = restoredSegments
         )
     }
 
@@ -119,11 +149,15 @@ object LogSession {
         val ctx = context?.applicationContext ?: appContext
         clearFinished(ctx)
         lastKeptPoint = null
+        segmentBuilder = SegmentBuilder()
+        latestActivityMode = null
+        latestActivityTime = 0L
         val newRec = Recording(
             startedAt = System.currentTimeMillis(),
             points = emptyList(),
             distanceMeters = 0.0,
-            spots = emptyList()
+            spots = emptyList(),
+            segments = emptyList()
         )
         _recording.value = newRec
         ioScope.launch {
@@ -147,11 +181,28 @@ object LogSession {
             is FilterResult.Ignored -> false
             is FilterResult.Accepted -> {
                 val point = GeoPoint(lat, lng)
+                val arMode = latestActivityMode
+                val arTime = latestActivityTime
+                val useAr = arMode != null && (System.currentTimeMillis() - arTime) <= 120_000L
+                val mode = if (useAr) {
+                    arMode
+                } else {
+                    val prevFix = lastKeptPoint
+                    val dist = filterResult.distanceDelta
+                    val timeDeltaMs = time - (prevFix?.time ?: time)
+                    val speed = if (timeDeltaMs > 0) dist / (timeDeltaMs / 1000.0) else 0.0
+                    modeForSpeed(speed)
+                }
+                val pointIndex = current.points.size
+                segmentBuilder.add(pointIndex, mode)
+
                 val newPoints = current.points + point
                 val newDistance = current.distanceMeters + filterResult.distanceDelta
+                val newSegments = segmentBuilder.build()
                 val updated = current.copy(
                     points = newPoints,
-                    distanceMeters = newDistance
+                    distanceMeters = newDistance,
+                    segments = newSegments
                 )
                 _recording.value = updated
                 lastKeptPoint = newFix
@@ -174,7 +225,6 @@ object LogSession {
             }
         }
     }
-
 
     fun addSpot(spot: Spot) {
         val current = _recording.value
@@ -212,7 +262,8 @@ object LogSession {
 
     fun stop(context: Context? = null): Recording? {
         val current = _recording.value ?: return null
-        val rec = current.copy(finishedAt = System.currentTimeMillis())
+        val segments = mergeShort(segmentBuilder.build(), current.points)
+        val rec = current.copy(finishedAt = System.currentTimeMillis(), segments = segments)
         finished = rec
         _recording.value = null
         ioScope.launch {
@@ -300,6 +351,9 @@ object LogSession {
         init(context)
         _recording.value = null
         lastKeptPoint = null
+        segmentBuilder = SegmentBuilder()
+        latestActivityMode = null
+        latestActivityTime = 0L
         clearFinished(context)
         dao?.clearAll()
     }
@@ -329,6 +383,16 @@ object LogSession {
             pointsArr.put(ptObj)
         }
         obj.put("points", pointsArr)
+
+        val segmentsArr = JSONArray()
+        for (seg in rec.segments) {
+            val segObj = JSONObject()
+            segObj.put("from", seg.from)
+            segObj.put("to", seg.to)
+            segObj.put("mode", seg.mode.name)
+            segmentsArr.put(segObj)
+        }
+        obj.put("segments", segmentsArr)
 
         val spotsArr = JSONArray()
         for (sp in rec.spots) {
@@ -362,6 +426,24 @@ object LogSession {
             for (i in 0 until pointsArr.length()) {
                 val ptObj = pointsArr.getJSONObject(i)
                 points.add(GeoPoint(ptObj.getDouble("lat"), ptObj.getDouble("lng")))
+            }
+
+            val segmentsArr = obj.optJSONArray("segments")
+            val segments = ArrayList<Segment>()
+            if (segmentsArr != null) {
+                for (i in 0 until segmentsArr.length()) {
+                    val segObj = segmentsArr.getJSONObject(i)
+                    val from = segObj.getInt("from")
+                    val to = segObj.getInt("to")
+                    val modeStr = segObj.getString("mode")
+                    val mode = try {
+                        TransportMode.valueOf(modeStr)
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        TransportMode.WALK
+                    }
+                    segments.add(Segment(from, to, mode))
+                }
             }
 
             val spotsArr = obj.getJSONArray("spots")
@@ -399,7 +481,8 @@ object LogSession {
                 points = points,
                 distanceMeters = distanceMeters,
                 spots = spots,
-                finishedAt = finishedAt
+                finishedAt = finishedAt,
+                segments = segments
             )
         } catch (e: Exception) {
             if (e is CancellationException) throw e

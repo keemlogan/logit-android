@@ -30,25 +30,32 @@ service cloud.firestore {
           || (isSignedIn() && logData.visibility == 'FRIENDS' && follows(request.auth.uid, logData.authorId) && follows(logData.authorId, request.auth.uid));
     }
 
+    function validLog(data) {
+      return data.visibility in ['PUBLIC', 'FOLLOWERS', 'FRIENDS', 'ONLY_ME']
+          && data.title is string
+          && data.title.size() >= 1
+          && data.title.size() <= 80
+          && data.caption is string
+          && data.caption.size() <= 500
+          && data.distanceMeters is number
+          && data.distanceMeters >= 0
+          && data.distanceMeters <= 1000000
+          && data.startedAt <= data.endedAt;
+    }
+
     match /logs/{logId} {
       allow read: if canReadLog(resource.data);
       allow create: if isAuthor(request.resource.data.authorId)
                   && request.resource.data.saveCount == 0
-                  && request.resource.data.visibility in ['PUBLIC', 'FOLLOWERS', 'FRIENDS', 'ONLY_ME']
-                  && request.resource.data.title is string
-                  && request.resource.data.title.size() >= 1
-                  && request.resource.data.title.size() <= 80
-                  && request.resource.data.caption is string
-                  && request.resource.data.caption.size() <= 500
-                  && request.resource.data.distanceMeters is number
-                  && request.resource.data.distanceMeters >= 0
-                  && request.resource.data.distanceMeters <= 1000000
-                  && request.resource.data.startedAt <= request.resource.data.endedAt
+                  && validLog(request.resource.data)
                   && request.resource.data.createdAt <= request.time.toMillis() + 300000
                   && request.resource.data.authorName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.displayName;
       allow update: if (isAuthor(resource.data.authorId)
                         && request.resource.data.authorId == resource.data.authorId
-                        && request.resource.data.saveCount == resource.data.saveCount)
+                        && request.resource.data.saveCount == resource.data.saveCount
+                        && validLog(request.resource.data)
+                        && request.resource.data.authorName == resource.data.authorName
+                        && request.resource.data.createdAt == resource.data.createdAt)
                   || (isSignedIn()
                       && canReadLog(resource.data)
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saveCount'])
@@ -65,6 +72,7 @@ service cloud.firestore {
     }
 
     match /follows/{followId} {
+      // Follows stay readable by signed-in users because follower and following counts of any profile are shown in the app
       allow read: if isSignedIn();
       allow create: if isFollower(request.resource.data.followerId)
                   && request.resource.data.followerId != request.resource.data.followeeId
@@ -74,17 +82,24 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow create: if isUser(userId);
+      allow create: if isUser(userId)
+                  && request.resource.data.displayName == request.auth.token.email.split('@')[0]
+                  && request.resource.data.username == request.auth.token.email.split('@')[0];
       allow update: if isUser(userId)
                   && request.resource.data.displayName == resource.data.displayName
                   && request.resource.data.username == resource.data.username;
+      allow delete: if isUser(userId);
 
       match /saved/{logId} {
         allow read: if isUser(userId);
         allow create: if isUser(userId)
                     && getAfter(/databases/$(database)/documents/logs/$(logId)).data.saveCount == get(/databases/$(database)/documents/logs/$(logId)).data.saveCount + 1;
         allow delete: if isUser(userId)
-                    && getAfter(/databases/$(database)/documents/logs/$(logId)).data.saveCount == get(/databases/$(database)/documents/logs/$(logId)).data.saveCount - 1;
+                    && (
+                      (getAfter(/databases/$(database)/documents/logs/$(logId)).data.saveCount == get(/databases/$(database)/documents/logs/$(logId)).data.saveCount - 1)
+                      || !exists(/databases/$(database)/documents/logs/$(logId))
+                      || !canReadLog(get(/databases/$(database)/documents/logs/$(logId)).data)
+                    );
       }
     }
   }

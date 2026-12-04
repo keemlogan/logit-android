@@ -57,7 +57,16 @@ object SavedLogs {
                 }
                 batch.commit().await()
             } catch (_: Exception) {
-                _savedIds.value = current
+                if (isCurrentlySaved) {
+                    try {
+                        val savedRef = db.collection("users").document(uid).collection("saved").document(id)
+                        savedRef.delete().await()
+                    } catch (_: Exception) {
+                        _savedIds.value = current
+                    }
+                } else {
+                    _savedIds.value = current
+                }
             }
         }
     }

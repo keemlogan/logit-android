@@ -23,6 +23,7 @@ import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import com.google.firebase.auth.FirebaseAuth
 import com.logit.app.data.Repositories
+import com.logit.app.data.firestore.FirestoreUsers
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.data.model.LogEntry
 import com.logit.app.data.model.Visibility
@@ -430,10 +431,20 @@ class HistoryFragment : Fragment() {
                 val logId = "log_${System.currentTimeMillis()}"
                 val uid = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
 
+                val authorName = if (FirebaseAuth.getInstance().currentUser != null) {
+                    try {
+                        FirestoreUsers.get(uid)?.displayName ?: SampleUsers.ME.displayName
+                    } catch (_: Exception) {
+                        SampleUsers.ME.displayName
+                    }
+                } else {
+                    SampleUsers.ME.displayName
+                }
+
                 val logEntry = LogEntry(
                     id = logId,
                     authorId = uid,
-                    authorName = SampleUsers.ME.displayName,
+                    authorName = authorName,
                     title = title,
                     caption = "",
                     tags = emptyList(),

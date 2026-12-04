@@ -23,23 +23,41 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/follows/$(followerId + '_' + followeeId));
     }
 
+    function canReadLog(logData) {
+      return logData.visibility == 'PUBLIC'
+          || isAuthor(logData.authorId)
+          || (isSignedIn() && logData.visibility == 'FOLLOWERS' && follows(request.auth.uid, logData.authorId))
+          || (isSignedIn() && logData.visibility == 'FRIENDS' && follows(request.auth.uid, logData.authorId) && follows(logData.authorId, request.auth.uid));
+    }
+
     match /logs/{logId} {
-      allow read: if resource.data.visibility == 'PUBLIC'
-                  || isAuthor(resource.data.authorId)
-                  || (isSignedIn() && resource.data.visibility == 'FOLLOWERS' && follows(request.auth.uid, resource.data.authorId))
-                  || (isSignedIn() && resource.data.visibility == 'FRIENDS' && follows(request.auth.uid, resource.data.authorId) && follows(resource.data.authorId, request.auth.uid));
+      allow read: if canReadLog(resource.data);
       allow create: if isAuthor(request.resource.data.authorId)
-                  && request.resource.data.get('saveCount', 0) == 0
-                  && request.resource.data.visibility in ['PUBLIC', 'FOLLOWERS', 'FRIENDS', 'ONLY_ME'];
-      allow update: if (isAuthor(resource.data.authorId) && request.resource.data.authorId == resource.data.authorId)
+                  && request.resource.data.saveCount == 0
+                  && request.resource.data.visibility in ['PUBLIC', 'FOLLOWERS', 'FRIENDS', 'ONLY_ME']
+                  && request.resource.data.title is string
+                  && request.resource.data.title.size() >= 1
+                  && request.resource.data.title.size() <= 80
+                  && request.resource.data.caption is string
+                  && request.resource.data.caption.size() <= 500
+                  && request.resource.data.distanceMeters is number
+                  && request.resource.data.distanceMeters >= 0
+                  && request.resource.data.distanceMeters <= 1000000
+                  && request.resource.data.startedAt <= request.resource.data.endedAt
+                  && request.resource.data.createdAt <= request.time.toMillis() + 300000
+                  && request.resource.data.authorName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.displayName;
+      allow update: if (isAuthor(resource.data.authorId)
+                        && request.resource.data.authorId == resource.data.authorId
+                        && request.resource.data.saveCount == resource.data.saveCount)
                   || (isSignedIn()
+                      && canReadLog(resource.data)
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saveCount'])
                       && (
-                        (request.resource.data.saveCount == resource.data.get('saveCount', 0) + 1
+                        (request.resource.data.saveCount == resource.data.saveCount + 1
                          && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId))
                          && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId)))
                         ||
-                        (request.resource.data.saveCount == resource.data.get('saveCount', 0) - 1
+                        (request.resource.data.saveCount == resource.data.saveCount - 1
                          && exists(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId))
                          && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/saved/$(logId)))
                       ));
@@ -48,16 +66,25 @@ service cloud.firestore {
 
     match /follows/{followId} {
       allow read: if isSignedIn();
-      allow create: if isFollower(request.resource.data.followerId) && followId == request.resource.data.followerId + '_' + request.resource.data.followeeId;
+      allow create: if isFollower(request.resource.data.followerId)
+                  && request.resource.data.followerId != request.resource.data.followeeId
+                  && followId == request.resource.data.followerId + '_' + request.resource.data.followeeId;
       allow delete: if isFollower(resource.data.followerId);
     }
 
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow write: if isUser(userId);
+      allow create: if isUser(userId);
+      allow update: if isUser(userId)
+                  && request.resource.data.displayName == resource.data.displayName
+                  && request.resource.data.username == resource.data.username;
 
       match /saved/{logId} {
-        allow read, write: if isUser(userId);
+        allow read: if isUser(userId);
+        allow create: if isUser(userId)
+                    && getAfter(/databases/$(database)/documents/logs/$(logId)).data.saveCount == get(/databases/$(database)/documents/logs/$(logId)).data.saveCount + 1;
+        allow delete: if isUser(userId)
+                    && getAfter(/databases/$(database)/documents/logs/$(logId)).data.saveCount == get(/databases/$(database)/documents/logs/$(logId)).data.saveCount - 1;
       }
     }
   }

@@ -400,13 +400,20 @@ class ProfileFragment : Fragment() {
                                 if (e is CancellationException) throw e
                                 val currentProfile = withTimeoutOrNull(5_000) {
                                     FirestoreUsers.get(currentUserId)
-                                } ?: profile.copy(bio = newBio)
-                                val res = withTimeoutOrNull(10_000) {
-                                    FirestoreUsers.save(currentProfile.copy(bio = newBio))
-                                    true
                                 }
-                                if (res == null) {
-                                    timedOut = true
+                                if (currentProfile != null) {
+                                    val res = withTimeoutOrNull(10_000) {
+                                        FirebaseFirestore.getInstance().collection("users").document(currentUserId)
+                                            .update("bio", newBio).await()
+                                        true
+                                    }
+                                    if (res == null) timedOut = true
+                                } else {
+                                    val res = withTimeoutOrNull(10_000) {
+                                        FirestoreUsers.save(profile.copy(bio = newBio))
+                                        true
+                                    }
+                                    if (res == null) timedOut = true
                                 }
                             }
                         }

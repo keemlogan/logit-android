@@ -36,6 +36,11 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
     private val _state = MutableStateFlow<PublishUiState>(PublishUiState.Idle)
     val state: StateFlow<PublishUiState> = _state.asStateFlow()
 
+    var selectedVisibility: Visibility = Visibility.FOLLOWERS
+    var title: String = "Afternoon walk"
+    var caption: String = ""
+    val selectedTags = mutableSetOf<String>()
+
     private val repository get() = Repositories.logs
 
     fun resetState() {
@@ -50,8 +55,9 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
     ) {
         if (_state.value is PublishUiState.Uploading) return
 
-        val recording = LogSession.finished ?: run {
-            _state.value = PublishUiState.Error("Couldn't publish. Check your connection.")
+        val recording = LogSession.finished
+        if (recording == null || recording.points.isEmpty() || recording.distanceMeters <= 0.0) {
+            _state.value = PublishUiState.Error("This log has no route yet.")
             return
         }
 

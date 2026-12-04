@@ -15,6 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
@@ -49,16 +50,9 @@ class HistoryFragment : Fragment() {
 
     private var progressBar: com.google.android.material.progressindicator.LinearProgressIndicator? = null
 
-    private var startHour = 13
-    private var startMinute = 0
-    private var endHour = 17
-    private var endMinute = 30
+    private val viewModel: HistoryViewModel by viewModels()
 
-    private var selectedVisibility = Visibility.FOLLOWERS
     private val repository get() = Repositories.logs
-
-    private var isTitleManuallyEdited = false
-    private var lastDayText = "Yesterday"
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -131,48 +125,56 @@ class HistoryFragment : Fragment() {
         setupDayChips()
         setupVisibilityRows()
 
+        binding.etTitle.setText(viewModel.title)
         binding.etTitle.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                isTitleManuallyEdited = true
+                viewModel.title = s?.toString() ?: ""
+                viewModel.isTitleManuallyEdited = true
             }
         })
 
+        binding.btnStartTime.text = formatTime(viewModel.startHour, viewModel.startMinute)
         binding.btnStartTime.setOnClickListener {
             val picker = MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_12H)
-                .setHour(startHour)
-                .setMinute(startMinute)
+                .setHour(viewModel.startHour)
+                .setMinute(viewModel.startMinute)
                 .setTitleText("Start time")
                 .build()
             picker.addOnPositiveButtonClickListener {
-                startHour = picker.hour
-                startMinute = picker.minute
-                binding.btnStartTime.text = formatTime(startHour, startMinute)
+                viewModel.startHour = picker.hour
+                viewModel.startMinute = picker.minute
+                binding.btnStartTime.text = formatTime(viewModel.startHour, viewModel.startMinute)
                 loadHistoryData()
             }
             picker.show(childFragmentManager, "startTimePicker")
         }
 
+        binding.btnEndTime.text = formatTime(viewModel.endHour, viewModel.endMinute)
         binding.btnEndTime.setOnClickListener {
             val picker = MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_12H)
-                .setHour(endHour)
-                .setMinute(endMinute)
+                .setHour(viewModel.endHour)
+                .setMinute(viewModel.endMinute)
                 .setTitleText("End time")
                 .build()
             picker.addOnPositiveButtonClickListener {
-                endHour = picker.hour
-                endMinute = picker.minute
-                binding.btnEndTime.text = formatTime(endHour, endMinute)
+                viewModel.endHour = picker.hour
+                viewModel.endMinute = picker.minute
+                binding.btnEndTime.text = formatTime(viewModel.endHour, viewModel.endMinute)
                 loadHistoryData()
             }
             picker.show(childFragmentManager, "endTimePicker")
         }
 
         binding.btnPostHistory.setOnClickListener {
-            postHistoryLog()
+            tryPostHistory()
+        }
+
+        binding.containerPostHistory.setOnClickListener {
+            tryPostHistory()
         }
 
         loadHistoryData()
@@ -202,14 +204,18 @@ class HistoryFragment : Fragment() {
             chip.tag = cal.clone() as Calendar
             chip.isCheckable = true
             chip.isCheckedIconVisible = false
-            if (index == 1) { // Yesterday default
+            if (index == viewModel.selectedDayIndex) {
                 chip.isChecked = true
             }
             chipGroup.addView(chip)
         }
 
-        chipGroup.setOnCheckedChangeListener { _, _ ->
-            isTitleManuallyEdited = false
+        chipGroup.setOnCheckedChangeListener { group, checkedId ->
+            val checkedChip = group.findViewById<Chip>(checkedId)
+            if (checkedChip != null) {
+                viewModel.selectedDayIndex = group.indexOfChild(checkedChip)
+            }
+            viewModel.isTitleManuallyEdited = false
             loadHistoryData()
         }
     }
@@ -226,12 +232,12 @@ class HistoryFragment : Fragment() {
             row.tvName.text = data.first
             row.tvDescription.text = data.second
             row.ivIcon.setImageResource(data.third)
-            row.ivRadio.isSelected = (visibility == selectedVisibility)
+            row.ivRadio.isSelected = (visibility == viewModel.visibility)
 
             row.root.setOnClickListener {
-                selectedVisibility = visibility
+                viewModel.visibility = visibility
                 rows.forEach { (r, v, _) ->
-                    r.ivRadio.isSelected = (v == selectedVisibility)
+                    r.ivRadio.isSelected = (v == viewModel.visibility)
                 }
             }
         }
@@ -250,24 +256,30 @@ class HistoryFragment : Fragment() {
         val dayText = selectedChip?.text?.toString() ?: "Yesterday"
 
         val startCal = (dayCal.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, startHour)
-            set(Calendar.MINUTE, startMinute)
+            set(Calendar.HOUR_OF_DAY, viewModel.startHour)
+            set(Calendar.MINUTE, viewModel.startMinute)
             set(Calendar.SECOND, 0)
         }
         val endCal = (dayCal.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, endHour)
-            set(Calendar.MINUTE, endMinute)
+            set(Calendar.HOUR_OF_DAY, viewModel.endHour)
+            set(Calendar.MINUTE, viewModel.endMinute)
             set(Calendar.SECOND, 0)
         }
 
         val startTime = startCal.timeInMillis
         val endTime = endCal.timeInMillis
 
+        val isTimeValid = startTime < endTime
+
         viewLifecycleOwner.lifecycleScope.launch {
-            val points = withContext(Dispatchers.IO) {
-                val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
-                val allPoints = dao.getAllPoints()
-                HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
+            val points = if (isTimeValid) {
+                withContext(Dispatchers.IO) {
+                    val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
+                    val allPoints = dao.getAllPoints()
+                    HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
+                }
+            } else {
+                emptyList()
             }
 
             var totalDist = 0.0
@@ -314,18 +326,73 @@ class HistoryFragment : Fragment() {
                 "$dayText's walk"
             }
 
-            if (!isTitleManuallyEdited || dayText != lastDayText) {
+            if (!viewModel.isTitleManuallyEdited || dayText != viewModel.lastDayText) {
+                viewModel.title = defaultTitle
                 binding.etTitle.setText(defaultTitle)
-                isTitleManuallyEdited = false
+                viewModel.isTitleManuallyEdited = false
             }
-            lastDayText = dayText
+            viewModel.lastDayText = dayText
 
-            binding.btnPostHistory.isEnabled = points.size >= 2
+            val canPost = isTimeValid && points.size >= 2
+            val reason = if (!isTimeValid) {
+                "End time must be after start time."
+            } else if (points.size < 2) {
+                "No location points in this time range."
+            } else {
+                null
+            }
+            setPostButtonEnabled(canPost, reason)
         }
     }
 
-    private fun postHistoryLog() {
-        val title = binding.etTitle.text.toString().trim()
+    private fun tryPostHistory() {
+        val checkedChipId = binding.chipGroupDay.checkedChipId
+        val selectedChip = binding.chipGroupDay.findViewById<Chip>(checkedChipId)
+        val dayCal = (selectedChip?.tag as? Calendar) ?: Calendar.getInstance()
+
+        val startCal = (dayCal.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, viewModel.startHour)
+            set(Calendar.MINUTE, viewModel.startMinute)
+            set(Calendar.SECOND, 0)
+        }
+        val endCal = (dayCal.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, viewModel.endHour)
+            set(Calendar.MINUTE, viewModel.endMinute)
+            set(Calendar.SECOND, 0)
+        }
+
+        val startTime = startCal.timeInMillis
+        val endTime = endCal.timeInMillis
+
+        if (startTime >= endTime) {
+            Snackbar.make(binding.root, "End time must be after start time.", Snackbar.LENGTH_SHORT)
+                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                .setTextColor(Color.WHITE)
+                .show()
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val points = withContext(Dispatchers.IO) {
+                val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
+                val allPoints = dao.getAllPoints()
+                HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
+            }
+
+            if (points.size < 2) {
+                Snackbar.make(binding.root, "No location points in this time range.", Snackbar.LENGTH_SHORT)
+                    .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                    .setTextColor(Color.WHITE)
+                    .show()
+                return@launch
+            }
+
+            postHistoryLog(startTime, endTime, points)
+        }
+    }
+
+    private fun postHistoryLog(startTime: Long, endTime: Long, points: List<GeoPoint>) {
+        val title = viewModel.title.trim()
         if (title.isEmpty()) {
             Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
@@ -334,40 +401,10 @@ class HistoryFragment : Fragment() {
             return
         }
 
-        val checkedChipId = binding.chipGroupDay.checkedChipId
-        val selectedChip = binding.chipGroupDay.findViewById<Chip>(checkedChipId)
-        val dayCal = (selectedChip?.tag as? Calendar) ?: Calendar.getInstance()
-
-        val startCal = (dayCal.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, startHour)
-            set(Calendar.MINUTE, startMinute)
-            set(Calendar.SECOND, 0)
-        }
-        val endCal = (dayCal.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, endHour)
-            set(Calendar.MINUTE, endMinute)
-            set(Calendar.SECOND, 0)
-        }
-
-        val startTime = startCal.timeInMillis
-        val endTime = endCal.timeInMillis
-
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                binding.btnPostHistory.isEnabled = false
+                setPostButtonEnabled(false, null)
                 progressBar?.visibility = View.VISIBLE
-
-                val points = withContext(Dispatchers.IO) {
-                    val dao = LogDatabase.getInstance(requireContext()).historyPointDao()
-                    val allPoints = dao.getAllPoints()
-                    HistoryRange.filterPointsByTimeRange(allPoints, startTime, endTime).map { GeoPoint(it.lat, it.lng) }
-                }
-
-                if (points.size < 2) {
-                    binding.btnPostHistory.isEnabled = true
-                    progressBar?.visibility = View.GONE
-                    return@launch
-                }
 
                 var totalDist = 0.0
                 for (i in 1 until points.size) {
@@ -406,7 +443,7 @@ class HistoryFragment : Fragment() {
                     startedAt = startTime,
                     endedAt = endTime,
                     distanceMeters = totalDist,
-                    visibility = selectedVisibility,
+                    visibility = viewModel.visibility,
                     saveCount = 0,
                     createdAt = System.currentTimeMillis()
                 )
@@ -436,14 +473,25 @@ class HistoryFragment : Fragment() {
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 if (_binding != null) {
-                    binding.btnPostHistory.isEnabled = true
                     progressBar?.visibility = View.GONE
+                    loadHistoryData()
                     Snackbar.make(binding.root, "Couldn't post. Check your connection.", Snackbar.LENGTH_LONG)
                         .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                         .setTextColor(Color.WHITE)
                         .show()
                 }
             }
+        }
+    }
+
+    private fun setPostButtonEnabled(enabled: Boolean, reason: String? = null) {
+        binding.btnPostHistory.isEnabled = enabled
+        binding.btnPostHistory.isClickable = enabled
+        if (enabled || reason == null) {
+            binding.tvPostReason.visibility = View.GONE
+        } else {
+            binding.tvPostReason.visibility = View.VISIBLE
+            binding.tvPostReason.text = reason
         }
     }
 

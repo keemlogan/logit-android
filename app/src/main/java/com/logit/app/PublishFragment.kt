@@ -49,12 +49,12 @@ class PublishFragment : Fragment() {
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                showDiscardDialog()
+                showLeaveDialog()
             }
         })
 
         binding.btnBack.setOnClickListener {
-            showDiscardDialog()
+            showLeaveDialog()
         }
 
         binding.btnPublishTop.setOnClickListener {
@@ -341,15 +341,17 @@ class PublishFragment : Fragment() {
         (requireActivity() as? MainActivity)?.selectTab(R.id.tabLog)
     }
 
-    private fun showDiscardDialog() {
+    private fun showLeaveDialog() {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Discard this log?")
-            .setNegativeButton("Keep editing") { dialog, _ ->
+            .setMessage("Leave without posting? Your log is kept and you can finish it from the Log tab.")
+            .setNegativeButton("Stay") { dialog, _ ->
                 dialog.dismiss()
             }
-            .setPositiveButton("Discard") { dialog, _ ->
+            .setPositiveButton("Leave") { dialog, _ ->
                 dialog.dismiss()
-                discardLog()
+                val fm = requireActivity().supportFragmentManager
+                fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                (requireActivity() as? MainActivity)?.selectTab(R.id.tabLog)
             }
             .show()
     }

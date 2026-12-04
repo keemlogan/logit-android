@@ -392,6 +392,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun reloadFeed() {
+        feedFragment.scrollToTopOnNextLoad = true
         feedFragment.loadLogs()
     }
 

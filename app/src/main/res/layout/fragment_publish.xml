@@ -24,7 +24,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_compass"
+            android:src="@drawable/ic_back"
             android:tint="@color/navy"
             android:contentDescription="@null"
             tools:ignore="UseAppTint" />

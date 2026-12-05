@@ -42,7 +42,7 @@ adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi s
 
 ## 4. One-Minute Shot List
 
-1. **Explore Tab**: Browse trending public explorations, filter with sort & tag chips, and view public log cards.
+1. **Explore Tab**: Browse public explorations and hidden gems (lesser-known Logs get 3× the chance to come first), filter with sort & tag chips, and view public log cards.
    - compare with prototype ?s=explore: [https://logit-jet.vercel.app/?s=explore](https://logit-jet.vercel.app/?s=explore)
 
 2. **Log Detail View**: Open a published log to inspect the hero map, author, stats, and saved counts.

@@ -374,7 +374,10 @@ class HistoryFragment : Fragment() {
                     try {
                         val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
                         val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
-                        addresses?.firstOrNull()?.subLocality
+                        val addr = addresses?.firstOrNull()
+                        addr?.subLocality?.takeIf { it.isNotBlank() }
+                            ?: addr?.locality?.takeIf { it.isNotBlank() }
+                            ?: addr?.adminArea?.takeIf { it.isNotBlank() }
                     } catch (_: Exception) {
                         null
                     }
@@ -494,19 +497,25 @@ class HistoryFragment : Fragment() {
                 val segments = mergeShort(segmentBuilder.build(), points)
 
                 val firstPoint = points.firstOrNull()
-                val countryCode = if (firstPoint != null) {
+                val (countryCode, area) = if (firstPoint != null) {
                     withContext(Dispatchers.IO) {
                         try {
                             val geocoder = android.location.Geocoder(requireContext(), Locale.getDefault())
                             val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
-                            addresses?.firstOrNull()?.countryCode ?: "KR"
+                            val address = addresses?.firstOrNull()
+                            val cc = address?.countryCode ?: "KR"
+                            val ar = address?.subLocality?.takeIf { it.isNotBlank() }
+                                ?: address?.locality?.takeIf { it.isNotBlank() }
+                                ?: address?.adminArea?.takeIf { it.isNotBlank() }
+                                ?: ""
+                            Pair(cc, ar)
                         } catch (e: Exception) {
                             if (e is CancellationException) throw e
-                            "KR"
+                            Pair("KR", "")
                         }
                     }
                 } else {
-                    "KR"
+                    Pair("KR", "")
                 }
 
                 val logId = "log_${System.currentTimeMillis()}"
@@ -530,6 +539,7 @@ class HistoryFragment : Fragment() {
                     caption = "",
                     tags = emptyList(),
                     countryCode = countryCode,
+                    area = area,
                     route = points,
                     segments = segments,
                     spots = emptyList(),

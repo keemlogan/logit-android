@@ -115,7 +115,7 @@ class PublishFragment : Fragment() {
 
         val recording = LogSession.finished
         if (recording != null) {
-            binding.routePreview.setRoute(recording.points, recording.spots.map { it.location })
+            binding.routePreview.setRoute(recording.points, recording.spots.map { it.location }, recording.segments)
 
             binding.statDistance.label.text = "Distance"
             binding.statDistance.value.text = Format.distance(recording.distanceMeters)
@@ -226,7 +226,7 @@ class PublishFragment : Fragment() {
 
         binding.statDistance.value.text = Format.distance(recording.distanceMeters)
         binding.statSpots.value.text = recording.spots.size.toString()
-        binding.routePreview.setRoute(recording.points, recording.spots.map { it.location })
+        binding.routePreview.setRoute(recording.points, recording.spots.map { it.location }, recording.segments)
 
         recording.spots.forEachIndexed { index, spot ->
             val spotBinding = ItemPublishSpotBinding.inflate(layoutInflater, binding.spotsContainer, false)

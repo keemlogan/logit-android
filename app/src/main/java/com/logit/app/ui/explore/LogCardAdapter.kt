@@ -20,6 +20,7 @@ import com.logit.app.data.model.LogEntry
 import com.logit.app.databinding.ItemLogCardBinding
 import com.logit.app.ui.common.CardMap
 import com.logit.app.ui.common.MapStyle
+import com.logit.app.ui.common.TransportStyle
 import com.logit.app.util.Format
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -158,7 +159,7 @@ class LogCardAdapter(
             map.uiSettings.isMapToolbarEnabled = false
 
             if (log.route.isNotEmpty()) {
-                map.addPolyline(MapStyle.routeLine(context, log.route))
+                TransportStyle.addRoutePolylines(context, map, log)
             }
 
             val markerMap = mutableMapOf<Int, Marker>()

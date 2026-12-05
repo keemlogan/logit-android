@@ -22,10 +22,12 @@ import com.logit.app.R
 import com.logit.app.data.Repositories
 import com.logit.app.data.SavedLogs
 import com.logit.app.data.model.LogEntry
+import com.logit.app.data.model.TransportMode
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentLogDetailBinding
 import com.logit.app.databinding.ItemSpotStepBinding
 import com.logit.app.ui.common.MapStyle
+import com.logit.app.ui.common.TransportStyle
 import com.logit.app.util.Format
 import com.logit.app.util.ShareLinks
 import com.logit.app.util.showLoadErrorSnackbar
@@ -150,7 +152,7 @@ class LogDetailFragment : Fragment() {
             map.uiSettings.isMyLocationButtonEnabled = false
 
             if (log.route.isNotEmpty()) {
-                map.addPolyline(MapStyle.routeLine(requireContext(), log.route))
+                TransportStyle.addRoutePolylines(requireContext(), map, log)
             }
             log.spots.forEachIndexed { index, spot ->
                 map.addMarker(
@@ -192,6 +194,46 @@ class LogDetailFragment : Fragment() {
         // Share button
         binding.btnShare.setOnClickListener {
             ShareLinks.share(requireContext(), log, binding.root)
+        }
+
+        // Transport legend
+        val modeDistances = mutableMapOf<TransportMode, Double>()
+        if (log.segments.isEmpty()) {
+            val dist = if (log.distanceMeters > 0.0) log.distanceMeters else {
+                var d = 0.0
+                for (i in 0 until log.route.size - 1) {
+                    d += com.logit.app.util.distanceMeters(log.route[i], log.route[i+1])
+                }
+                d
+            }
+            if (dist > 0.0) {
+                modeDistances[TransportMode.WALK] = dist
+            }
+        } else {
+            for (seg in log.segments) {
+                val dist = com.logit.app.util.segmentLength(seg, log.route)
+                if (dist > 0.0) {
+                    modeDistances[seg.mode] = (modeDistances[seg.mode] ?: 0.0) + dist
+                }
+            }
+            if (modeDistances.isEmpty() && log.distanceMeters > 0.0) {
+                modeDistances[TransportMode.WALK] = log.distanceMeters
+            }
+        }
+
+        val legendText = modeDistances.entries
+            .filter { it.value > 0.0 }
+            .map { (mode, dist) ->
+                val label = TransportStyle.labelForMode(mode)
+                "$label ${Format.distance(dist)}"
+            }
+            .joinToString(" · ")
+
+        if (legendText.isNotEmpty()) {
+            binding.tvTransportLegend.visibility = View.VISIBLE
+            binding.tvTransportLegend.text = legendText
+        } else {
+            binding.tvTransportLegend.visibility = View.GONE
         }
 
         // Author row

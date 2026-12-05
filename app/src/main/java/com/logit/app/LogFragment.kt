@@ -35,6 +35,7 @@ import com.logit.app.log.LocationService
 import com.logit.app.log.LogSession
 import com.logit.app.log.Recording
 import com.logit.app.ui.common.MapStyle
+import com.logit.app.ui.common.TransportStyle
 import com.logit.app.util.Format
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -49,7 +50,7 @@ class LogFragment : Fragment() {
 
     private var timerJob: Job? = null
     private var googleMap: GoogleMap? = null
-    private var polyline: Polyline? = null
+    private val polylines = mutableListOf<Polyline>()
     private var meMarker: Marker? = null
     private val spotMarkers = mutableMapOf<String, Marker>()
     private var lastRecordedPoint: GeoPoint? = null
@@ -203,12 +204,9 @@ class LogFragment : Fragment() {
             updatePills(true)
             val points = recording.points
             if (points.isNotEmpty()) {
-                val routeOptions = MapStyle.routeLine(requireContext(), points)
-                if (polyline == null) {
-                    polyline = map.addPolyline(routeOptions)
-                } else {
-                    polyline?.points = routeOptions.points
-                }
+                polylines.forEach { it.remove() }
+                polylines.clear()
+                polylines.addAll(TransportStyle.addRoutePolylines(requireContext(), map, points, recording.segments))
                 val latest = points.last()
                 val latestLatLng = LatLng(latest.lat, latest.lng)
                 if (meMarker == null) {
@@ -267,10 +265,8 @@ class LogFragment : Fragment() {
             }
         } else {
             updatePills(false)
-            if (polyline != null) {
-                polyline?.remove()
-                polyline = null
-            }
+            polylines.forEach { it.remove() }
+            polylines.clear()
             if (meMarker != null) {
                 meMarker?.remove()
                 meMarker = null
@@ -428,8 +424,8 @@ class LogFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         stopTimer()
-        polyline?.remove()
-        polyline = null
+        polylines.forEach { it.remove() }
+        polylines.clear()
         meMarker?.remove()
         meMarker = null
         spotMarkers.values.forEach { it.remove() }

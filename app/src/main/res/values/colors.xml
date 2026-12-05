@@ -15,4 +15,12 @@
     <color name="map_bg">#EEF0F4</color>
     <color name="navy_overlay">#BF1E2A4A</color>
     <color name="radio_off">#B9C0D2</color>
+
+    <!-- Transport Mode Colors -->
+    <color name="transport_walk">#1E2A4A</color>
+    <color name="transport_bike">#2E7D32</color>
+    <color name="transport_vehicle">#F97316</color>
+    <color name="transport_subway">#9333EA</color>
+    <color name="transport_boat">#2196F3</color>
+    <color name="transport_plane">#6B7280</color>
 </resources>

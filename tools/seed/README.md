@@ -31,3 +31,11 @@ node seed.mjs
 ```
 
 > **Note:** The script uses `.set()` with explicit document IDs, making it idempotent (safe to run multiple times without creating duplicates).
+
+## Fixing Log Routes
+
+To reorder log spots using nearest-neighbor and fetch walking routes from OSRM, run:
+
+```bash
+python3 fix_routes.py
+```

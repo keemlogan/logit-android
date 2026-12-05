@@ -1,0 +1,267 @@
+<resources>
+    <string name="app_name">logit</string>
+    <string name="tab_explore">둘러보기</string>
+    <string name="tab_log">로그</string>
+    <string name="tab_feed">피드</string>
+    <string name="tab_profile">프로필</string>
+    <string name="sort_lesser_known">잘 알려지지 않은 로그 우선</string>
+    <string name="sort_latest">최신순</string>
+    <string name="sort_fewest_saves">저장 적은순</string>
+    <string name="sort_most_saves">저장 많은순</string>
+    <string name="no_public_logs_empty">아직 공개된 로그가 없습니다. 첫 번째 로그를 남겨보세요.</string>
+    <string name="sort">정렬</string>
+    <string name="shuffle">셔플</string>
+    <plurals name="public_logs_count">
+        <item quantity="other">%2$s의 공개 로그 %1$d개</item>
+    </plurals>
+    <string name="lesser_known_note_suffix">. 숨은 로그는 상위에 노출될 확률이 3배 높으며, 방문할 때마다 섞입니다.</string>
+    <string name="save">저장</string>
+    <string name="saved">저장됨</string>
+    <plurals name="save_count">
+        <item quantity="other">저장 %1$d회</item>
+    </plurals>
+    <string name="share">공유</string>
+    <string name="back">뒤로</string>
+    <string name="no_spots">이 로그에 스팟이 아직 없습니다.</string>
+    <string name="no_logs_yet">아직 로그가 없습니다.</string>
+    <string name="logs">로그</string>
+    <string name="followers">팔로워</string>
+    <string name="following">팔로잉</string>
+    <string name="edit_profile">프로필 편집</string>
+    <string name="share_profile">프로필 공유</string>
+    <string name="follow">팔로우</string>
+    <string name="following_btn">팔로잉</string>
+    <string name="follow_back">맞팔로우</string>
+    <string name="friends">친구</string>
+    <string name="follows_you">회원님을 팔로우함</string>
+    <string name="mutual_note">서로 팔로우 중이므로 %1$s님의 친구 전용 로그도 볼 수 있습니다.</string>
+
+    <!-- Common / Shared actions & labels -->
+    <string name="stat_distance">거리</string>
+    <string name="stat_time">시간</string>
+    <string name="stat_spots">스팟</string>
+    <string name="retry">재시도</string>
+    <string name="edit">편집</string>
+    <string name="cancel">취소</string>
+    <string name="required">필수</string>
+    <string name="discard">버리기</string>
+    <string name="keep_editing">계속 편집하기</string>
+    <string name="remove">제거</string>
+    <string name="delete">삭제</string>
+    <string name="settings">설정</string>
+    <string name="merge">병합</string>
+    <string name="section_transport">이동수단</string>
+    <string name="section_title">제목</string>
+    <string name="section_caption">캡션</string>
+    <string name="section_tags">태그</string>
+    <string name="section_visibility">이 로그를 볼 수 있는 사람</string>
+    <string name="section_spots">스팟</string>
+
+    <!-- Transport modes -->
+    <string name="transport_mode_walk">도보</string>
+    <string name="transport_mode_bike">자전거</string>
+    <string name="transport_mode_vehicle">차량</string>
+    <string name="transport_mode_car">자동차</string>
+    <string name="transport_mode_bus">버스</string>
+    <string name="transport_mode_subway">지하철</string>
+    <string name="transport_mode_train">기차</string>
+    <string name="transport_mode_boat">선박</string>
+    <string name="transport_mode_plane">비행기</string>
+
+    <!-- Visibility options -->
+    <string name="visibility_friends">친구</string>
+    <string name="visibility_friends_desc">서로 팔로우하는 사람들</string>
+    <string name="visibility_followers">팔로워</string>
+    <string name="visibility_followers_desc">회원님을 팔로우하는 모든 사람</string>
+    <string name="visibility_public">공개</string>
+    <string name="visibility_public_desc">모든 사람 (둘러보기에도 표시됨)</string>
+    <string name="visibility_only_me">나만 보기</string>
+    <string name="visibility_only_me_desc">본인만</string>
+
+    <!-- Tags -->
+    <string name="tag_food">음식</string>
+    <string name="tag_cafe">카페</string>
+    <string name="tag_nature">자연</string>
+    <string name="tag_heritage">문화유산</string>
+    <string name="tag_night">야경</string>
+    <string name="tag_rainy_day">비 오는 날</string>
+
+    <!-- Sign In / Sign Up -->
+    <string name="sign_in_tagline">걸어온 길과 그 위의 장소를 기록하세요.</string>
+    <string name="email">이메일</string>
+    <string name="password">비밀번호</string>
+    <string name="sign_in">로그인</string>
+    <string name="create_account">계정 만들기</string>
+    <string name="create_account_action">계정 생성</string>
+    <string name="have_account">계정이 있습니다</string>
+    <string name="sign_out">로그아웃</string>
+    <string name="signin_error_email_required">이메일을 입력해주세요.</string>
+    <string name="signin_error_email_invalid">유효한 이메일을 입력해주세요.</string>
+    <string name="signin_error_password_required">비밀번호를 입력해주세요.</string>
+    <string name="signin_error_password_min_length">비밀번호는 6자 이상이어야 합니다.</string>
+    <string name="signin_error_wrong_credentials">이메일 또는 비밀번호가 올바르지 않습니다.</string>
+    <string name="signin_error_email_already_used">이미 사용 중인 이메일입니다.</string>
+    <string name="signin_error_network">네트워크 연결을 확인해주세요.</string>
+
+    <!-- Explore -->
+    <string name="explore_error_load_failed">로그를 불러오지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+    <string name="explore_note_lesser_known">%1$s. 숨은 로그는 상위에 노출될 확률이 3배 높으며, 방문할 때마다 섞입니다.</string>
+    <string name="explore_note_standard">%1$s.</string>
+    <string name="explore_tag_format">#%1$s</string>
+
+    <!-- Log Card -->
+    <string name="log_card_area_visibility">%1$s · %2$s</string>
+    <string name="log_card_lesser_known">숨은 로그</string>
+    <string name="log_card_footer_caught_up">모든 최신 로그를 확인했습니다.</string>
+
+    <!-- Log Detail -->
+    <string name="log_detail_error_load_failed">이 로그를 불러오지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+    <string name="log_detail_transport_format">%1$s %2$s</string>
+    <string name="log_detail_area_visibility">%1$s · %2$s</string>
+    <string name="log_detail_insight_hint">이 숫자는 본인만 볼 수 있습니다</string>
+    <string name="log_detail_not_available">더 이상 이용할 수 없는 로그입니다.</string>
+
+    <!-- Feed -->
+    <string name="feed_error_load_failed">피드를 불러오지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+    <string name="feed_peek_logging">기록 중 · %1$s</string>
+    <string name="feed_peek_back_to_map">지도로 돌아가기 ›</string>
+    <string name="feed_empty">다른 사람을 팔로우하여 여기에 로그를 표시해 보세요.</string>
+
+    <!-- Profile -->
+    <string name="profile_username_format">\@%1$s</string>
+    <string name="profile_share_text">logit에서 @%1$s님을 팔로우하세요</string>
+    <string name="profile_saved_offline">저장되었습니다. 온라인 상태가 되면 동기화됩니다.</string>
+    <string name="profile_dialog_unfollow_title">\@%1$s님 팔로우를 취소하시겠습니까?</string>
+    <string name="profile_unfollow">팔로우 취소</string>
+    <string name="profile_empty_load_failed">프로필을 불러오지 못했습니다.</string>
+    <string name="profile_error_load_failed">프로필을 불러오지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+    <string name="profile_dialog_sign_out_message">로그아웃하시겠습니까? 진행 중이거나 아직 게시되지 않은 로그는 삭제됩니다.</string>
+    <string name="profile_edit_bio_hint">간단한 소개를 입력하세요</string>
+    <string name="profile_edit_bio_title">소개 편집</string>
+    <string name="profile_error_save_bio_failed">소개를 저장하지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+
+    <!-- Share -->
+    <string name="share_error_only_public">공개 로그만 링크로 공유할 수 있습니다.</string>
+    <string name="share_text_format">logit의 %1$s: %2$s</string>
+    <string name="share_chooser_title">로그 공유</string>
+
+    <!-- Log screen -->
+    <string name="log_pill_gps_ready">GPS 준비됨</string>
+    <string name="log_pill_gps_off">GPS 꺼짐</string>
+    <string name="log_pill_logging">기록 중</string>
+    <string name="log_unpublished_title">아직 게시되지 않은 로그가 있습니다.</string>
+    <string name="log_unpublished_continue">계속하기</string>
+    <string name="log_idle_title">새 로그</string>
+    <string name="log_idle_hint_route">시작과 종료 사이의 경로만 저장되므로 집 위치는 지도에 남지 않습니다.</string>
+    <string name="log_idle_hint_spots">이동 중에 스팟을 추가해보세요. 제목과 위치만 있으면 충분하며, 사진, 유형, 메모는 선택사항입니다.</string>
+    <string name="log_btn_start">시작</string>
+    <string name="log_from_history_title">기록에서 가져오기</string>
+    <string name="log_from_history_hint">시작 버튼을 깜빡하셨나요? 시간 범위를 선택하여 게시하세요.</string>
+    <string name="log_btn_add_spot">스팟 추가</string>
+    <string name="log_btn_finish">완료</string>
+    <string name="log_dialog_discard_title">이 로그를 삭제하시겠습니까?</string>
+    <string name="log_dialog_discard_message">게시되지 않은 로그가 있습니다. 계속 편집하시겠습니까, 아니면 삭제하고 새로 시작하시겠습니까?</string>
+    <string name="log_dialog_discard_continue">계속하기</string>
+    <string name="log_dialog_discard_and_start">삭제하고 새로 시작</string>
+    <string name="log_location_off_snackbar">위치 서비스가 꺼져 있습니다. 로그를 시작하려면 허용해주세요.</string>
+
+    <!-- Add Spot sheet -->
+    <string name="add_spot_title">스팟 추가</string>
+    <string name="edit_spot_title">스팟 편집</string>
+    <string name="add_spot_btn_add">추가</string>
+    <string name="add_spot_remove_photo">사진 제거</string>
+    <string name="add_spot_label_title">제목</string>
+    <string name="add_spot_hint_title">스팟 제목</string>
+    <string name="add_spot_label_location">위치</string>
+    <string name="add_spot_location_hint_default">GPS 기준. 위치가 약간 어긋나면 핀을 드래그하세요.</string>
+    <string name="add_spot_location_hint_moved">수동으로 이동됨. 스팟이 여기에 고정되었습니다.</string>
+    <string name="add_spot_section_optional">선택사항 · 건너뛰어도 됩니다</string>
+    <string name="add_spot_label_type">유형</string>
+    <string name="spot_type_eat">식사</string>
+    <string name="spot_type_cafe">카페</string>
+    <string name="spot_type_do">활동</string>
+    <string name="spot_type_spot">스팟</string>
+    <string name="add_spot_label_photo">사진</string>
+    <string name="add_spot_photo_none">없음</string>
+    <string name="add_spot_label_note">한 줄</string>
+    <string name="add_spot_hint_note">어떤 점을 공유하고 싶으신가요?</string>
+    <string name="add_spot_dialog_discard_title">이 스팟을 삭제하시겠습니까?</string>
+
+    <!-- Publish screen -->
+    <string name="publish_title">로그 게시</string>
+    <string name="publish_btn_top">게시</string>
+    <string name="publish_default_title">오후 산책</string>
+    <string name="publish_hint_caption">오늘 하루를 특별하게 만든 것은 무엇인가요?</string>
+    <string name="publish_btn_add_spot">스팟 추가하기</string>
+    <string name="publish_btn_publish">로그 게시</string>
+    <string name="publish_btn_discard">로그 삭제</string>
+    <string name="publish_uploading_format">업로드 중 %1$d/%2$d…</string>
+    <string name="publish_photo_skipped">누락된 사진이 있어 건너뛰었습니다.</string>
+    <string name="publish_posted_format">로그 게시됨 · 공개 범위: %1$s</string>
+    <string name="publish_dialog_remove_spot_title">이 스팟을 제거하시겠습니까?</string>
+    <string name="publish_dialog_remove_spot_message">\"%1$s\"을(를) 정말 제거하시겠습니까?</string>
+    <string name="publish_error_no_route">이 로그에는 아직 경로가 없습니다.</string>
+    <string name="publish_error_title_required">로그 제목을 입력해주세요.</string>
+    <string name="publish_error_photo_upload_network">사진 업로드에는 네트워크 연결이 필요합니다. 온라인 상태에서 다시 시도해주세요.</string>
+    <string name="publish_error_photo_upload_failed">사진 업로드에 실패했습니다. 다시 시도해주세요.</string>
+    <string name="publish_error_network">게시하지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+    <string name="publish_dialog_leave_message">게시하지 않고 나가시겠습니까? 로그가 보관되며 로그탭에서 이어서 작성할 수 있습니다.</string>
+    <string name="publish_dialog_stay">머무르기</string>
+    <string name="publish_dialog_leave">나가기</string>
+
+    <!-- Edit Log screen -->
+    <string name="edit_log_title">로그 편집</string>
+    <string name="edit_log_btn_save">로그 저장</string>
+    <string name="edit_log_btn_discard">변경사항 버리기</string>
+    <string name="edit_log_error_not_found">로그를 찾을 수 없습니다.</string>
+    <string name="edit_log_error_load_failed">로그를 불러오지 못했습니다.</string>
+    <string name="edit_log_error_save_failed">변경사항을 저장하지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+    <string name="edit_log_dialog_discard_message">변경사항을 버리시겠습니까?</string>
+    <string name="edit_log_saved">저장되었습니다.</string>
+    <string name="edit_log_error_permission">지금은 이 로그를 저장할 수 없습니다. 다시 시도해주세요.</string>
+
+    <!-- History screen -->
+    <string name="history_switch_title">이 휴대폰에 위치 기록 유지</string>
+    <string name="history_switch_subtitle">이 휴대폰에만 30일간 저장됩니다.</string>
+    <string name="history_label_date">날짜</string>
+    <string name="history_label_time_range">시간 범위</string>
+    <string name="history_time_to">~</string>
+    <string name="history_spots_hint">스팟은 선택사항입니다. 게시 후 로그를 편집하여 스팟을 추가할 수 있습니다.</string>
+    <string name="history_privacy_hint">위치 기록은 이 휴대폰에 30일간 보관되며, 게시한 범위만 외부로 전송됩니다.</string>
+    <string name="history_btn_post">지금 게시</string>
+    <string name="history_picker_start_time">시작 시간</string>
+    <string name="history_picker_end_time">종료 시간</string>
+    <string name="history_picker_select_date">날짜 선택</string>
+    <string name="history_stat_points">포인트</string>
+    <string name="history_default_title_area">%2$s의 %1$s</string>
+    <string name="history_default_title_walk">%1$s님의 산책</string>
+    <string name="history_error_time_range">종료 시간은 시작 시간보다 이후여야 합니다.</string>
+    <string name="history_error_no_points">이 시간 범위에 위치 포인트가 없습니다.</string>
+    <string name="history_posted">로그 게시됨</string>
+    <string name="history_error_post_failed">게시하지 못했습니다. 네트워크 연결을 확인해주세요.</string>
+    <string name="history_location_off_snackbar">위치 서비스가 꺼져 있습니다. 기록을 유지하려면 설정에서 허용해주세요.</string>
+
+    <!-- Services -->
+    <string name="location_service_notification_title">경로 기록 중</string>
+    <string name="location_service_notification_text">탭하여 logit 열기. 이 로그만 기록됩니다.</string>
+    <string name="location_service_channel_name">경로 기록</string>
+    <string name="location_service_channel_description">진행 중인 경로 기록 알림</string>
+    <string name="location_service_stay_title">%1$d분 동안 머물렀습니다. 스팟을 추가하시겠습니까?</string>
+    <string name="location_service_stay_text">탭하여 추가하세요. 장소 이름을 직접 지어줄 수 있습니다.</string>
+    <string name="location_service_stays_channel_name">체류</string>
+    <string name="location_service_stays_channel_description">기록 중 감지된 체류 알림</string>
+
+    <string name="history_service_notification_title">위치 기록 켜짐</string>
+    <string name="history_service_notification_text">이 휴대폰에만 30일간 저장됩니다.</string>
+    <string name="history_service_channel_name">위치 기록</string>
+    <string name="history_service_channel_description">진행 중인 위치 기록</string>
+
+    <string name="history_switch_content_description">이 휴대폰에 위치 기록 유지</string>
+    <string name="add_spot_desc_camera">사진 촬영</string>
+    <string name="add_spot_desc_gallery">갤러리에서 선택</string>
+    <string name="add_spot_desc_none">사진 없음</string>
+    <string name="spot_title_format">%1$d. %2$s</string>
+    <string name="duration_hours_minutes">%1$d시간 %2$02d분</string>
+    <string name="stat_count_format">%1$d</string>
+    <string name="spot_meta_format">%1$s · %2$s</string>
+</resources>

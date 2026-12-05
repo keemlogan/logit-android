@@ -10,7 +10,9 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
@@ -20,11 +22,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.storage.FirebaseStorage
 import com.logit.app.data.Repositories
 import com.logit.app.data.model.GeoPoint
-import com.logit.app.data.model.LogEntry
-import com.logit.app.data.model.Segment
 import com.logit.app.data.model.Spot
 import com.logit.app.data.model.SpotType
-import com.logit.app.data.model.TransportMode
 import com.logit.app.data.model.Visibility
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentEditLogBinding
@@ -44,22 +43,9 @@ class EditLogFragment : Fragment() {
     private var _binding: FragmentEditLogBinding? = null
     private val binding get() = _binding!!
 
+    private val viewModel: EditLogViewModel by viewModels()
+
     private val logId: String by lazy { arguments?.getString(ARG_LOG_ID) ?: "" }
-    private var loadedLog: LogEntry? = null
-
-    private var selectedVisibility: Visibility = Visibility.FOLLOWERS
-    private var segments: MutableList<Segment> = mutableListOf()
-    private var spots: MutableList<Spot> = mutableListOf()
-    private val selectedTags = mutableSetOf<String>()
-
-    private var initialTitle: String = ""
-    private var initialCaption: String = ""
-    private var initialVisibility: Visibility = Visibility.FOLLOWERS
-    private var initialTags: Set<String> = emptySet()
-    private var initialSegments: List<Segment> = emptyList()
-    private var initialSpots: List<Spot> = emptyList()
-
-    private var isSaving = false
     private lateinit var transportAdapter: TransportSegmentAdapter
 
     override fun onCreateView(
@@ -99,6 +85,14 @@ class EditLogFragment : Fragment() {
             openAddSpotSheet()
         }
 
+        binding.etTitle.doAfterTextChanged { s ->
+            viewModel.title = s?.toString() ?: ""
+        }
+
+        binding.etCaption.doAfterTextChanged { s ->
+            viewModel.caption = s?.toString() ?: ""
+        }
+
         parentFragmentManager.setFragmentResultListener("edit_log_spot_request", viewLifecycleOwner) { _, bundle ->
             val id = bundle.getString("spot_id") ?: UUID.randomUUID().toString()
             val title = bundle.getString("spot_title") ?: ""
@@ -111,11 +105,11 @@ class EditLogFragment : Fragment() {
             val note = bundle.getString("spot_note")
             val newSpot = Spot(id, title, GeoPoint(lat, lng), time, photoUrl, type, note)
 
-            val existingIndex = spots.indexOfFirst { it.id == newSpot.id }
+            val existingIndex = viewModel.spots.indexOfFirst { it.id == newSpot.id }
             if (existingIndex >= 0) {
-                spots[existingIndex] = newSpot
+                viewModel.spots[existingIndex] = newSpot
             } else {
-                spots.add(newSpot)
+                viewModel.spots.add(newSpot)
             }
             updateSpotsUI()
         }
@@ -124,6 +118,11 @@ class EditLogFragment : Fragment() {
     }
 
     private fun loadLog() {
+        if (viewModel.isInitialized) {
+            bindDataFromViewModel()
+            return
+        }
+
         binding.progressBar.visibility = View.VISIBLE
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -131,8 +130,8 @@ class EditLogFragment : Fragment() {
                 if (_binding == null) return@launch
                 binding.progressBar.visibility = View.GONE
                 if (log != null) {
-                    loadedLog = log
-                    initData(log)
+                    viewModel.initFromLog(log)
+                    bindDataFromViewModel()
                 } else {
                     Snackbar.make(binding.root, getString(R.string.edit_log_error_not_found), Snackbar.LENGTH_SHORT).show()
                     requireActivity().supportFragmentManager.popBackStack()
@@ -147,33 +146,37 @@ class EditLogFragment : Fragment() {
         }
     }
 
-    private fun initData(log: LogEntry) {
-        initialTitle = log.title
-        initialCaption = log.caption
-        initialVisibility = log.visibility
-        initialTags = log.tags.toSet()
-        initialSegments = log.segments.toList()
-        initialSpots = log.spots.toList()
+    private fun bindDataFromViewModel() {
+        val log = viewModel.loadedLog ?: return
 
-        selectedVisibility = log.visibility
-        selectedTags.clear()
-        selectedTags.addAll(log.tags)
-        segments = log.segments.toMutableList()
-        spots = log.spots.toMutableList()
+        if (viewModel.isSaving) {
+            binding.progressBar.visibility = View.VISIBLE
+            binding.btnSave.isEnabled = false
+            binding.btnSaveTop.isEnabled = false
+        } else {
+            binding.progressBar.visibility = View.GONE
+            binding.btnSave.isEnabled = true
+            binding.btnSaveTop.isEnabled = true
+        }
 
-        binding.etTitle.setText(log.title)
-        binding.etCaption.setText(log.caption)
+        if (binding.etTitle.text.toString() != viewModel.title) {
+            binding.etTitle.setText(viewModel.title)
+        }
+        if (binding.etCaption.text.toString() != viewModel.caption) {
+            binding.etCaption.setText(viewModel.caption)
+        }
 
         // Setup tags
         for (i in 0 until binding.chipGroupTags.childCount) {
             val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
             if (chip != null) {
-                chip.isChecked = selectedTags.contains(chip.text.toString())
+                chip.setOnCheckedChangeListener(null)
+                chip.isChecked = viewModel.selectedTags.contains(chip.text.toString())
                 chip.setOnCheckedChangeListener { _, isChecked ->
                     if (isChecked) {
-                        selectedTags.add(chip.text.toString())
+                        viewModel.selectedTags.add(chip.text.toString())
                     } else {
-                        selectedTags.remove(chip.text.toString())
+                        viewModel.selectedTags.remove(chip.text.toString())
                     }
                 }
             }
@@ -184,16 +187,16 @@ class EditLogFragment : Fragment() {
         // Setup transport adapter
         transportAdapter = TransportSegmentAdapter(
             requireContext(),
-            segments,
+            viewModel.segments,
             log.route,
             onModeChanged = { index, mode ->
-                updateSegmentMode(index, mode)
-                transportAdapter.updateData(segments)
+                viewModel.updateSegmentMode(index, mode)
+                transportAdapter.updateData(viewModel.segments)
                 updateRoutePreview()
             },
             onMerge = { index ->
-                mergeSegment(index)
-                transportAdapter.updateData(segments)
+                viewModel.mergeSegment(index)
+                transportAdapter.updateData(viewModel.segments)
                 updateRoutePreview()
             }
         )
@@ -214,7 +217,7 @@ class EditLogFragment : Fragment() {
         binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         binding.statSpots.label.text = getString(R.string.stat_spots)
-        binding.statSpots.value.text = getString(R.string.stat_count_format, spots.size)
+        binding.statSpots.value.text = getString(R.string.stat_count_format, viewModel.spots.size)
         binding.statSpots.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         updateRoutePreview()
@@ -233,72 +236,37 @@ class EditLogFragment : Fragment() {
             row.tvName.text = data.first
             row.tvDescription.text = data.second
             row.ivIcon.setImageResource(data.third)
-            row.ivRadio.isSelected = (visibility == selectedVisibility)
+            row.ivRadio.isSelected = (visibility == viewModel.selectedVisibility)
 
             row.root.setOnClickListener {
-                selectedVisibility = visibility
+                viewModel.selectedVisibility = visibility
                 rows.forEach { (r, v, _) ->
-                    r.ivRadio.isSelected = (v == selectedVisibility)
+                    r.ivRadio.isSelected = (v == viewModel.selectedVisibility)
                 }
             }
         }
-    }
-
-    private fun updateSegmentMode(index: Int, mode: TransportMode) {
-        val currentSegments = segments.toMutableList()
-        if (index in currentSegments.indices) {
-            currentSegments[index] = currentSegments[index].copy(mode = mode)
-            segments = mergeAdjacent(currentSegments).toMutableList()
-        }
-    }
-
-    private fun mergeSegment(index: Int) {
-        if (index <= 0 || index >= segments.size) return
-        val prev = segments[index - 1]
-        val curr = segments[index]
-        segments[index - 1] = prev.copy(to = curr.to)
-        segments.removeAt(index)
-        segments = mergeAdjacent(segments).toMutableList()
-    }
-
-    private fun mergeAdjacent(segs: List<Segment>): List<Segment> {
-        if (segs.isEmpty()) return emptyList()
-        val result = mutableListOf<Segment>()
-        for (seg in segs) {
-            if (result.isEmpty()) {
-                result.add(seg)
-            } else {
-                val last = result.last()
-                if (last.mode == seg.mode) {
-                    result[result.size - 1] = last.copy(to = seg.to)
-                } else {
-                    result.add(seg)
-                }
-            }
-        }
-        return result
     }
 
     private fun updateRoutePreview() {
-        val log = loadedLog ?: return
+        val log = viewModel.loadedLog ?: return
         val binding = _binding ?: return
-        binding.routePreview.setRoute(log.route, spots.map { it.location }, segments.ifEmpty { log.segments })
+        binding.routePreview.setRoute(log.route, viewModel.spots.map { it.location }, viewModel.segments.ifEmpty { log.segments })
     }
 
     private fun updateSpotsUI() {
-        val log = loadedLog ?: return
+        val log = viewModel.loadedLog ?: return
         val binding = _binding ?: return
         binding.spotsContainer.removeAllViews()
 
         binding.statDistance.value.text = Format.distance(log.distanceMeters)
-        binding.statSpots.value.text = getString(R.string.stat_count_format, spots.size)
+        binding.statSpots.value.text = getString(R.string.stat_count_format, viewModel.spots.size)
         updateRoutePreview()
 
         if (::transportAdapter.isInitialized) {
-            transportAdapter.updateData(segments.ifEmpty { log.segments })
+            transportAdapter.updateData(viewModel.segments.ifEmpty { log.segments })
         }
 
-        spots.forEachIndexed { index, spot ->
+        viewModel.spots.forEachIndexed { index, spot ->
             val spotBinding = ItemPublishSpotBinding.inflate(layoutInflater, binding.spotsContainer, false)
             spotBinding.tvSpotTitle.text = getString(R.string.spot_title_format, index + 1, spot.title)
 
@@ -362,7 +330,7 @@ class EditLogFragment : Fragment() {
                         }
                         .setPositiveButton(R.string.remove) { dialog, _ ->
                             dialog.dismiss()
-                            spots.removeAt(index)
+                            viewModel.spots.removeAt(index)
                             updateSpotsUI()
                         }
                         .show()
@@ -377,7 +345,7 @@ class EditLogFragment : Fragment() {
     }
 
     private fun openAddSpotSheet() {
-        val log = loadedLog ?: return
+        val log = viewModel.loadedLog ?: return
         val pinLoc = log.route.lastOrNull() ?: log.route.firstOrNull() ?: GeoPoint(37.6254, 127.0731)
 
         val spotTime = if (log.route.isNotEmpty()) {
@@ -403,8 +371,8 @@ class EditLogFragment : Fragment() {
     }
 
     private fun saveLog() {
-        val log = loadedLog ?: return
-        if (isSaving) return
+        val log = viewModel.loadedLog ?: return
+        if (viewModel.isSaving) return
 
         val newTitle = binding.etTitle.text.toString().trim()
         if (newTitle.isEmpty()) {
@@ -425,7 +393,7 @@ class EditLogFragment : Fragment() {
             }
         }
 
-        isSaving = true
+        viewModel.isSaving = true
         binding.progressBar.visibility = View.VISIBLE
         binding.btnSave.isEnabled = false
         binding.btnSaveTop.isEnabled = false
@@ -435,7 +403,7 @@ class EditLogFragment : Fragment() {
             var photoSkipped = false
             try {
                 val uid = FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
-                val updatedSpots = spots.map { spot ->
+                val updatedSpots = viewModel.spots.map { spot ->
                     val uri = spot.photoUrl?.let { runCatching { Uri.parse(it) }.getOrNull() }
                     if (uri != null && (uri.scheme == "content" || uri.scheme == "file")) {
                         val fileMissing = if (uri.scheme == "file") {
@@ -465,7 +433,7 @@ class EditLogFragment : Fragment() {
                                 binding.progressBar.visibility = View.GONE
                                 binding.btnSave.isEnabled = true
                                 binding.btnSaveTop.isEnabled = true
-                                isSaving = false
+                                viewModel.isSaving = false
                                 Snackbar.make(binding.root, getString(R.string.publish_error_photo_upload_network), Snackbar.LENGTH_LONG)
                                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                                     .setTextColor(Color.WHITE)
@@ -480,7 +448,7 @@ class EditLogFragment : Fragment() {
                                 binding.progressBar.visibility = View.GONE
                                 binding.btnSave.isEnabled = true
                                 binding.btnSaveTop.isEnabled = true
-                                isSaving = false
+                                viewModel.isSaving = false
                                 Snackbar.make(binding.root, getString(R.string.publish_error_photo_upload_network), Snackbar.LENGTH_LONG)
                                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                                     .setTextColor(Color.WHITE)
@@ -498,9 +466,9 @@ class EditLogFragment : Fragment() {
                     title = newTitle,
                     caption = newCaption,
                     tags = newTags,
-                    segments = segments,
+                    segments = viewModel.segments,
                     spots = updatedSpots,
-                    visibility = selectedVisibility
+                    visibility = viewModel.selectedVisibility
                 )
 
                 val confirmed = try {
@@ -512,7 +480,7 @@ class EditLogFragment : Fragment() {
                         binding.progressBar.visibility = View.GONE
                         binding.btnSave.isEnabled = true
                         binding.btnSaveTop.isEnabled = true
-                        isSaving = false
+                        viewModel.isSaving = false
                         Snackbar.make(binding.root, getString(R.string.edit_log_error_permission), Snackbar.LENGTH_LONG)
                             .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                             .setTextColor(Color.WHITE)
@@ -552,7 +520,7 @@ class EditLogFragment : Fragment() {
                 binding.progressBar.visibility = View.GONE
                 binding.btnSave.isEnabled = true
                 binding.btnSaveTop.isEnabled = true
-                isSaving = false
+                viewModel.isSaving = false
                 Snackbar.make(binding.root, getString(R.string.edit_log_error_save_failed), Snackbar.LENGTH_LONG)
                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                     .setTextColor(Color.WHITE)
@@ -561,28 +529,8 @@ class EditLogFragment : Fragment() {
         }
     }
 
-    private fun hasChanges(): Boolean {
-        val currentTitle = binding.etTitle.text.toString().trim()
-        val currentCaption = binding.etCaption.text.toString().trim()
-
-        val currentTags = mutableSetOf<String>()
-        for (i in 0 until binding.chipGroupTags.childCount) {
-            val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
-            if (chip?.isChecked == true) {
-                currentTags.add(chip.text.toString())
-            }
-        }
-
-        return currentTitle != initialTitle ||
-                currentCaption != initialCaption ||
-                currentTags != initialTags ||
-                selectedVisibility != initialVisibility ||
-                segments != initialSegments ||
-                spots != initialSpots
-    }
-
     private fun checkLeave() {
-        if (hasChanges()) {
+        if (viewModel.hasChanges()) {
             MaterialAlertDialogBuilder(requireContext())
                 .setMessage(R.string.edit_log_dialog_discard_message)
                 .setNegativeButton(R.string.keep_editing) { dialog, _ ->

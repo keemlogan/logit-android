@@ -151,6 +151,7 @@ class LogDetailFragment : Fragment() {
     private fun bindLog(log: LogEntry, mapFragment: SupportMapFragment) {
         // Map
         mapFragment.getMapAsync { map ->
+            map.clear()
             map.uiSettings.isMapToolbarEnabled = false
             map.uiSettings.isZoomControlsEnabled = false
             map.uiSettings.isMyLocationButtonEnabled = false

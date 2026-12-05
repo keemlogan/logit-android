@@ -33,7 +33,11 @@ import com.logit.app.log.LogSession
 import com.logit.app.log.NearbyNames
 import com.logit.app.log.SpotSuggestion
 import com.logit.app.ui.common.MapStyle
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class AddSpotSheet : BottomSheetDialogFragment() {
@@ -48,22 +52,29 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     private var photoUri: Uri? = null
     private var pendingCameraUri: Uri? = null
     private var isDiscardConfirmed = false
+    private var suggestionsJob: Job? = null
 
     private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
-            try {
-                val photosDir = File(requireContext().filesDir, "photos").apply { mkdirs() }
-                val photoFile = File(photosDir, "spot_${System.currentTimeMillis()}.jpg")
-                requireContext().contentResolver.openInputStream(uri)?.use { input ->
-                    photoFile.outputStream().use { output ->
-                        input.copyTo(output)
+            lifecycleScope.launch {
+                val copiedUri = try {
+                    withContext(Dispatchers.IO) {
+                        val photosDir = File(requireContext().filesDir, "photos").apply { mkdirs() }
+                        val photoFile = File(photosDir, "spot_${System.currentTimeMillis()}.jpg")
+                        requireContext().contentResolver.openInputStream(uri)?.use { input ->
+                            photoFile.outputStream().use { output ->
+                                input.copyTo(output)
+                            }
+                        }
+                        Uri.fromFile(photoFile)
                     }
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    uri
                 }
-                photoUri = Uri.fromFile(photoFile)
-            } catch (_: Exception) {
-                photoUri = uri
+                photoUri = copiedUri
+                updatePhotoUI()
             }
-            updatePhotoUI()
         }
     }
 
@@ -353,36 +364,41 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     }
 
     private fun loadSuggestions() {
+        suggestionsJob?.cancel()
         val binding = _binding ?: return
         val chipGroup = binding.chipGroupSuggestions
         chipGroup.removeAllViews()
 
         val addedTitles = mutableSetOf<String>()
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            val places = NearbyNames.placeSuggestions(requireContext(), currentGeoPoint).take(3)
-            if (_binding == null) return@launch
+        suggestionsJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val places = NearbyNames.placeSuggestions(requireContext(), currentGeoPoint).take(3)
+                if (_binding == null) return@launch
 
-            for (suggestion in places) {
-                if (addedTitles.add(suggestion.title.lowercase())) {
-                    addSuggestionChip(suggestion)
-                }
-            }
-
-            val nearbySpots = NearbyNames.getNearbyPinnedSpots(currentGeoPoint)
-            for (suggestion in nearbySpots) {
-                if (addedTitles.add(suggestion.title.lowercase())) {
-                    addSuggestionChip(suggestion)
-                }
-            }
-
-            if (places.isEmpty()) {
-                val streetSuggestion = NearbyNames.getStreetNameSuggestion(requireContext(), currentGeoPoint)
-                if (streetSuggestion != null && addedTitles.add(streetSuggestion.title.lowercase())) {
-                    if (_binding != null) {
-                        addSuggestionChip(streetSuggestion)
+                for (suggestion in places) {
+                    if (addedTitles.add(suggestion.title.lowercase())) {
+                        addSuggestionChip(suggestion)
                     }
                 }
+
+                val nearbySpots = NearbyNames.getNearbyPinnedSpots(currentGeoPoint)
+                for (suggestion in nearbySpots) {
+                    if (addedTitles.add(suggestion.title.lowercase())) {
+                        addSuggestionChip(suggestion)
+                    }
+                }
+
+                if (places.isEmpty()) {
+                    val streetSuggestion = NearbyNames.getStreetNameSuggestion(requireContext(), currentGeoPoint)
+                    if (streetSuggestion != null && addedTitles.add(streetSuggestion.title.lowercase())) {
+                        if (_binding != null) {
+                            addSuggestionChip(streetSuggestion)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
             }
         }
     }
@@ -450,6 +466,8 @@ class AddSpotSheet : BottomSheetDialogFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        suggestionsJob?.cancel()
+        suggestionsJob = null
         binding.mapView.onDestroy()
         googleMap = null
         marker = null

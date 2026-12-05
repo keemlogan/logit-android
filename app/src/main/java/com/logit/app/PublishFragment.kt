@@ -35,6 +35,7 @@ class PublishFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: PublishViewModel by viewModels()
+    private lateinit var transportAdapter: TransportSegmentAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -114,8 +115,29 @@ class PublishFragment : Fragment() {
         }
 
         val recording = LogSession.finished
+        val initialSegments = viewModel.segments.ifEmpty { recording?.segments ?: emptyList() }
+        viewModel.segments = initialSegments
+
+        transportAdapter = TransportSegmentAdapter(
+            requireContext(),
+            viewModel.segments,
+            recording?.points ?: emptyList(),
+            onModeChanged = { index, mode ->
+                viewModel.updateSegmentMode(requireContext(), index, mode)
+                transportAdapter.updateData(viewModel.segments)
+                updateRoutePreview()
+            },
+            onMerge = { index ->
+                viewModel.mergeSegment(requireContext(), index)
+                transportAdapter.updateData(viewModel.segments)
+                updateRoutePreview()
+            }
+        )
+        binding.recyclerSegments.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext())
+        binding.recyclerSegments.adapter = transportAdapter
+
         if (recording != null) {
-            binding.routePreview.setRoute(recording.points, recording.spots.map { it.location }, recording.segments)
+            updateRoutePreview()
 
             binding.statDistance.label.text = "Distance"
             binding.statDistance.value.text = Format.distance(recording.distanceMeters)
@@ -219,6 +241,12 @@ class PublishFragment : Fragment() {
         updateSpotsUI()
     }
 
+    private fun updateRoutePreview() {
+        val recording = LogSession.finished ?: return
+        val binding = _binding ?: return
+        binding.routePreview.setRoute(recording.points, recording.spots.map { it.location }, viewModel.segments.ifEmpty { recording.segments })
+    }
+
     private fun updateSpotsUI() {
         val recording = LogSession.finished ?: return
         val binding = _binding ?: return
@@ -226,7 +254,11 @@ class PublishFragment : Fragment() {
 
         binding.statDistance.value.text = Format.distance(recording.distanceMeters)
         binding.statSpots.value.text = recording.spots.size.toString()
-        binding.routePreview.setRoute(recording.points, recording.spots.map { it.location }, recording.segments)
+        updateRoutePreview()
+
+        if (::transportAdapter.isInitialized) {
+            transportAdapter.updateData(viewModel.segments.ifEmpty { recording.segments })
+        }
 
         recording.spots.forEachIndexed { index, spot ->
             val spotBinding = ItemPublishSpotBinding.inflate(layoutInflater, binding.spotsContainer, false)

@@ -314,6 +314,14 @@ object LogSession {
         }
     }
 
+    fun updateFinishedSegments(context: Context, newSegments: List<Segment>) {
+        val ctx = context.applicationContext
+        val currentRec = finished ?: return
+        val updatedRec = currentRec.copy(segments = newSegments)
+        finished = updatedRec
+        saveFinishedToFile(ctx, updatedRec)
+    }
+
     fun removeFinishedSpot(context: Context, index: Int) {
         val ctx = context.applicationContext
         val currentRec = finished ?: return

@@ -228,7 +228,7 @@ class LogDetailFragment : Fragment() {
         val legendText = modeDistances.entries
             .filter { it.value > 0.0 }
             .map { (mode, dist) ->
-                val label = TransportStyle.labelForMode(mode)
+                val label = TransportStyle.labelForMode(requireContext(), mode)
                 getString(R.string.log_detail_transport_format, label, Format.distance(dist))
             }
             .joinToString(" · ")
@@ -248,7 +248,7 @@ class LogDetailFragment : Fragment() {
             .uppercase()
         binding.avatar.text = initials
         binding.authorName.text = log.authorName
-        val visibilityStr = Format.visibility(log.visibility)
+        val visibilityStr = Format.visibility(requireContext(), log.visibility)
         binding.authorMeta.text = if (log.area.isNotEmpty()) getString(R.string.log_detail_area_visibility, log.area, visibilityStr) else visibilityStr
 
         binding.layoutAuthor.setOnClickListener {
@@ -262,16 +262,16 @@ class LogDetailFragment : Fragment() {
         binding.caption.visibility = if (log.caption.isEmpty()) View.GONE else View.VISIBLE
 
         // Stats row
-        binding.statDistance.label.text = "Distance"
+        binding.statDistance.label.text = getString(R.string.stat_distance)
         binding.statDistance.value.text = Format.distance(log.distanceMeters)
         binding.statDistance.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-        binding.statTime.label.text = "Time"
+        binding.statTime.label.text = getString(R.string.stat_time)
         binding.statTime.value.text = Format.duration(log.durationMillis)
         binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-        binding.statSpots.label.text = "Spots"
-        binding.statSpots.value.text = log.spots.size.toString()
+        binding.statSpots.label.text = getString(R.string.stat_spots)
+        binding.statSpots.value.text = getString(R.string.stat_count_format, log.spots.size)
         binding.statSpots.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         // Check if log is mine
@@ -303,7 +303,7 @@ class LogDetailFragment : Fragment() {
             binding.tvNoSpots.visibility = View.GONE
             log.spots.forEachIndexed { index, spot ->
                 val spotBinding = ItemSpotStepBinding.inflate(layoutInflater, binding.spotsContainer, false)
-                spotBinding.tvSpotNumber.text = (index + 1).toString()
+                spotBinding.tvSpotNumber.text = getString(R.string.stat_count_format, index + 1)
                 spotBinding.tvSpotTitle.text = spot.title
 
                 val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.US)

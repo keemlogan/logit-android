@@ -20,7 +20,7 @@
             style="@style/Widget.Logit.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:text="Cancel" />
+            android:text="@string/cancel" />
 
         <TextView
             android:id="@+id/tvSheetTitle"
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Add spot"
+            android:text="@string/add_spot_title"
             android:textAppearance="@style/TextAppearance.Logit.NavTitle" />
 
         <Button
@@ -37,7 +37,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:enabled="false"
-            android:text="Add"
+            android:text="@string/add_spot_btn_add"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -68,7 +68,7 @@
             android:layout_alignParentEnd="true"
             android:layout_margin="10dp"
             android:background="@drawable/bg_remove_pill"
-            android:text="Remove photo"
+            android:text="@string/add_spot_remove_photo"
             android:textColor="@color/white"
             android:textAppearance="@style/TextAppearance.Logit.Note"
             android:paddingStart="10dp"
@@ -105,7 +105,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Title"
+                    android:text="@string/add_spot_label_title"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:textColor="@color/navy_muted" />
 
@@ -113,7 +113,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Required"
+                    android:text="@string/required"
                     android:textColor="@color/navy"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
             </LinearLayout>
@@ -123,7 +123,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@null"
-                android:hint="Spot title"
+                android:hint="@string/add_spot_hint_title"
                 android:inputType="textCapSentences"
                 android:paddingStart="16dp"
                 android:paddingTop="8dp"
@@ -169,7 +169,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Location"
+                    android:text="@string/add_spot_label_location"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:textColor="@color/navy_muted" />
 
@@ -177,7 +177,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Required"
+                    android:text="@string/required"
                     android:textColor="@color/navy"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
             </LinearLayout>
@@ -209,7 +209,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="8dp"
-                android:text="From GPS. Drag the pin if it is a little off."
+                android:text="@string/add_spot_location_hint_default"
                 android:textColor="@color/navy_hint"
                 android:textAppearance="@style/TextAppearance.Logit.Meta" />
 
@@ -224,7 +224,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Optional · skip any of these" />
+                android:text="@string/add_spot_section_optional" />
 
             <!-- Type Row -->
             <LinearLayout
@@ -240,7 +240,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Type"
+                    android:text="@string/add_spot_label_type"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:textColor="@color/navy_muted" />
             </LinearLayout>
@@ -272,7 +272,7 @@
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="Eat" />
+                        android:text="@string/spot_type_eat" />
 
                     <Button
                         android:id="@+id/btnCafe"
@@ -280,7 +280,7 @@
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="Café" />
+                        android:text="@string/spot_type_cafe" />
 
                     <Button
                         android:id="@+id/btnDo"
@@ -288,7 +288,7 @@
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="Do" />
+                        android:text="@string/spot_type_do" />
 
                     <Button
                         android:id="@+id/btnSpot"
@@ -296,7 +296,7 @@
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_weight="1"
-                        android:text="Spot" />
+                        android:text="@string/spot_type_spot" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
             </com.google.android.material.card.MaterialCardView>
 
@@ -319,7 +319,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Photo"
+                    android:text="@string/add_spot_label_photo"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:textColor="@color/navy_muted" />
             </LinearLayout>
@@ -345,7 +345,7 @@
                     app:strokeWidth="0dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:contentDescription="Take a photo">
+                    android:contentDescription="@string/add_spot_desc_camera">
 
                     <ImageView
                         android:layout_width="22dp"
@@ -367,7 +367,7 @@
                     app:strokeWidth="0dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:contentDescription="Choose from gallery">
+                    android:contentDescription="@string/add_spot_desc_gallery">
 
                     <ImageView
                         android:layout_width="22dp"
@@ -409,13 +409,13 @@
                     app:strokeWidth="0dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:contentDescription="No photo">
+                    android:contentDescription="@string/add_spot_desc_none">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="None"
+                        android:text="@string/add_spot_photo_none"
                         android:textColor="@color/navy_muted"
                         android:textAppearance="@style/TextAppearance.Logit.TabLabel"
                         android:fontFamily="sans-serif-medium" />
@@ -441,7 +441,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="One line"
+                    android:text="@string/add_spot_label_note"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:textColor="@color/navy_muted" />
             </LinearLayout>
@@ -451,7 +451,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@null"
-                android:hint="What should people know?"
+                android:hint="@string/add_spot_hint_note"
                 android:inputType="textCapSentences"
                 android:paddingStart="16dp"
                 android:paddingTop="8dp"

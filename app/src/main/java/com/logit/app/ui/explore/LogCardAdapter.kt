@@ -99,7 +99,7 @@ class LogCardAdapter(
             binding.avatar.text = initials
 
             binding.author.text = log.authorName
-            val visibilityStr = Format.visibility(log.visibility)
+            val visibilityStr = Format.visibility(binding.root.context, log.visibility)
             binding.area.text = if (showVisibility) {
                 if (log.area.isNotEmpty()) binding.root.context.getString(R.string.log_card_area_visibility, log.area, visibilityStr) else visibilityStr
             } else {
@@ -123,7 +123,7 @@ class LogCardAdapter(
 
             // Spots stat
             binding.statSpots.label.text = binding.root.context.getString(R.string.stat_spots)
-            binding.statSpots.value.text = log.spots.size.toString()
+            binding.statSpots.value.text = binding.root.context.getString(R.string.stat_count_format, log.spots.size)
 
             // Tags
             binding.tags.text = log.tags.joinToString(" ") { binding.root.context.getString(R.string.explore_tag_format, it) }

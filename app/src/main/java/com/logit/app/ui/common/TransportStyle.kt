@@ -1,6 +1,7 @@
 package com.logit.app.ui.common
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.Dash
@@ -28,18 +29,23 @@ object TransportStyle {
         }
     }
 
-    fun labelForMode(mode: TransportMode): String {
+    @StringRes
+    fun labelResForMode(mode: TransportMode): Int {
         return when (mode) {
-            TransportMode.WALK -> "Walk"
-            TransportMode.BIKE -> "Bike"
-            TransportMode.VEHICLE -> "Vehicle"
-            TransportMode.CAR -> "Car"
-            TransportMode.BUS -> "Bus"
-            TransportMode.SUBWAY -> "Subway"
-            TransportMode.TRAIN -> "Train"
-            TransportMode.BOAT -> "Boat"
-            TransportMode.PLANE -> "Plane"
+            TransportMode.WALK -> R.string.transport_mode_walk
+            TransportMode.BIKE -> R.string.transport_mode_bike
+            TransportMode.VEHICLE -> R.string.transport_mode_vehicle
+            TransportMode.CAR -> R.string.transport_mode_car
+            TransportMode.BUS -> R.string.transport_mode_bus
+            TransportMode.SUBWAY -> R.string.transport_mode_subway
+            TransportMode.TRAIN -> R.string.transport_mode_train
+            TransportMode.BOAT -> R.string.transport_mode_boat
+            TransportMode.PLANE -> R.string.transport_mode_plane
         }
+    }
+
+    fun labelForMode(context: Context, mode: TransportMode): String {
+        return context.getString(labelResForMode(mode))
     }
 
     fun addRoutePolylines(context: Context, map: GoogleMap, log: LogEntry): List<Polyline> {

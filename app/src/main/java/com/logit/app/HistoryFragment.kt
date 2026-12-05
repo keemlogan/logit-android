@@ -159,7 +159,7 @@ class HistoryFragment : Fragment() {
                 .setTimeFormat(TimeFormat.CLOCK_12H)
                 .setHour(viewModel.startHour)
                 .setMinute(viewModel.startMinute)
-                .setTitleText("Start time")
+                .setTitleText(getString(R.string.history_picker_start_time))
                 .build()
             picker.addOnPositiveButtonClickListener {
                 viewModel.startHour = picker.hour
@@ -176,7 +176,7 @@ class HistoryFragment : Fragment() {
                 .setTimeFormat(TimeFormat.CLOCK_12H)
                 .setHour(viewModel.endHour)
                 .setMinute(viewModel.endMinute)
-                .setTitleText("End time")
+                .setTitleText(getString(R.string.history_picker_end_time))
                 .build()
             picker.addOnPositiveButtonClickListener {
                 viewModel.endHour = picker.hour
@@ -251,7 +251,7 @@ class HistoryFragment : Fragment() {
             .build()
 
         val datePicker = MaterialDatePicker.Builder.datePicker()
-            .setTitleText("Select date")
+            .setTitleText(getString(R.string.history_picker_select_date))
             .setSelection(selectedUtcMs)
             .setCalendarConstraints(constraints)
             .build()
@@ -352,20 +352,20 @@ class HistoryFragment : Fragment() {
 
             binding.routePreview.setRoute(points, emptyList())
 
-            binding.statDistance.label.text = "Distance"
+            binding.statDistance.label.text = getString(R.string.stat_distance)
             binding.statDistance.value.text = Format.distance(totalDist)
             binding.statDistance.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-            binding.statTime.label.text = "Time"
+            binding.statTime.label.text = getString(R.string.stat_time)
             val durationMillis = (endTime - startTime).coerceAtLeast(0L)
             val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis).coerceAtLeast(0L)
             val hours = totalMinutes / 60
             val minutes = totalMinutes % 60
-            binding.statTime.value.text = String.format(Locale.US, "%dh %02dm", hours, minutes)
+            binding.statTime.value.text = getString(R.string.duration_hours_minutes, hours, minutes)
             binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-            binding.statPoints.label.text = "Points"
-            binding.statPoints.value.text = points.size.toString()
+            binding.statPoints.label.text = getString(R.string.history_stat_points)
+            binding.statPoints.value.text = getString(R.string.stat_count_format, points.size)
             binding.statPoints.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
             val firstPoint = points.firstOrNull()
@@ -398,9 +398,9 @@ class HistoryFragment : Fragment() {
 
             val canPost = isTimeValid && points.size >= 2
             val reason = if (!isTimeValid) {
-                "End time must be after start time."
+                getString(R.string.history_error_time_range)
             } else if (points.size < 2) {
-                "No location points in this time range."
+                getString(R.string.history_error_no_points)
             } else {
                 null
             }
@@ -428,7 +428,7 @@ class HistoryFragment : Fragment() {
         val endTime = endCal.timeInMillis
 
         if (startTime >= endTime) {
-            Snackbar.make(binding.root, "End time must be after start time.", Snackbar.LENGTH_SHORT)
+            Snackbar.make(binding.root, getString(R.string.history_error_time_range), Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                 .setTextColor(Color.WHITE)
                 .show()
@@ -445,7 +445,7 @@ class HistoryFragment : Fragment() {
             val points = historyPoints.map { GeoPoint(it.lat, it.lng) }
 
             if (points.size < 2) {
-                Snackbar.make(binding.root, "No location points in this time range.", Snackbar.LENGTH_SHORT)
+                Snackbar.make(binding.root, getString(R.string.history_error_no_points), Snackbar.LENGTH_SHORT)
                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                     .setTextColor(Color.WHITE)
                     .show()
@@ -460,7 +460,7 @@ class HistoryFragment : Fragment() {
         val points = historyPoints.map { GeoPoint(it.lat, it.lng) }
         val title = viewModel.title.trim()
         if (title.isEmpty()) {
-            Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
+            Snackbar.make(binding.root, getString(R.string.publish_error_title_required), Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                 .setTextColor(Color.WHITE)
                 .show()
@@ -554,9 +554,9 @@ class HistoryFragment : Fragment() {
                 (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
 
                 val message = if (confirmed) {
-                    "Log posted"
+                    getString(R.string.history_posted)
                 } else {
-                    "Saved. It will sync when you're back online."
+                    getString(R.string.profile_saved_offline)
                 }
 
                 Snackbar.make(requireActivity().findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG)
@@ -569,7 +569,7 @@ class HistoryFragment : Fragment() {
                 if (_binding != null) {
                     progressBar?.visibility = View.GONE
                     loadHistoryData()
-                    Snackbar.make(binding.root, "Couldn't post. Check your connection.", Snackbar.LENGTH_LONG)
+                    Snackbar.make(binding.root, getString(R.string.history_error_post_failed), Snackbar.LENGTH_LONG)
                         .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                         .setTextColor(Color.WHITE)
                         .show()
@@ -601,7 +601,7 @@ class HistoryFragment : Fragment() {
     }
 
     private fun showLocationOffSnackbar() {
-        Snackbar.make(binding.root, "Location is off. Allow it in Settings to keep history.", Snackbar.LENGTH_SHORT)
+        Snackbar.make(binding.root, getString(R.string.history_location_off_snackbar), Snackbar.LENGTH_SHORT)
             .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
             .setTextColor(Color.WHITE)
             .show()

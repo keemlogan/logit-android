@@ -87,22 +87,22 @@ class LogFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.metricTime.metricLabel.text = "Time"
-        binding.metricDistance.metricLabel.text = "Distance"
-        binding.metricSpots.metricLabel.text = "Spots"
+        binding.metricTime.metricLabel.text = getString(R.string.stat_time)
+        binding.metricDistance.metricLabel.text = getString(R.string.stat_distance)
+        binding.metricSpots.metricLabel.text = getString(R.string.stat_spots)
 
         binding.btnStart.setOnClickListener {
             if (LogSession.finished != null) {
                 com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("Discard this log?")
-                    .setMessage("You have an unposted log. Continue editing or discard and start a new one?")
-                    .setNegativeButton("Continue") { dialog, _ ->
+                    .setTitle(R.string.log_dialog_discard_title)
+                    .setMessage(R.string.log_dialog_discard_message)
+                    .setNegativeButton(R.string.log_dialog_discard_continue) { dialog, _ ->
                         dialog.dismiss()
                         refreshUnpublishedCard()
                         if (LogSession.finished == null) return@setNegativeButton
                         (requireActivity() as? MainActivity)?.push(PublishFragment())
                     }
-                    .setPositiveButton("Discard and start") { dialog, _ ->
+                    .setPositiveButton(R.string.log_dialog_discard_and_start) { dialog, _ ->
                         dialog.dismiss()
                         LogSession.clearFinished(requireContext())
                         refreshUnpublishedCard()
@@ -122,11 +122,11 @@ class LogFragment : Fragment() {
 
         binding.btnDiscardUnpublished.setOnClickListener {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Discard this log?")
-                .setNegativeButton("Keep editing") { dialog, _ ->
+                .setTitle(R.string.log_dialog_discard_title)
+                .setNegativeButton(R.string.keep_editing) { dialog, _ ->
                     dialog.dismiss()
                 }
-                .setPositiveButton("Discard") { dialog, _ ->
+                .setPositiveButton(R.string.discard) { dialog, _ ->
                     dialog.dismiss()
                     LogSession.clearFinished(requireContext())
                     binding.cardUnpublishedLog.visibility = View.GONE
@@ -322,7 +322,7 @@ class LogFragment : Fragment() {
 
         if (isRecording) {
             binding.pillStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.navy))
-            binding.pillStatusText.text = "Logging"
+            binding.pillStatusText.text = getString(R.string.log_pill_logging)
             binding.pillStatusText.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
             val dotDrawable = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -332,7 +332,7 @@ class LogFragment : Fragment() {
             binding.pillFeed.visibility = View.VISIBLE
         } else {
             binding.pillStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white))
-            binding.pillStatusText.text = if (hasLocationPermission) "GPS ready" else "GPS off"
+            binding.pillStatusText.text = if (hasLocationPermission) getString(R.string.log_pill_gps_ready) else getString(R.string.log_pill_gps_off)
             binding.pillStatusText.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy))
             val dotDrawable = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -373,11 +373,11 @@ class LogFragment : Fragment() {
     }
 
     private fun showLocationDeniedSnackbar(permanentlyDenied: Boolean = false) {
-        val snackbar = Snackbar.make(binding.root, "Location is off. Allow it to start a log.", Snackbar.LENGTH_LONG)
+        val snackbar = Snackbar.make(binding.root, R.string.log_location_off_snackbar, Snackbar.LENGTH_LONG)
             .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
             .setTextColor(Color.WHITE)
         if (permanentlyDenied) {
-            snackbar.setAction("Settings") {
+            snackbar.setAction(R.string.settings) {
                 val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                     data = android.net.Uri.fromParts("package", requireContext().packageName, null)
                 }
@@ -410,7 +410,7 @@ class LogFragment : Fragment() {
         val elapsedMillis = System.currentTimeMillis() - startedAt
         binding.metricTime.metricValue.text = formatHms(elapsedMillis)
         binding.metricDistance.metricValue.text = Format.distance(distanceMeters)
-        binding.metricSpots.metricValue.text = spotsCount.toString()
+        binding.metricSpots.metricValue.text = getString(R.string.stat_count_format, spotsCount)
     }
 
     private fun formatHms(millis: Long): String {

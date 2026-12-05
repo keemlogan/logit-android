@@ -57,7 +57,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:alpha="0.85"
-                    android:text="Back to map ›"
+                    android:text="@string/feed_peek_back_to_map"
                     android:textColor="@color/white"
                     android:textAppearance="@style/TextAppearance.Logit.Caption" />
             </LinearLayout>
@@ -104,7 +104,7 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:padding="32dp"
-        android:text="Follow people to see their logs here."
+        android:text="@string/feed_empty"
         android:textColor="@color/navy_muted"
         android:textAppearance="@style/TextAppearance.Logit.FieldInput"
         android:visibility="gone"

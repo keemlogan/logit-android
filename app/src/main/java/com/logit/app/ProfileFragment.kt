@@ -76,7 +76,7 @@ class ProfileFragment : Fragment() {
             }
             binding.btnShareProfile.setOnClickListener {
                 val me = SampleUsers.ME
-                val text = "Follow @${me.username} on logit"
+                val text = getString(R.string.profile_share_text, me.username)
                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                     putExtra(Intent.EXTRA_TEXT, text)
                     type = "text/plain"
@@ -228,7 +228,7 @@ class ProfileFragment : Fragment() {
                         showEditBioDialog(profile)
                     }
                     binding.btnShareProfile.setOnClickListener {
-                        val text = "Follow @${profile.username} on logit"
+                        val text = getString(R.string.profile_share_text, profile.username)
                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                             putExtra(Intent.EXTRA_TEXT, text)
                             type = "text/plain"
@@ -289,7 +289,7 @@ class ProfileFragment : Fragment() {
                                     loadProfileData()
                                     if (timedOut) {
                                         val anchor = activity?.findViewById<View>(R.id.bottomNav)
-                                        Snackbar.make(binding.root, "Saved. It will sync when you're back online.", Snackbar.LENGTH_LONG)
+                                        Snackbar.make(binding.root, getString(R.string.profile_saved_offline), Snackbar.LENGTH_LONG)
                                             .setAnchorView(anchor)
                                             .show()
                                     }
@@ -304,11 +304,11 @@ class ProfileFragment : Fragment() {
 
                         if (iFollow) {
                             MaterialAlertDialogBuilder(requireContext())
-                                .setMessage("Unfollow @${profile.username}?")
+                                .setMessage(getString(R.string.profile_dialog_unfollow_title, profile.username))
                                 .setNegativeButton(android.R.string.cancel) { dialog, _ ->
                                     dialog.dismiss()
                                 }
-                                .setPositiveButton("Unfollow") { dialog, _ ->
+                                .setPositiveButton(getString(R.string.profile_unfollow)) { dialog, _ ->
                                     dialog.dismiss()
                                     executeToggle()
                                 }
@@ -343,14 +343,14 @@ class ProfileFragment : Fragment() {
                 _binding?.progressBar?.visibility = View.GONE
                 tileAdapter.submitList(emptyList())
                 _binding?.recyclerLogs?.visibility = View.GONE
-                _binding?.tvEmpty?.text = "Couldn't load this profile."
+                _binding?.tvEmpty?.text = getString(R.string.profile_empty_load_failed)
                 _binding?.tvEmpty?.visibility = View.VISIBLE
                 if (!isHidden) {
                     _binding?.root?.let { view ->
                         val anchor = activity?.findViewById<View>(R.id.bottomNav)
                         snackbar = showLoadErrorSnackbar(
                             view = view,
-                            message = "Couldn't load this profile. Check your connection.",
+                            message = getString(R.string.profile_error_load_failed),
                             anchorView = anchor
                         ) {
                             loadProfileData()
@@ -370,7 +370,7 @@ class ProfileFragment : Fragment() {
 
     private fun showSignOutDialog() {
         MaterialAlertDialogBuilder(requireContext())
-            .setMessage("Sign out? A log in progress or not posted yet will be discarded.")
+            .setMessage(getString(R.string.profile_dialog_sign_out_message))
             .setNegativeButton(android.R.string.cancel) { dialog, _ ->
                 dialog.dismiss()
             }
@@ -389,7 +389,7 @@ class ProfileFragment : Fragment() {
     private fun showEditBioDialog(profile: UserProfile) {
         val context = requireContext()
         val textInputLayout = com.google.android.material.textfield.TextInputLayout(context).apply {
-            hint = "Write a short bio"
+            hint = getString(R.string.profile_edit_bio_hint)
             isCounterEnabled = true
             counterMaxLength = 150
         }
@@ -411,7 +411,7 @@ class ProfileFragment : Fragment() {
         }
 
         MaterialAlertDialogBuilder(context)
-            .setTitle("Edit bio")
+            .setTitle(getString(R.string.profile_edit_bio_title))
             .setView(container)
             .setNegativeButton(android.R.string.cancel) { dialog, _ ->
                 dialog.dismiss()
@@ -470,7 +470,7 @@ class ProfileFragment : Fragment() {
                     } catch (e: Exception) {
                         if (e is CancellationException) throw e
                         if (_binding != null) {
-                            showLoadErrorSnackbar(binding.root, "Couldn't save your bio. Check your connection.") {
+                            showLoadErrorSnackbar(binding.root, getString(R.string.profile_error_save_bio_failed)) {
                                 showEditBioDialog(profile)
                             }
                         }

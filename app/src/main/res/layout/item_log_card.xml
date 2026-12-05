@@ -98,7 +98,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="8dp"
             android:paddingBottom="4dp"
-            android:text="Lesser-known"
+            android:text="@string/log_card_lesser_known"
             android:textColor="@color/navy"
             android:textAppearance="@style/TextAppearance.Logit.TabLabel"
             android:textStyle="bold"

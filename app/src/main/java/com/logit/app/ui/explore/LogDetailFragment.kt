@@ -137,7 +137,7 @@ class LogDetailFragment : Fragment() {
                         val anchor = activity?.findViewById<View>(R.id.bottomNav)
                         snackbar = showLoadErrorSnackbar(
                             view = view,
-                            message = "Couldn't load this log. Check your connection.",
+                            message = getString(R.string.log_detail_error_load_failed),
                             anchorView = anchor
                         ) {
                             loadLog(mapFragment)
@@ -229,7 +229,7 @@ class LogDetailFragment : Fragment() {
             .filter { it.value > 0.0 }
             .map { (mode, dist) ->
                 val label = TransportStyle.labelForMode(mode)
-                "$label ${Format.distance(dist)}"
+                getString(R.string.log_detail_transport_format, label, Format.distance(dist))
             }
             .joinToString(" · ")
 
@@ -249,7 +249,7 @@ class LogDetailFragment : Fragment() {
         binding.avatar.text = initials
         binding.authorName.text = log.authorName
         val visibilityStr = Format.visibility(log.visibility)
-        binding.authorMeta.text = if (log.area.isNotEmpty()) "${log.area} · $visibilityStr" else visibilityStr
+        binding.authorMeta.text = if (log.area.isNotEmpty()) getString(R.string.log_detail_area_visibility, log.area, visibilityStr) else visibilityStr
 
         binding.layoutAuthor.setOnClickListener {
             val fragment = ProfileFragment.newInstance(log.authorId)

@@ -101,7 +101,7 @@ class LogCardAdapter(
             binding.author.text = log.authorName
             val visibilityStr = Format.visibility(log.visibility)
             binding.area.text = if (showVisibility) {
-                if (log.area.isNotEmpty()) "${log.area} · $visibilityStr" else visibilityStr
+                if (log.area.isNotEmpty()) binding.root.context.getString(R.string.log_card_area_visibility, log.area, visibilityStr) else visibilityStr
             } else {
                 log.area
             }
@@ -114,19 +114,19 @@ class LogCardAdapter(
             binding.lesserKnownLabel.visibility = if (!showVisibility && log.id in lesserKnownIds) View.VISIBLE else View.GONE
 
             // Distance stat
-            binding.statDistance.label.text = "Distance"
+            binding.statDistance.label.text = binding.root.context.getString(R.string.stat_distance)
             binding.statDistance.value.text = Format.distance(log.distanceMeters)
 
             // Time stat (duration)
-            binding.statTime.label.text = "Time"
+            binding.statTime.label.text = binding.root.context.getString(R.string.stat_time)
             binding.statTime.value.text = Format.duration(log.durationMillis)
 
             // Spots stat
-            binding.statSpots.label.text = "Spots"
+            binding.statSpots.label.text = binding.root.context.getString(R.string.stat_spots)
             binding.statSpots.value.text = log.spots.size.toString()
 
             // Tags
-            binding.tags.text = log.tags.joinToString(" ") { "#$it" }
+            binding.tags.text = log.tags.joinToString(" ") { binding.root.context.getString(R.string.explore_tag_format, it) }
             binding.tags.visibility = if (log.tags.isEmpty()) View.GONE else View.VISIBLE
 
             // Share
@@ -283,7 +283,7 @@ class LogCardAdapter(
                 val pad = (28 * parent.context.resources.displayMetrics.density).toInt()
                 setPadding(pad, pad, pad, pad)
                 setTextAppearance(R.style.TextAppearance_Logit_Note)
-                text = "You're all caught up."
+                text = context.getString(R.string.log_card_footer_caught_up)
             }
             FooterViewHolder(textView)
         } else {

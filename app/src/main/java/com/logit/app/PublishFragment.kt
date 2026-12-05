@@ -139,11 +139,11 @@ class PublishFragment : Fragment() {
         if (recording != null) {
             updateRoutePreview()
 
-            binding.statDistance.label.text = "Distance"
+            binding.statDistance.label.text = getString(R.string.stat_distance)
             binding.statDistance.value.text = Format.distance(recording.distanceMeters)
             binding.statDistance.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-            binding.statTime.label.text = "Time"
+            binding.statTime.label.text = getString(R.string.stat_time)
             val durationMillis = (recording.finishedAt - recording.startedAt).coerceAtLeast(0L)
             val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis).coerceAtLeast(0L)
             val hours = totalMinutes / 60
@@ -151,8 +151,8 @@ class PublishFragment : Fragment() {
             binding.statTime.value.text = String.format(Locale.US, "%dh %02dm", hours, minutes)
             binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-            binding.statSpots.label.text = "Spots"
-            binding.statSpots.value.text = recording.spots.size.toString()
+            binding.statSpots.label.text = getString(R.string.stat_spots)
+            binding.statSpots.value.text = getString(R.string.stat_count_format, recording.spots.size)
             binding.statSpots.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
         }
 
@@ -167,23 +167,23 @@ class PublishFragment : Fragment() {
                             binding.progressBar.visibility = View.GONE
                             binding.btnPublish.isEnabled = true
                             binding.btnPublishTop.isEnabled = true
-                            binding.btnPublish.text = "Publish log"
+                            binding.btnPublish.text = getString(R.string.publish_btn_publish)
                         }
                         is PublishUiState.Uploading -> {
                             binding.progressBar.visibility = View.VISIBLE
                             binding.btnPublish.isEnabled = false
                             binding.btnPublishTop.isEnabled = false
                             if (state.total > 0 && state.done in 1..state.total) {
-                                binding.btnPublish.text = "Uploading ${state.done}/${state.total}…"
+                                binding.btnPublish.text = getString(R.string.publish_uploading_format, state.done, state.total)
                             } else {
-                                binding.btnPublish.text = "Publish log"
+                                binding.btnPublish.text = getString(R.string.publish_btn_publish)
                             }
                         }
                         is PublishUiState.Done -> {
                             binding.progressBar.visibility = View.GONE
                             binding.btnPublish.isEnabled = true
                             binding.btnPublishTop.isEnabled = true
-                            binding.btnPublish.text = "Publish log"
+                            binding.btnPublish.text = getString(R.string.publish_btn_publish)
 
                             (requireActivity() as? MainActivity)?.reloadFeed()
                             (requireActivity() as? MainActivity)?.reloadExplore()
@@ -193,17 +193,12 @@ class PublishFragment : Fragment() {
                             (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
 
                             val message = if (state.queued) {
-                                "Saved. It will sync when you're back online."
+                                getString(R.string.profile_saved_offline)
                             } else if (state.photoSkipped) {
-                                "A photo was missing and was skipped."
+                                getString(R.string.publish_photo_skipped)
                             } else {
-                                val visibilityName = when (viewModel.selectedVisibility) {
-                                    Visibility.FRIENDS -> "Friends"
-                                    Visibility.FOLLOWERS -> "Followers"
-                                    Visibility.PUBLIC -> "Public"
-                                    Visibility.ONLY_ME -> "Only me"
-                                }
-                                "Log posted · Visible to: $visibilityName"
+                                val visibilityName = getString(Format.visibilityRes(viewModel.selectedVisibility))
+                                getString(R.string.publish_posted_format, visibilityName)
                             }
 
                             Snackbar.make(
@@ -221,9 +216,9 @@ class PublishFragment : Fragment() {
                             binding.progressBar.visibility = View.GONE
                             binding.btnPublish.isEnabled = true
                             binding.btnPublishTop.isEnabled = true
-                            binding.btnPublish.text = "Publish log"
+                            binding.btnPublish.text = getString(R.string.publish_btn_publish)
 
-                            Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
+                            Snackbar.make(binding.root, getString(state.messageResId), Snackbar.LENGTH_LONG)
                                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                                 .setTextColor(Color.WHITE)
                                 .show()
@@ -253,7 +248,7 @@ class PublishFragment : Fragment() {
         binding.spotsContainer.removeAllViews()
 
         binding.statDistance.value.text = Format.distance(recording.distanceMeters)
-        binding.statSpots.value.text = recording.spots.size.toString()
+        binding.statSpots.value.text = getString(R.string.stat_count_format, recording.spots.size)
         updateRoutePreview()
 
         if (::transportAdapter.isInitialized) {
@@ -262,10 +257,10 @@ class PublishFragment : Fragment() {
 
         recording.spots.forEachIndexed { index, spot ->
             val spotBinding = ItemPublishSpotBinding.inflate(layoutInflater, binding.spotsContainer, false)
-            spotBinding.tvSpotTitle.text = "${index + 1}. ${spot.title}"
+            spotBinding.tvSpotTitle.text = getString(R.string.spot_title_format, index + 1, spot.title)
 
-            val typeStr = spot.type?.name?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Spot"
-            val metaStr = if (!spot.note.isNullOrEmpty()) "$typeStr · ${spot.note}" else typeStr
+            val typeStr = spot.type?.let { getString(it.labelRes) } ?: getString(R.string.spot_type_spot)
+            val metaStr = if (!spot.note.isNullOrEmpty()) getString(R.string.spot_meta_format, typeStr, spot.note) else typeStr
             spotBinding.tvSpotMeta.text = metaStr
 
             if (!spot.photoUrl.isNullOrEmpty()) {
@@ -282,23 +277,23 @@ class PublishFragment : Fragment() {
                 null,
                 com.google.android.material.R.attr.borderlessButtonStyle
             ).apply {
-                text = "Remove"
+                text = getString(R.string.remove)
                 setTextAppearance(R.style.TextAppearance_Logit_Note)
                 setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_muted))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
                 }
                 setOnClickListener {
                     MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("Remove this spot?")
-                        .setMessage("Are you sure you want to remove \"${spot.title}\"?")
-                        .setNegativeButton("Cancel") { dialog, _ ->
+                        .setTitle(R.string.publish_dialog_remove_spot_title)
+                        .setMessage(getString(R.string.publish_dialog_remove_spot_message, spot.title))
+                        .setNegativeButton(R.string.cancel) { dialog, _ ->
                             dialog.dismiss()
                         }
-                        .setPositiveButton("Remove") { dialog, _ ->
+                        .setPositiveButton(R.string.remove) { dialog, _ ->
                             dialog.dismiss()
                             LogSession.removeFinishedSpot(requireContext(), index)
                             updateSpotsUI()
@@ -314,10 +309,10 @@ class PublishFragment : Fragment() {
 
     private fun setupVisibilityRows() {
         val rows = listOf(
-            Triple(binding.rowFriends, Visibility.FRIENDS, Triple("Friends", "People you follow each other with", R.drawable.ic_users)),
-            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple("Followers", "Anyone who follows you", R.drawable.ic_user)),
-            Triple(binding.rowPublic, Visibility.PUBLIC, Triple("Public", "Everyone, and shown in Explore", R.drawable.ic_globe)),
-            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple("Only me", "Just you", R.drawable.ic_lock))
+            Triple(binding.rowFriends, Visibility.FRIENDS, Triple(getString(R.string.visibility_friends), getString(R.string.visibility_friends_desc), R.drawable.ic_users)),
+            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple(getString(R.string.visibility_followers), getString(R.string.visibility_followers_desc), R.drawable.ic_user)),
+            Triple(binding.rowPublic, Visibility.PUBLIC, Triple(getString(R.string.visibility_public), getString(R.string.visibility_public_desc), R.drawable.ic_globe)),
+            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple(getString(R.string.visibility_only_me), getString(R.string.visibility_only_me_desc), R.drawable.ic_lock))
         )
 
         rows.forEach { (row, visibility, data) ->
@@ -338,7 +333,7 @@ class PublishFragment : Fragment() {
     private fun publishLog() {
         val recording = LogSession.finished
         if (recording == null || recording.points.isEmpty() || recording.distanceMeters <= 0.0) {
-            Snackbar.make(binding.root, "This log has no route yet.", Snackbar.LENGTH_SHORT)
+            Snackbar.make(binding.root, getString(R.string.publish_error_no_route), Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                 .setTextColor(Color.WHITE)
                 .show()
@@ -347,7 +342,7 @@ class PublishFragment : Fragment() {
 
         val title = binding.etTitle.text.toString().trim()
         if (title.isEmpty()) {
-            Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
+            Snackbar.make(binding.root, getString(R.string.publish_error_title_required), Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                 .setTextColor(Color.WHITE)
                 .show()
@@ -376,11 +371,11 @@ class PublishFragment : Fragment() {
 
     private fun showLeaveDialog() {
         MaterialAlertDialogBuilder(requireContext())
-            .setMessage("Leave without posting? Your log is kept and you can finish it from the Log tab.")
-            .setNegativeButton("Stay") { dialog, _ ->
+            .setMessage(R.string.publish_dialog_leave_message)
+            .setNegativeButton(R.string.publish_dialog_stay) { dialog, _ ->
                 dialog.dismiss()
             }
-            .setPositiveButton("Leave") { dialog, _ ->
+            .setPositiveButton(R.string.publish_dialog_leave) { dialog, _ ->
                 dialog.dismiss()
                 val fm = requireActivity().supportFragmentManager
                 fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)

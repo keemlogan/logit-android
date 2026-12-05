@@ -281,7 +281,7 @@ class AddSpotSheet : BottomSheetDialogFragment() {
                 override fun onMarkerDrag(m: Marker) {}
                 override fun onMarkerDragEnd(m: Marker) {
                     currentGeoPoint = GeoPoint(m.position.latitude, m.position.longitude)
-                    binding.tvLocationHint.text = "Moved by hand. The spot is pinned here."
+                    binding.tvLocationHint.text = getString(R.string.add_spot_location_hint_moved)
                     loadSuggestions()
                 }
             })

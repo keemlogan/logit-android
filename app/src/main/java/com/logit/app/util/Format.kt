@@ -1,5 +1,8 @@
 package com.logit.app.util
 
+import android.content.Context
+import androidx.annotation.StringRes
+import com.logit.app.R
 import com.logit.app.data.model.Visibility
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -25,12 +28,17 @@ object Format {
         }
     }
 
-    fun visibility(visibility: Visibility): String {
+    @StringRes
+    fun visibilityRes(visibility: Visibility): Int {
         return when (visibility) {
-            Visibility.PUBLIC -> "Public"
-            Visibility.FOLLOWERS -> "Followers"
-            Visibility.FRIENDS -> "Friends"
-            Visibility.ONLY_ME -> "Only me"
+            Visibility.PUBLIC -> R.string.visibility_public
+            Visibility.FOLLOWERS -> R.string.visibility_followers
+            Visibility.FRIENDS -> R.string.visibility_friends
+            Visibility.ONLY_ME -> R.string.visibility_only_me
         }
+    }
+
+    fun visibility(context: Context, visibility: Visibility): String {
+        return context.getString(visibilityRes(visibility))
     }
 }

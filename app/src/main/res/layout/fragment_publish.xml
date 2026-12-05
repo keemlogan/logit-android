@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Publish log"
+            android:text="@string/publish_title"
             android:textAppearance="@style/TextAppearance.Logit.NavTitle" />
 
         <Button
@@ -42,7 +42,7 @@
             style="@style/Widget.Logit.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:text="Publish"
+            android:text="@string/publish_btn_top"
             android:textStyle="bold"
             android:textColor="@color/navy" />
     </LinearLayout>
@@ -128,7 +128,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="TRANSPORT"
+                    android:text="@string/section_transport"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:layout_marginBottom="4dp" />
 
@@ -159,7 +159,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="TITLE"
+                    android:text="@string/section_title"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
 
                 <EditText
@@ -169,7 +169,6 @@
                     android:layout_marginTop="4dp"
                     android:background="@null"
                     android:inputType="text"
-                    android:text="Afternoon walk"
                     android:textAppearance="@style/TextAppearance.Logit.FieldInput"
                     android:paddingTop="4dp"
                     android:paddingBottom="8dp" />
@@ -184,7 +183,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="CAPTION"
+                    android:text="@string/section_caption"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
 
                 <EditText
@@ -193,7 +192,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:background="@null"
-                    android:hint="What made this day worth it?"
+                    android:hint="@string/publish_hint_caption"
                     android:inputType="textMultiLine"
                     android:lines="2"
                     android:textAppearance="@style/TextAppearance.Logit.FieldInput"
@@ -210,7 +209,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="TAGS"
+                    android:text="@string/section_tags"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
 
                 <com.google.android.material.chip.ChipGroup
@@ -227,37 +226,37 @@
                         style="@style/Widget.Logit.Chip.Soft"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Food" />
+                        android:text="@string/tag_food" />
 
                     <com.google.android.material.chip.Chip
                         style="@style/Widget.Logit.Chip.Soft"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Cafe" />
+                        android:text="@string/tag_cafe" />
 
                     <com.google.android.material.chip.Chip
                         style="@style/Widget.Logit.Chip.Soft"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nature" />
+                        android:text="@string/tag_nature" />
 
                     <com.google.android.material.chip.Chip
                         style="@style/Widget.Logit.Chip.Soft"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Heritage" />
+                        android:text="@string/tag_heritage" />
 
                     <com.google.android.material.chip.Chip
                         style="@style/Widget.Logit.Chip.Soft"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Night" />
+                        android:text="@string/tag_night" />
 
                     <com.google.android.material.chip.Chip
                         style="@style/Widget.Logit.Chip.Soft"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Rainy day" />
+                        android:text="@string/tag_rainy_day" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <View
@@ -271,7 +270,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="WHO CAN SEE THIS LOG"
+                    android:text="@string/section_visibility"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:layout_marginBottom="4dp" />
 
@@ -302,7 +301,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="SPOTS"
+                    android:text="@string/section_spots"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:layout_marginBottom="4dp" />
 
@@ -337,7 +336,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="14dp"
-                        android:text="Add a spot"
+                        android:text="@string/publish_btn_add_spot"
                         android:textAppearance="@style/TextAppearance.Logit.Name" />
                 </LinearLayout>
 
@@ -354,7 +353,7 @@
                     style="@style/Widget.Logit.Button.Key"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
-                    android:text="Publish log" />
+                    android:text="@string/publish_btn_publish" />
 
                 <Button
                     android:id="@+id/btnDiscard"
@@ -362,7 +361,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Discard log" />
+                    android:text="@string/publish_btn_discard" />
 
             </LinearLayout>
 

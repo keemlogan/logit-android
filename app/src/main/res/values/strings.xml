@@ -39,12 +39,55 @@
     <string name="follows_you">Follows you</string>
     <string name="mutual_note">You follow each other, so you also see %1$s\'s Friends-only logs.</string>
 
-    <!-- Common -->
+    <!-- Common / Shared actions & labels -->
     <string name="stat_distance">Distance</string>
     <string name="stat_time">Time</string>
     <string name="stat_spots">Spots</string>
     <string name="retry">Retry</string>
     <string name="edit">Edit</string>
+    <string name="cancel">Cancel</string>
+    <string name="required">Required</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="remove">Remove</string>
+    <string name="delete">Delete</string>
+    <string name="settings">Settings</string>
+    <string name="merge">Merge</string>
+    <string name="section_transport">TRANSPORT</string>
+    <string name="section_title">TITLE</string>
+    <string name="section_caption">CAPTION</string>
+    <string name="section_tags">TAGS</string>
+    <string name="section_visibility">WHO CAN SEE THIS LOG</string>
+    <string name="section_spots">SPOTS</string>
+
+    <!-- Transport modes -->
+    <string name="transport_mode_walk">Walk</string>
+    <string name="transport_mode_bike">Bike</string>
+    <string name="transport_mode_vehicle">Vehicle</string>
+    <string name="transport_mode_car">Car</string>
+    <string name="transport_mode_bus">Bus</string>
+    <string name="transport_mode_subway">Subway</string>
+    <string name="transport_mode_train">Train</string>
+    <string name="transport_mode_boat">Boat</string>
+    <string name="transport_mode_plane">Plane</string>
+
+    <!-- Visibility options -->
+    <string name="visibility_friends">Friends</string>
+    <string name="visibility_friends_desc">People you follow each other with</string>
+    <string name="visibility_followers">Followers</string>
+    <string name="visibility_followers_desc">Anyone who follows you</string>
+    <string name="visibility_public">Public</string>
+    <string name="visibility_public_desc">Everyone, and shown in Explore</string>
+    <string name="visibility_only_me">Only me</string>
+    <string name="visibility_only_me_desc">Just you</string>
+
+    <!-- Tags -->
+    <string name="tag_food">Food</string>
+    <string name="tag_cafe">Cafe</string>
+    <string name="tag_nature">Nature</string>
+    <string name="tag_heritage">Heritage</string>
+    <string name="tag_night">Night</string>
+    <string name="tag_rainy_day">Rainy day</string>
 
     <!-- Sign In / Sign Up -->
     <string name="sign_in_tagline">Log the way you walked, and the places on it.</string>
@@ -104,4 +147,121 @@
     <string name="share_error_only_public">Only public logs can be shared by link</string>
     <string name="share_text_format">%1$s on logit: %2$s</string>
     <string name="share_chooser_title">Share log</string>
+
+    <!-- Log screen -->
+    <string name="log_pill_gps_ready">GPS ready</string>
+    <string name="log_pill_gps_off">GPS off</string>
+    <string name="log_pill_logging">Logging</string>
+    <string name="log_unpublished_title">You have a log that is not posted yet.</string>
+    <string name="log_unpublished_continue">Continue</string>
+    <string name="log_idle_title">New log</string>
+    <string name="log_idle_hint_route">Only the route between Start and Finish is saved, so your home stays off the map.</string>
+    <string name="log_idle_hint_spots">Add spots on the way. A title and a location are enough; photo, type and note are optional.</string>
+    <string name="log_btn_start">Start</string>
+    <string name="log_from_history_title">From history</string>
+    <string name="log_from_history_hint">Forgot to press Start? Pick a time range and post it.</string>
+    <string name="log_btn_add_spot">Add spot</string>
+    <string name="log_btn_finish">Finish</string>
+    <string name="log_dialog_discard_title">Discard this log?</string>
+    <string name="log_dialog_discard_message">You have an unposted log. Continue editing or discard and start a new one?</string>
+    <string name="log_dialog_discard_continue">Continue</string>
+    <string name="log_dialog_discard_and_start">Discard and start</string>
+    <string name="log_location_off_snackbar">Location is off. Allow it to start a log.</string>
+
+    <!-- Add Spot sheet -->
+    <string name="add_spot_title">Add spot</string>
+    <string name="add_spot_btn_add">Add</string>
+    <string name="add_spot_remove_photo">Remove photo</string>
+    <string name="add_spot_label_title">Title</string>
+    <string name="add_spot_hint_title">Spot title</string>
+    <string name="add_spot_label_location">Location</string>
+    <string name="add_spot_location_hint_default">From GPS. Drag the pin if it is a little off.</string>
+    <string name="add_spot_location_hint_moved">Moved by hand. The spot is pinned here.</string>
+    <string name="add_spot_section_optional">Optional · skip any of these</string>
+    <string name="add_spot_label_type">Type</string>
+    <string name="spot_type_eat">Eat</string>
+    <string name="spot_type_cafe">Café</string>
+    <string name="spot_type_do">Do</string>
+    <string name="spot_type_spot">Spot</string>
+    <string name="add_spot_label_photo">Photo</string>
+    <string name="add_spot_photo_none">None</string>
+    <string name="add_spot_label_note">One line</string>
+    <string name="add_spot_hint_note">What should people know?</string>
+    <string name="add_spot_dialog_discard_title">Discard this spot?</string>
+
+    <!-- Publish screen -->
+    <string name="publish_title">Publish log</string>
+    <string name="publish_btn_top">Publish</string>
+    <string name="publish_default_title">Afternoon walk</string>
+    <string name="publish_hint_caption">What made this day worth it?</string>
+    <string name="publish_btn_add_spot">Add a spot</string>
+    <string name="publish_btn_publish">Publish log</string>
+    <string name="publish_btn_discard">Discard log</string>
+    <string name="publish_uploading_format">Uploading %1$d/%2$d…</string>
+    <string name="publish_photo_skipped">A photo was missing and was skipped.</string>
+    <string name="publish_posted_format">Log posted · Visible to: %1$s</string>
+    <string name="publish_dialog_remove_spot_title">Remove this spot?</string>
+    <string name="publish_dialog_remove_spot_message">Are you sure you want to remove \"%1$s\"?</string>
+    <string name="publish_error_no_route">This log has no route yet.</string>
+    <string name="publish_error_title_required">Please enter a title for your log.</string>
+    <string name="publish_error_photo_upload_network">Photo upload needs a connection. Try again when you\'re online.</string>
+    <string name="publish_error_photo_upload_failed">Photo upload failed. Try again.</string>
+    <string name="publish_error_network">Couldn\'t publish. Check your connection.</string>
+    <string name="publish_dialog_leave_message">Leave without posting? Your log is kept and you can finish it from the Log tab.</string>
+    <string name="publish_dialog_stay">Stay</string>
+    <string name="publish_dialog_leave">Leave</string>
+
+    <!-- Edit Log screen -->
+    <string name="edit_log_title">Edit log</string>
+    <string name="edit_log_btn_save">Save log</string>
+    <string name="edit_log_btn_discard">Discard changes</string>
+    <string name="edit_log_error_not_found">Log not found.</string>
+    <string name="edit_log_error_load_failed">Couldn\'t load this log.</string>
+    <string name="edit_log_error_save_failed">Couldn\'t save changes. Check your connection.</string>
+    <string name="edit_log_dialog_discard_message">Discard changes?</string>
+
+    <!-- History screen -->
+    <string name="history_switch_title">Keep location history on this phone</string>
+    <string name="history_switch_subtitle">Stored only on this phone for 30 days.</string>
+    <string name="history_label_date">Date</string>
+    <string name="history_label_time_range">Time range</string>
+    <string name="history_time_to">to</string>
+    <string name="history_spots_hint">Spots are optional. You can add spots by editing the log after posting.</string>
+    <string name="history_privacy_hint">Location history stays on this phone for 30 days. Only the range you post leaves it.</string>
+    <string name="history_btn_post">Post now</string>
+    <string name="history_picker_start_time">Start time</string>
+    <string name="history_picker_end_time">End time</string>
+    <string name="history_picker_select_date">Select date</string>
+    <string name="history_stat_points">Points</string>
+    <string name="history_default_title_area">%1$s in %2$s</string>
+    <string name="history_default_title_walk">%1$s\'s walk</string>
+    <string name="history_error_time_range">End time must be after start time.</string>
+    <string name="history_error_no_points">No location points in this time range.</string>
+    <string name="history_posted">Log posted</string>
+    <string name="history_error_post_failed">Couldn\'t post. Check your connection.</string>
+    <string name="history_location_off_snackbar">Location is off. Allow it in Settings to keep history.</string>
+
+    <!-- Services -->
+    <string name="location_service_notification_title">Logging your route</string>
+    <string name="location_service_notification_text">Tap to open logit. Only this Log is recorded.</string>
+    <string name="location_service_channel_name">Route Logging</string>
+    <string name="location_service_channel_description">Ongoing route logging notification</string>
+    <string name="location_service_stay_title">You\'ve been here %1$d min. Add a spot?</string>
+    <string name="location_service_stay_text">Tap to add it. You name the place.</string>
+    <string name="location_service_stays_channel_name">Stays</string>
+    <string name="location_service_stays_channel_description">Notifications for detected stays during recording</string>
+
+    <string name="history_service_notification_title">Location history is on</string>
+    <string name="history_service_notification_text">Stored only on this phone for 30 days.</string>
+    <string name="history_service_channel_name">Location History</string>
+    <string name="history_service_channel_description">Ongoing location history recording</string>
+
+    <string name="history_switch_content_description">Keep location history on this phone</string>
+    <string name="add_spot_desc_camera">Take a photo</string>
+    <string name="add_spot_desc_gallery">Choose from gallery</string>
+    <string name="add_spot_desc_none">No photo</string>
+    <string name="spot_title_format">%1$d. %2$s</string>
+    <string name="duration_hours_minutes">%1$dh %2$02dm</string>
+    <string name="stat_count_format">%1$d</string>
+    <string name="spot_meta_format">%1$s · %2$s</string>
 </resources>

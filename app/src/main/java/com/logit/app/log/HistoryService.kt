@@ -150,8 +150,8 @@ class HistoryService : Service() {
         )
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Location history is on")
-            .setContentText("Stored only on this phone for 30 days.")
+            .setContentTitle(getString(R.string.history_service_notification_title))
+            .setContentText(getString(R.string.history_service_notification_text))
             .setSmallIcon(R.drawable.ic_compass)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -182,10 +182,10 @@ class HistoryService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Location History",
+                getString(R.string.history_service_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Ongoing location history recording"
+                description = getString(R.string.history_service_channel_description)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)

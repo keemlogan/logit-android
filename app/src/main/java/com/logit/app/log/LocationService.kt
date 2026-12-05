@@ -227,8 +227,8 @@ class LocationService : Service() {
         )
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Logging your route")
-            .setContentText("Tap to open logit. Only this Log is recorded.")
+            .setContentTitle(getString(R.string.location_service_notification_title))
+            .setContentText(getString(R.string.location_service_notification_text))
             .setSmallIcon(R.drawable.ic_compass)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -259,10 +259,10 @@ class LocationService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Route Logging",
+                getString(R.string.location_service_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Ongoing route logging notification"
+                description = getString(R.string.location_service_channel_description)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)
@@ -320,8 +320,8 @@ class LocationService : Service() {
         val stayMinutes = BuildConfig.STAY_MINUTES
         val notification = NotificationCompat.Builder(this, STAYS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_pin)
-            .setContentTitle("You've been here $stayMinutes min. Add a spot?")
-            .setContentText("Tap to add it. You name the place.")
+            .setContentTitle(getString(R.string.location_service_stay_title, stayMinutes))
+            .setContentText(getString(R.string.location_service_stay_text))
             .setColor(ContextCompat.getColor(this, R.color.navy))
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
@@ -341,10 +341,10 @@ class LocationService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 STAYS_CHANNEL_ID,
-                "Stays",
+                getString(R.string.location_service_stays_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notifications for detected stays during recording"
+                description = getString(R.string.location_service_stays_channel_description)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)

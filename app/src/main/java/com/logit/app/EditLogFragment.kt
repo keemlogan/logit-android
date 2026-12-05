@@ -36,7 +36,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
-import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -135,14 +134,14 @@ class EditLogFragment : Fragment() {
                     loadedLog = log
                     initData(log)
                 } else {
-                    Snackbar.make(binding.root, "Log not found.", Snackbar.LENGTH_SHORT).show()
+                    Snackbar.make(binding.root, getString(R.string.edit_log_error_not_found), Snackbar.LENGTH_SHORT).show()
                     requireActivity().supportFragmentManager.popBackStack()
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 if (_binding == null) return@launch
                 binding.progressBar.visibility = View.GONE
-                Snackbar.make(binding.root, "Couldn't load this log.", Snackbar.LENGTH_SHORT).show()
+                Snackbar.make(binding.root, getString(R.string.edit_log_error_load_failed), Snackbar.LENGTH_SHORT).show()
                 requireActivity().supportFragmentManager.popBackStack()
             }
         }
@@ -202,20 +201,20 @@ class EditLogFragment : Fragment() {
         binding.recyclerSegments.adapter = transportAdapter
 
         // Stats
-        binding.statDistance.label.text = "Distance"
+        binding.statDistance.label.text = getString(R.string.stat_distance)
         binding.statDistance.value.text = Format.distance(log.distanceMeters)
         binding.statDistance.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-        binding.statTime.label.text = "Time"
+        binding.statTime.label.text = getString(R.string.stat_time)
         val durationMillis = (log.endedAt - log.startedAt).coerceAtLeast(0L)
         val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis).coerceAtLeast(0L)
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        binding.statTime.value.text = String.format(Locale.US, "%dh %02dm", hours, minutes)
+        binding.statTime.value.text = getString(R.string.duration_hours_minutes, hours, minutes)
         binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
-        binding.statSpots.label.text = "Spots"
-        binding.statSpots.value.text = spots.size.toString()
+        binding.statSpots.label.text = getString(R.string.stat_spots)
+        binding.statSpots.value.text = getString(R.string.stat_count_format, spots.size)
         binding.statSpots.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         updateRoutePreview()
@@ -292,7 +291,7 @@ class EditLogFragment : Fragment() {
         binding.spotsContainer.removeAllViews()
 
         binding.statDistance.value.text = Format.distance(log.distanceMeters)
-        binding.statSpots.value.text = spots.size.toString()
+        binding.statSpots.value.text = getString(R.string.stat_count_format, spots.size)
         updateRoutePreview()
 
         if (::transportAdapter.isInitialized) {
@@ -301,10 +300,10 @@ class EditLogFragment : Fragment() {
 
         spots.forEachIndexed { index, spot ->
             val spotBinding = ItemPublishSpotBinding.inflate(layoutInflater, binding.spotsContainer, false)
-            spotBinding.tvSpotTitle.text = "${index + 1}. ${spot.title}"
+            spotBinding.tvSpotTitle.text = getString(R.string.spot_title_format, index + 1, spot.title)
 
-            val typeStr = spot.type?.name?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Spot"
-            val metaStr = if (!spot.note.isNullOrEmpty()) "$typeStr · ${spot.note}" else typeStr
+            val typeStr = spot.type?.let { getString(it.labelRes) } ?: getString(R.string.spot_type_spot)
+            val metaStr = if (!spot.note.isNullOrEmpty()) getString(R.string.spot_meta_format, typeStr, spot.note) else typeStr
             spotBinding.tvSpotMeta.text = metaStr
 
             if (!spot.photoUrl.isNullOrEmpty()) {
@@ -321,7 +320,7 @@ class EditLogFragment : Fragment() {
                 null,
                 com.google.android.material.R.attr.borderlessButtonStyle
             ).apply {
-                text = "Edit"
+                text = getString(R.string.edit)
                 setTextAppearance(R.style.TextAppearance_Logit_Note)
                 setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_muted))
                 layoutParams = LinearLayout.LayoutParams(
@@ -345,7 +344,7 @@ class EditLogFragment : Fragment() {
                 null,
                 com.google.android.material.R.attr.borderlessButtonStyle
             ).apply {
-                text = "Delete"
+                text = getString(R.string.delete)
                 setTextAppearance(R.style.TextAppearance_Logit_Note)
                 setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_muted))
                 layoutParams = LinearLayout.LayoutParams(
@@ -356,12 +355,12 @@ class EditLogFragment : Fragment() {
                 }
                 setOnClickListener {
                     MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("Remove this spot?")
-                        .setMessage("Are you sure you want to remove \"${spot.title}\"?")
-                        .setNegativeButton("Cancel") { dialog, _ ->
+                        .setTitle(R.string.publish_dialog_remove_spot_title)
+                        .setMessage(getString(R.string.publish_dialog_remove_spot_message, spot.title))
+                        .setNegativeButton(R.string.cancel) { dialog, _ ->
                             dialog.dismiss()
                         }
-                        .setPositiveButton("Remove") { dialog, _ ->
+                        .setPositiveButton(R.string.remove) { dialog, _ ->
                             dialog.dismiss()
                             spots.removeAt(index)
                             updateSpotsUI()
@@ -393,7 +392,7 @@ class EditLogFragment : Fragment() {
 
         val newTitle = binding.etTitle.text.toString().trim()
         if (newTitle.isEmpty()) {
-            Snackbar.make(binding.root, "Please enter a title for your log.", Snackbar.LENGTH_SHORT)
+            Snackbar.make(binding.root, getString(R.string.publish_error_title_required), Snackbar.LENGTH_SHORT)
                 .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                 .setTextColor(Color.WHITE)
                 .show()
@@ -451,7 +450,7 @@ class EditLogFragment : Fragment() {
                                 binding.btnSave.isEnabled = true
                                 binding.btnSaveTop.isEnabled = true
                                 isSaving = false
-                                Snackbar.make(binding.root, "Photo upload needs a connection. Try again when you're online.", Snackbar.LENGTH_LONG)
+                                Snackbar.make(binding.root, getString(R.string.publish_error_photo_upload_network), Snackbar.LENGTH_LONG)
                                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                                     .setTextColor(Color.WHITE)
                                     .show()
@@ -466,7 +465,7 @@ class EditLogFragment : Fragment() {
                                 binding.btnSave.isEnabled = true
                                 binding.btnSaveTop.isEnabled = true
                                 isSaving = false
-                                Snackbar.make(binding.root, "Photo upload needs a connection. Try again when you're online.", Snackbar.LENGTH_LONG)
+                                Snackbar.make(binding.root, getString(R.string.publish_error_photo_upload_network), Snackbar.LENGTH_LONG)
                                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                                     .setTextColor(Color.WHITE)
                                     .show()
@@ -497,11 +496,11 @@ class EditLogFragment : Fragment() {
                 requireActivity().supportFragmentManager.popBackStack()
 
                 val message = if (!confirmed) {
-                    "Saved. It will sync when you're back online."
+                    getString(R.string.profile_saved_offline)
                 } else if (photoSkipped) {
-                    "A photo was missing and was skipped."
+                    getString(R.string.publish_photo_skipped)
                 } else {
-                    "Saved. It will sync when you're back online."
+                    getString(R.string.profile_saved_offline)
                 }
 
                 Snackbar.make(
@@ -519,7 +518,7 @@ class EditLogFragment : Fragment() {
                 binding.btnSave.isEnabled = true
                 binding.btnSaveTop.isEnabled = true
                 isSaving = false
-                Snackbar.make(binding.root, "Couldn't save changes. Check your connection.", Snackbar.LENGTH_LONG)
+                Snackbar.make(binding.root, getString(R.string.edit_log_error_save_failed), Snackbar.LENGTH_LONG)
                     .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
                     .setTextColor(Color.WHITE)
                     .show()
@@ -550,11 +549,11 @@ class EditLogFragment : Fragment() {
     private fun checkLeave() {
         if (hasChanges()) {
             MaterialAlertDialogBuilder(requireContext())
-                .setMessage("Discard changes?")
-                .setNegativeButton("Keep editing") { dialog, _ ->
+                .setMessage(R.string.edit_log_dialog_discard_message)
+                .setNegativeButton(R.string.keep_editing) { dialog, _ ->
                     dialog.dismiss()
                 }
-                .setPositiveButton("Discard") { dialog, _ ->
+                .setPositiveButton(R.string.discard) { dialog, _ ->
                     dialog.dismiss()
                     requireActivity().supportFragmentManager.popBackStack()
                 }

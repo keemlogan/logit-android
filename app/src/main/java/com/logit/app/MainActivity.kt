@@ -339,11 +339,11 @@ class MainActivity : AppCompatActivity() {
         val topFragment = supportFragmentManager.fragments.lastOrNull { it.isAdded && !it.isHidden }
         if (confirmLeave && topFragment is PublishFragment) {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setMessage("Leave without posting? Your log is kept and you can finish it from the Log tab.")
-                .setNegativeButton("Stay") { dialog, _ ->
+                .setMessage(R.string.publish_dialog_leave_message)
+                .setNegativeButton(R.string.publish_dialog_stay) { dialog, _ ->
                     dialog.dismiss()
                 }
-                .setPositiveButton("Leave") { dialog, _ ->
+                .setPositiveButton(R.string.publish_dialog_leave) { dialog, _ ->
                     dialog.dismiss()
                     switchTab(tabId)
                 }

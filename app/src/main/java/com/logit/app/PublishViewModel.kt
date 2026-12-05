@@ -4,6 +4,7 @@ import android.app.Application
 import android.location.Geocoder
 import android.net.Uri
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
@@ -33,7 +34,7 @@ sealed class PublishUiState {
     object Idle : PublishUiState()
     data class Uploading(val done: Int, val total: Int) : PublishUiState()
     data class Done(val queued: Boolean = false, val photoSkipped: Boolean = false) : PublishUiState()
-    data class Error(val message: String) : PublishUiState()
+    data class Error(@param:StringRes val messageResId: Int) : PublishUiState()
 }
 
 class PublishViewModel(application: Application) : AndroidViewModel(application) {
@@ -42,7 +43,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
     val state: StateFlow<PublishUiState> = _state.asStateFlow()
 
     var selectedVisibility: Visibility = Visibility.FOLLOWERS
-    var title: String = "Afternoon walk"
+    var title: String = application.getString(R.string.publish_default_title)
     var caption: String = ""
     val selectedTags = mutableSetOf<String>()
 
@@ -115,7 +116,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
 
         val recording = LogSession.finished
         if (recording == null || recording.points.isEmpty() || recording.distanceMeters <= 0.0) {
-            _state.value = PublishUiState.Error("This log has no route yet.")
+            _state.value = PublishUiState.Error(R.string.publish_error_no_route)
             return
         }
 
@@ -194,7 +195,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                             }
                             if (putResult == null) {
                                 isUploadingPhotos = false
-                                _state.value = PublishUiState.Error("Photo upload needs a connection. Try again when you're online.")
+                                _state.value = PublishUiState.Error(R.string.publish_error_photo_upload_network)
                                 return@launch
                             }
 
@@ -203,7 +204,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                             }
                             if (downloadUrlResult == null) {
                                 isUploadingPhotos = false
-                                _state.value = PublishUiState.Error("Photo upload needs a connection. Try again when you're online.")
+                                _state.value = PublishUiState.Error(R.string.publish_error_photo_upload_network)
                                 return@launch
                             }
                             val downloadUrl = downloadUrlResult
@@ -250,12 +251,12 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e("PublishViewModel", "Publish failed", e)
-                val errorMessage = if (isUploadingPhotos) {
-                    "Photo upload failed. Try again."
+                val errorRes = if (isUploadingPhotos) {
+                    R.string.publish_error_photo_upload_failed
                 } else {
-                    "Couldn't publish. Check your connection."
+                    R.string.publish_error_network
                 }
-                _state.value = PublishUiState.Error(errorMessage)
+                _state.value = PublishUiState.Error(errorRes)
             }
         }
     }

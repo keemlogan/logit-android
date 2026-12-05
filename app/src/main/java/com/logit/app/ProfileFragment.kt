@@ -63,7 +63,7 @@ class ProfileFragment : Fragment() {
         val isOwnProfile = userId == currentUserId
 
         // Header
-        binding.tvUsername.text = "@${profile.username}"
+        binding.tvUsername.text = getString(R.string.profile_username_format, profile.username)
         if (isOwnProfile) {
             binding.btnBack.visibility = View.GONE
             binding.btnEditProfile.visibility = View.VISIBLE
@@ -167,7 +167,7 @@ class ProfileFragment : Fragment() {
                 if (_binding == null) return@launch
 
                 // Header
-                binding.tvUsername.text = "@${profile.username}"
+                binding.tvUsername.text = getString(R.string.profile_username_format, profile.username)
                 val initials = profile.displayName.split(" ")
                     .mapNotNull { it.firstOrNull()?.toString() }
                     .take(2)
@@ -207,9 +207,9 @@ class ProfileFragment : Fragment() {
 
                 // Stats
                 val logsCount = visibleLogs.size
-                binding.tvLogsValue.text = logsCount.toString()
-                binding.tvFollowersValue.text = followersCount.toString()
-                binding.tvFollowingValue.text = followingCount.toString()
+                binding.tvLogsValue.text = getString(R.string.stat_count_format, logsCount)
+                binding.tvFollowersValue.text = getString(R.string.stat_count_format, followersCount)
+                binding.tvFollowingValue.text = getString(R.string.stat_count_format, followingCount)
 
                 // Meta
                 val firstName = profile.displayName.split(" ").firstOrNull() ?: profile.displayName
@@ -463,7 +463,7 @@ class ProfileFragment : Fragment() {
                         binding.tvBio.visibility = if (newBio.isEmpty()) View.GONE else View.VISIBLE
                         if (timedOut) {
                             val anchor = activity?.findViewById<View>(R.id.bottomNav)
-                            Snackbar.make(binding.root, "Saved. It will sync when you're back online.", Snackbar.LENGTH_LONG)
+                            Snackbar.make(binding.root, getString(R.string.profile_saved_offline), Snackbar.LENGTH_LONG)
                                 .setAnchorView(anchor)
                                 .show()
                         }

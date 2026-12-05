@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="From history"
+            android:text="@string/log_from_history_title"
             android:textAppearance="@style/TextAppearance.Logit.NavTitle" />
 
         <View
@@ -80,7 +80,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Keep location history on this phone"
+                        android:text="@string/history_switch_title"
                         android:textColor="@color/navy"
                         android:textAppearance="@style/TextAppearance.Logit.FieldInput" />
 
@@ -88,7 +88,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Stored only on this phone for 30 days."
+                        android:text="@string/history_switch_subtitle"
                         android:textAppearance="@style/TextAppearance.Logit.Note" />
                 </LinearLayout>
 
@@ -96,7 +96,7 @@
                     android:id="@+id/switchHistory"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:contentDescription="Keep location history on this phone"
+                    android:contentDescription="@string/history_switch_content_description"
                     app:thumbTint="@color/switch_thumb"
                     app:trackTint="@color/switch_track" />
             </LinearLayout>
@@ -112,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="20dp"
-                android:text="Date"
+                android:text="@string/history_label_date"
                 android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
 
             <Button
@@ -134,7 +134,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="20dp"
-                android:text="Time range"
+                android:text="@string/history_label_time_range"
                 android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
 
             <LinearLayout
@@ -152,7 +152,6 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:text="1:00 PM"
                     android:textColor="@color/navy"
                     app:cornerRadius="8dp"
                     app:strokeColor="@color/line" />
@@ -162,7 +161,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="12dp"
-                    android:text="to"
+                    android:text="@string/history_time_to"
                     android:textAppearance="@style/TextAppearance.Logit.Body" />
 
                 <Button
@@ -171,7 +170,6 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:text="5:30 PM"
                     android:textColor="@color/navy"
                     app:cornerRadius="8dp"
                     app:strokeColor="@color/line" />
@@ -235,7 +233,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="TITLE"
+                    android:text="@string/section_title"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel" />
 
                 <EditText
@@ -260,7 +258,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="WHO CAN SEE THIS LOG"
+                    android:text="@string/section_visibility"
                     android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
                     android:layout_marginBottom="4dp" />
 
@@ -308,7 +306,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
-                        android:text="Spots are optional. You can add spots by editing the log after posting."
+                        android:text="@string/history_spots_hint"
                         android:textAppearance="@style/TextAppearance.Logit.Note" />
                 </LinearLayout>
 
@@ -333,7 +331,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
-                        android:text="Location history stays on this phone for 30 days. Only the range you post leaves it."
+                        android:text="@string/history_privacy_hint"
                         android:textAppearance="@style/TextAppearance.Logit.Note" />
                 </LinearLayout>
 
@@ -354,7 +352,7 @@
                     style="@style/Widget.Logit.Button.Key"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Post now" />
+                    android:text="@string/history_btn_post" />
 
                 <TextView
                     android:id="@+id/tvPostReason"

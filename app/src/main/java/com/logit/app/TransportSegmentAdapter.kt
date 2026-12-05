@@ -29,7 +29,17 @@ class TransportSegmentAdapter(
     private val onMerge: (Int) -> Unit
 ) : RecyclerView.Adapter<TransportSegmentAdapter.ViewHolder>() {
 
-    private val modes = listOf("Walk", "Bike", "Car", "Bus", "Subway", "Train", "Boat", "Plane")
+    private val availableModes = listOf(
+        TransportMode.WALK,
+        TransportMode.BIKE,
+        TransportMode.CAR,
+        TransportMode.BUS,
+        TransportMode.SUBWAY,
+        TransportMode.TRAIN,
+        TransportMode.BOAT,
+        TransportMode.PLANE
+    )
+    private val modes = availableModes.map { TransportStyle.labelForMode(context, it) }
 
     fun updateData(newSegments: List<Segment>) {
         segments = newSegments
@@ -93,7 +103,7 @@ class TransportSegmentAdapter(
         // Merge button
         val btnMerge = Button(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            text = "Merge"
+            text = context.getString(R.string.merge)
             setTextAppearance(R.style.TextAppearance_Logit_Note)
             setTextColor(ContextCompat.getColor(context, R.color.navy_muted))
         }
@@ -138,29 +148,10 @@ class TransportSegmentAdapter(
     override fun getItemCount(): Int = segments.size
 
     private fun modeToString(mode: TransportMode): String {
-        return when (mode) {
-            TransportMode.WALK -> "Walk"
-            TransportMode.BIKE -> "Bike"
-            TransportMode.CAR, TransportMode.VEHICLE -> "Car"
-            TransportMode.BUS -> "Bus"
-            TransportMode.SUBWAY -> "Subway"
-            TransportMode.TRAIN -> "Train"
-            TransportMode.BOAT -> "Boat"
-            TransportMode.PLANE -> "Plane"
-        }
+        return TransportStyle.labelForMode(context, mode)
     }
 
     private fun stringToMode(str: String): TransportMode {
-        return when (str) {
-            "Walk" -> TransportMode.WALK
-            "Bike" -> TransportMode.BIKE
-            "Car" -> TransportMode.CAR
-            "Bus" -> TransportMode.BUS
-            "Subway" -> TransportMode.SUBWAY
-            "Train" -> TransportMode.TRAIN
-            "Boat" -> TransportMode.BOAT
-            "Plane" -> TransportMode.PLANE
-            else -> TransportMode.WALK
-        }
+        return availableModes.firstOrNull { TransportStyle.labelForMode(context, it) == str } ?: TransportMode.WALK
     }
 }

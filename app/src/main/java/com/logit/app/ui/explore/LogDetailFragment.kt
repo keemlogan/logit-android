@@ -74,6 +74,10 @@ class LogDetailFragment : Fragment() {
             .replace(R.id.heroMapContainer, mapFragment)
             .commit()
 
+        parentFragmentManager.setFragmentResultListener("edit_log_request", viewLifecycleOwner) { _, _ ->
+            loadLog(mapFragment)
+        }
+
         loadLog(mapFragment)
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -271,12 +275,18 @@ class LogDetailFragment : Fragment() {
         binding.statSpots.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         // Check if log is mine
-        val isMine = log.authorId == SampleUsers.ME.id
+        val currentUserId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: SampleUsers.ME.id
+        val isMine = log.authorId == currentUserId || log.authorId == SampleUsers.ME.id
         if (isMine) {
+            binding.btnEdit.visibility = View.VISIBLE
+            binding.btnEdit.setOnClickListener {
+                (requireActivity() as? MainActivity)?.push(com.logit.app.EditLogFragment.newInstance(log.id))
+            }
             binding.btnSave.visibility = View.GONE
             binding.insightBox.visibility = View.VISIBLE
             binding.tvSaveCount.text = resources.getQuantityString(R.plurals.save_count, log.saveCount, log.saveCount)
         } else {
+            binding.btnEdit.visibility = View.GONE
             binding.insightBox.visibility = View.GONE
             binding.btnSave.visibility = View.VISIBLE
             updateSaveState(SavedLogs.isSaved(log.id))

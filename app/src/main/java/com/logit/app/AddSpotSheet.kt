@@ -142,6 +142,36 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             confirmDiscardOrDismiss()
         }
 
+        val args = arguments
+        if (savedInstanceState == null && args != null) {
+            val editTitle = args.getString(ARG_EDIT_SPOT_TITLE)
+            if (!editTitle.isNullOrEmpty()) {
+                binding.etTitle.setText(editTitle)
+            }
+            val editNote = args.getString(ARG_EDIT_SPOT_NOTE)
+            if (!editNote.isNullOrEmpty()) {
+                binding.etNote.setText(editNote)
+            }
+            val editType = args.getString(ARG_EDIT_SPOT_TYPE)
+            if (!editType.isNullOrEmpty()) {
+                val buttonId = when (editType) {
+                    "EAT" -> R.id.btnEat
+                    "CAFE" -> R.id.btnCafe
+                    "DO" -> R.id.btnDo
+                    "SPOT" -> R.id.btnSpot
+                    else -> View.NO_ID
+                }
+                if (buttonId != View.NO_ID) {
+                    binding.toggleGroupType.check(buttonId)
+                }
+            }
+            val editPhotoUrl = args.getString(ARG_EDIT_SPOT_PHOTO_URL)
+            if (!editPhotoUrl.isNullOrEmpty()) {
+                photoUri = Uri.parse(editPhotoUrl)
+                updatePhotoUI()
+            }
+        }
+
         binding.btnAdd.setOnClickListener {
             val title = binding.etTitle.text.toString().trim()
             if (title.isNotEmpty()) {
@@ -153,22 +183,48 @@ class AddSpotSheet : BottomSheetDialogFragment() {
                     else -> null
                 }
                 val note = binding.etNote.text.toString().trim().takeIf { it.isNotEmpty() }
+                val spotId = arguments?.getString(ARG_EDIT_SPOT_ID) ?: java.util.UUID.randomUUID().toString()
+                val spotTime = arguments?.let { args ->
+                    if (args.containsKey(ARG_EDIT_SPOT_TIME)) args.getLong(ARG_EDIT_SPOT_TIME) else null
+                } ?: System.currentTimeMillis()
                 val spot = Spot(
+                    id = spotId,
                     title = title,
                     location = currentGeoPoint,
+                    time = spotTime,
+                    photoUrl = photoUri?.toString(),
                     type = spotType,
-                    note = note,
-                    photoUrl = photoUri?.toString()
+                    note = note
                 )
-                LogSession.addSpot(spot)
-                parentFragmentManager.setFragmentResult("add_spot_request", Bundle())
+                val reqKey = arguments?.getString(ARG_REQUEST_KEY)
+                if (reqKey != null) {
+                    val result = Bundle().apply {
+                        putString("spot_id", spot.id)
+                        putString("spot_title", spot.title)
+                        putDouble("spot_lat", spot.location.lat)
+                        putDouble("spot_lng", spot.location.lng)
+                        putLong("spot_time", spot.time)
+                        putString("spot_photo_url", spot.photoUrl)
+                        putString("spot_type", spot.type?.name)
+                        putString("spot_note", spot.note)
+                    }
+                    parentFragmentManager.setFragmentResult(reqKey, result)
+                } else {
+                    LogSession.addSpot(spot)
+                    parentFragmentManager.setFragmentResult("add_spot_request", Bundle())
+                }
                 isDiscardConfirmed = true
                 dismiss()
             }
         }
 
-        binding.btnAdd.isEnabled = false
-        binding.btnAdd.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_hint))
+        val hasInitialTitle = !binding.etTitle.text.isNullOrBlank()
+        binding.btnAdd.isEnabled = hasInitialTitle
+        val initialTextColor = ContextCompat.getColor(
+            requireContext(),
+            if (hasInitialTitle) R.color.navy else R.color.navy_hint
+        )
+        binding.btnAdd.setTextColor(initialTextColor)
 
         binding.etTitle.doAfterTextChanged { text ->
             val isEnabled = !text.isNullOrBlank()
@@ -383,11 +439,44 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     }
 
     companion object {
+        private const val ARG_LAT = "lat"
+        private const val ARG_LNG = "lng"
+        private const val ARG_REQUEST_KEY = "request_key"
+        private const val ARG_EDIT_SPOT_ID = "edit_spot_id"
+        private const val ARG_EDIT_SPOT_TITLE = "edit_spot_title"
+        private const val ARG_EDIT_SPOT_TYPE = "edit_spot_type"
+        private const val ARG_EDIT_SPOT_NOTE = "edit_spot_note"
+        private const val ARG_EDIT_SPOT_PHOTO_URL = "edit_spot_photo_url"
+        private const val ARG_EDIT_SPOT_TIME = "edit_spot_time"
+
         fun newInstance(lat: Double, lng: Double): AddSpotSheet {
             return AddSpotSheet().apply {
                 arguments = Bundle().apply {
-                    putDouble("lat", lat)
-                    putDouble("lng", lng)
+                    putDouble(ARG_LAT, lat)
+                    putDouble(ARG_LNG, lng)
+                }
+            }
+        }
+
+        fun newInstanceForEdit(
+            lat: Double,
+            lng: Double,
+            spot: Spot? = null,
+            requestKey: String = "add_spot_result"
+        ): AddSpotSheet {
+            return AddSpotSheet().apply {
+                arguments = Bundle().apply {
+                    putDouble(ARG_LAT, lat)
+                    putDouble(ARG_LNG, lng)
+                    putString(ARG_REQUEST_KEY, requestKey)
+                    spot?.let {
+                        putString(ARG_EDIT_SPOT_ID, it.id)
+                        putString(ARG_EDIT_SPOT_TITLE, it.title)
+                        it.type?.name?.let { t -> putString(ARG_EDIT_SPOT_TYPE, t) }
+                        it.note?.let { n -> putString(ARG_EDIT_SPOT_NOTE, n) }
+                        it.photoUrl?.let { p -> putString(ARG_EDIT_SPOT_PHOTO_URL, p) }
+                        putLong(ARG_EDIT_SPOT_TIME, it.time)
+                    }
                 }
             }
         }

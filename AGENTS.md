@@ -31,7 +31,7 @@ This document outlines the architectural patterns, rules, package structures, an
 - **Reactions**: **No likes anywhere**. **Save** is the only supported reaction across the app.
 - **Dates**: **No dates** on Feed or Explore cards.
 - **Explore Content**: Only **Public** logs are displayed in Explore.
-- **Localization**: App text must be in **English only**.
+- **Localization**: Default UI text is English; a Korean translation lives in values-ko/strings.xml. Never hard-code UI text.
 
 ## Design Rules
 

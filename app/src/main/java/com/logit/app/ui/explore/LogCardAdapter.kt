@@ -4,13 +4,25 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.Marker
+import com.google.android.gms.maps.model.MarkerOptions
 import com.logit.app.R
 import com.logit.app.data.model.LogEntry
 import com.logit.app.databinding.ItemLogCardBinding
+import com.logit.app.ui.common.CardMap
+import com.logit.app.ui.common.MapStyle
 import com.logit.app.util.Format
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class LogCardAdapter(
     var lesserKnownIds: Set<String>,
@@ -35,7 +47,36 @@ class LogCardAdapter(
     }
 
     inner class LogCardViewHolder(val binding: ItemLogCardBinding) : RecyclerView.ViewHolder(binding.root) {
+        private var googleMap: GoogleMap? = null
+        private var pendingLog: LogEntry? = null
+        private var currentLogId: String? = null
+        private var bindJob: Job? = null
+
+        init {
+            binding.mapView.onCreate(null)
+            binding.mapView.getMapAsync { map ->
+                map.uiSettings.isMapToolbarEnabled = false
+                googleMap = map
+                map.setOnMapClickListener {
+                    pendingLog?.let { onItemClick(it) }
+                }
+                pendingLog?.let { log ->
+                    renderMap(log)
+                }
+            }
+            binding.mapOverlay.setOnClickListener {
+                pendingLog?.let { onItemClick(it) }
+            }
+            binding.cardMap.setOnClickListener {
+                pendingLog?.let { onItemClick(it) }
+            }
+        }
+
         fun bind(log: LogEntry) {
+            bindJob?.cancel()
+            pendingLog = log
+            currentLogId = log.id
+
             binding.root.setOnClickListener {
                 onItemClick(log)
             }
@@ -44,7 +85,10 @@ class LogCardAdapter(
                 onAuthorClick(log)
             }
 
-            binding.routePreview.setRoute(log.route, log.spots.map { it.location })
+            val map = googleMap
+            if (map != null) {
+                renderMap(log)
+            }
 
             val initials = log.authorName.split(" ")
                 .mapNotNull { it.firstOrNull()?.toString() }
@@ -104,6 +148,116 @@ class LogCardAdapter(
                 }
             }
         }
+
+        private fun renderMap(log: LogEntry) {
+            val map = googleMap ?: return
+            val context = binding.root.context
+            val logId = log.id
+
+            map.clear()
+            map.uiSettings.isMapToolbarEnabled = false
+
+            if (log.route.isNotEmpty()) {
+                map.addPolyline(MapStyle.routeLine(context, log.route))
+            }
+
+            val markerMap = mutableMapOf<Int, Marker>()
+            log.spots.forEachIndexed { index, spot ->
+                val number = index + 1
+                val marker = map.addMarker(
+                    MarkerOptions()
+                        .position(LatLng(spot.location.lat, spot.location.lng))
+                        .icon(MapStyle.spotPin(context, number))
+                        .anchor(0.5f, 0.5f)
+                )
+                if (marker != null) {
+                    markerMap[index] = marker
+                }
+            }
+
+            val builder = LatLngBounds.Builder()
+            var hasPoints = false
+            for (pt in log.route) {
+                builder.include(LatLng(pt.lat, pt.lng))
+                hasPoints = true
+            }
+            for (spot in log.spots) {
+                builder.include(LatLng(spot.location.lat, spot.location.lng))
+                hasPoints = true
+            }
+            if (hasPoints) {
+                val logId = log.id
+                binding.mapView.post {
+                    if (currentLogId == logId && googleMap == map) {
+                        val density = context.resources.displayMetrics.density
+                        val mapViewWidth = binding.mapView.width
+                        val mapViewHeight = binding.mapView.height
+                        val widthDp = if (mapViewWidth > 0 && density > 0f) {
+                            mapViewWidth / density
+                        } else {
+                            val screenWidth = context.resources.displayMetrics.widthPixels
+                            val recyclerView = binding.root.parent as? RecyclerView
+                            val rvPadding = recyclerView?.let { it.paddingStart + it.paddingEnd } ?: 0
+                            val cardMapMargin = (32 * density).toInt()
+                            val computedWidthPx = screenWidth - rvPadding - cardMapMargin
+                            if (density > 0f) computedWidthPx / density else computedWidthPx.toFloat()
+                        }
+                        val heightDp = if (mapViewHeight > 0 && density > 0f) {
+                            mapViewHeight / density
+                        } else {
+                            180f
+                        }
+                        val mapWidthDp = widthDp - 80f
+                        val mapHeightDp = heightDp - 80f
+
+                        val bounds = builder.build()
+                        val south = bounds.southwest.latitude
+                        val west = bounds.southwest.longitude
+                        val north = bounds.northeast.latitude
+                        val east = bounds.northeast.longitude
+
+                        val zoom = CardMap.fitZoom(south, west, north, east, mapWidthDp, mapHeightDp)
+                        val center = LatLng((north + south) / 2.0, (east + west) / 2.0)
+                        try {
+                            map.moveCamera(CameraUpdateFactory.newLatLngZoom(center, zoom))
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+
+            val spotsWithPhotos = log.spots.mapIndexedNotNull { index, spot ->
+                if (!spot.photoUrl.isNullOrEmpty()) index to spot else null
+            }
+
+            if (spotsWithPhotos.isNotEmpty()) {
+                val lifecycleOwner = (context as? LifecycleOwner)
+                bindJob = lifecycleOwner?.lifecycleScope?.launch {
+                    for ((index, spot) in spotsWithPhotos) {
+                        val number = index + 1
+                        val photoUrl = spot.photoUrl ?: continue
+                        val bitmap = CardMap.loadBitmapWithCoil(context, photoUrl, 36f)
+                        if (currentLogId == logId && googleMap == map) {
+                            val marker = markerMap[index]
+                            if (marker != null) {
+                                if (bitmap != null) {
+                                    marker.setIcon(MapStyle.photoPin(context, bitmap, number))
+                                } else {
+                                    marker.setIcon(MapStyle.spotPin(context, number))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        fun onRecycled() {
+            bindJob?.cancel()
+            bindJob = null
+            pendingLog = null
+            currentLogId = null
+            googleMap?.clear()
+        }
     }
 
     class FooterViewHolder(textView: TextView) : RecyclerView.ViewHolder(textView)
@@ -143,6 +297,13 @@ class LogCardAdapter(
         } else {
             val item = getItem(position)
             (holder as LogCardViewHolder).bind(item)
+        }
+    }
+
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        if (holder is LogCardViewHolder) {
+            holder.onRecycled()
         }
     }
 

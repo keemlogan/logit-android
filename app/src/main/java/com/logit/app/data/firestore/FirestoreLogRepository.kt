@@ -180,11 +180,28 @@ class FirestoreLogRepository(
     }
 
     override suspend fun update(log: LogEntry): Boolean {
-        val map = logToMap(log)
+        val map = mapOf(
+            "title" to log.title,
+            "caption" to log.caption,
+            "tags" to log.tags,
+            "visibility" to log.visibility.name,
+            "segments" to log.segments.map { mapOf("from" to it.from, "to" to it.to, "mode" to it.mode.name) },
+            "spots" to log.spots.map { spot ->
+                mapOf(
+                    "id" to spot.id,
+                    "title" to spot.title,
+                    "location" to mapOf("lat" to spot.location.lat, "lng" to spot.location.lng),
+                    "time" to spot.time,
+                    "photoUrl" to spot.photoUrl,
+                    "type" to spot.type?.name,
+                    "note" to spot.note
+                )
+            }
+        )
         val result = withTimeoutOrNull(10_000) {
             db.collection("logs")
                 .document(log.id)
-                .set(map, com.google.firebase.firestore.SetOptions.merge())
+                .update(map)
                 .await()
             true
         }

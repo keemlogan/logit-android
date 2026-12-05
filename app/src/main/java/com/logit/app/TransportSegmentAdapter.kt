@@ -6,14 +6,13 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.textfield.MaterialAutoCompleteTextView
-import com.google.android.material.textfield.TextInputLayout
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.data.model.Segment
 import com.logit.app.data.model.TransportMode
@@ -40,14 +39,20 @@ class TransportSegmentAdapter(
         TransportMode.BOAT,
         TransportMode.PLANE
     )
-    private val modes = availableModes.map { TransportStyle.labelForMode(context, it) }
 
     fun updateData(newSegments: List<Segment>) {
         segments = newSegments
         notifyDataSetChanged()
     }
 
-    class ViewHolder(val container: LinearLayout, val colorDot: View, val tvDistance: TextView, val autoComplete: MaterialAutoCompleteTextView, val btnMerge: Button) : RecyclerView.ViewHolder(container)
+    class ViewHolder(
+        val container: LinearLayout,
+        val colorDot: View,
+        val tvDistance: TextView,
+        val modeRow: LinearLayout,
+        val tvMode: TextView,
+        val btnMerge: Button
+    ) : RecyclerView.ViewHolder(container)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val density = context.resources.displayMetrics.density
@@ -82,26 +87,42 @@ class TransportSegmentAdapter(
         }
         root.addView(tvDistance)
 
-        // Dropdown / MaterialAutoCompleteTextView inside TextInputLayout
-        val textInputLayout = TextInputLayout(context, null, com.google.android.material.R.attr.textInputStyle).apply {
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+        // Mode row (clickable outlined box with label and arrow)
+        val modeRow = LinearLayout(context).apply {
+            layoutParams = LinearLayout.LayoutParams(0, (44 * density).toInt(), 1f).apply {
                 marginEnd = (8 * density).toInt()
             }
-            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
-            boxStrokeColor = ContextCompat.getColor(context, R.color.navy)
-            setBoxCornerRadii(8f * density, 8f * density, 8f * density, 8f * density)
-            endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding((12 * density).toInt(), 0, (12 * density).toInt(), 0)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(ContextCompat.getColor(context, R.color.white))
+                setStroke((1 * density).toInt(), ContextCompat.getColor(context, R.color.navy))
+                cornerRadius = 8f * density
+            }
+            isClickable = true
+            isFocusable = true
         }
 
-        val autoComplete = MaterialAutoCompleteTextView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        val tvMode = TextView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             setTextAppearance(R.style.TextAppearance_Logit_Body)
-            isFocusable = false
-            isClickable = true
-            setOnClickListener { showDropDown() }
+            setTextColor(ContextCompat.getColor(context, R.color.navy))
         }
-        textInputLayout.addView(autoComplete)
-        root.addView(textInputLayout)
+        modeRow.addView(tvMode)
+
+        val ivArrow = ImageView(context).apply {
+            layoutParams = LinearLayout.LayoutParams((16 * density).toInt(), (16 * density).toInt()).apply {
+                marginStart = (4 * density).toInt()
+            }
+            setImageResource(R.drawable.ic_chev)
+            rotation = 90f
+            setColorFilter(ContextCompat.getColor(context, R.color.navy))
+        }
+        modeRow.addView(ivArrow)
+
+        root.addView(modeRow)
 
         // Merge button
         val btnMerge = Button(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
@@ -112,7 +133,7 @@ class TransportSegmentAdapter(
         }
         root.addView(btnMerge)
 
-        return ViewHolder(root, colorDot, tvDistance, autoComplete, btnMerge)
+        return ViewHolder(root, colorDot, tvDistance, modeRow, tvMode, btnMerge)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -124,18 +145,25 @@ class TransportSegmentAdapter(
         val color = ContextCompat.getColor(context, colorRes)
         (holder.colorDot.background as? GradientDrawable)?.setColor(color)
 
-        val modeStr = modeToString(segment.mode)
-        holder.autoComplete.setText(modeStr, false)
+        holder.tvMode.text = TransportStyle.labelForMode(context, segment.mode)
 
-        val adapter = ArrayAdapter(context, android.R.layout.simple_dropdown_item_1line, modes)
-        holder.autoComplete.setAdapter(adapter)
-
-        holder.autoComplete.setOnItemClickListener { _, _, _, _ ->
-            val selectedStr = holder.autoComplete.text.toString()
-            val newMode = stringToMode(selectedStr)
-            if (newMode != segment.mode) {
-                onModeChanged(position, newMode)
+        holder.modeRow.setOnClickListener {
+            val popup = PopupMenu(context, holder.modeRow)
+            availableModes.forEachIndexed { index, mode ->
+                val label = TransportStyle.labelForMode(context, mode)
+                popup.menu.add(0, index, index, label)
             }
+            popup.setOnMenuItemClickListener { menuItem ->
+                val selectedIndex = menuItem.itemId
+                if (selectedIndex in availableModes.indices) {
+                    val selectedMode = availableModes[selectedIndex]
+                    if (selectedMode != segment.mode) {
+                        onModeChanged(position, selectedMode)
+                    }
+                }
+                true
+            }
+            popup.show()
         }
 
         if (position == 0) {
@@ -149,12 +177,4 @@ class TransportSegmentAdapter(
     }
 
     override fun getItemCount(): Int = segments.size
-
-    private fun modeToString(mode: TransportMode): String {
-        return TransportStyle.labelForMode(context, mode)
-    }
-
-    private fun stringToMode(str: String): TransportMode {
-        return availableModes.firstOrNull { TransportStyle.labelForMode(context, it) == str } ?: TransportMode.WALK
-    }
 }

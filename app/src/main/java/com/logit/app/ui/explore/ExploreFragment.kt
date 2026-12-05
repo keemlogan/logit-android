@@ -113,6 +113,10 @@ class ExploreFragment : Fragment() {
             binding.country.setText(defaultCountry.toString(), false)
         }
 
+        binding.country.onKeyboardBack = {
+            resolveTypedCountry()
+        }
+
         binding.country.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) {
                 binding.country.post { _binding?.country?.selectAll() }

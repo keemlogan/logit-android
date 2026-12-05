@@ -30,8 +30,10 @@ service cloud.firestore {
           || (isSignedIn() && logData.visibility == 'FRIENDS' && follows(request.auth.uid, logData.authorId) && follows(logData.authorId, request.auth.uid));
     }
 
-    function validLog(data) {
-      return data.visibility in ['PUBLIC', 'FOLLOWERS', 'FRIENDS', 'ONLY_ME']
+    function validLog(logId, data) {
+      return data.keys().hasOnly(['id', 'authorId', 'authorName', 'title', 'caption', 'tags', 'countryCode', 'area', 'route', 'segments', 'spots', 'startedAt', 'endedAt', 'distanceMeters', 'visibility', 'saveCount', 'createdAt'])
+          && (!('id' in data) || data.id == logId)
+          && data.visibility in ['PUBLIC', 'FOLLOWERS', 'FRIENDS', 'ONLY_ME']
           && data.title is string
           && data.title.size() >= 1
           && data.title.size() <= 80
@@ -40,20 +42,31 @@ service cloud.firestore {
           && data.distanceMeters is number
           && data.distanceMeters >= 0
           && data.distanceMeters <= 1000000
-          && data.startedAt <= data.endedAt;
+          && data.tags is list
+          && data.tags.size() <= 6
+          && data.spots is list
+          && data.spots.size() <= 50
+          && data.segments is list
+          && data.segments.size() <= 100
+          && data.route is list
+          && data.route.size() <= 5000
+          && data.startedAt is number
+          && data.endedAt is number
+          && data.startedAt <= data.endedAt
+          && data.saveCount is number;
     }
 
     match /logs/{logId} {
       allow read: if canReadLog(resource.data);
       allow create: if isAuthor(request.resource.data.authorId)
                   && request.resource.data.saveCount == 0
-                  && validLog(request.resource.data)
+                  && validLog(logId, request.resource.data)
                   && request.resource.data.createdAt <= request.time.toMillis() + 300000
                   && request.resource.data.authorName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.displayName;
       allow update: if (isAuthor(resource.data.authorId)
                         && request.resource.data.authorId == resource.data.authorId
                         && request.resource.data.saveCount == resource.data.saveCount
-                        && validLog(request.resource.data)
+                        && validLog(logId, request.resource.data)
                         && request.resource.data.authorName == resource.data.authorName
                         && request.resource.data.createdAt == resource.data.createdAt)
                   || (isSignedIn()
@@ -98,7 +111,6 @@ service cloud.firestore {
                     && (
                       (getAfter(/databases/$(database)/documents/logs/$(logId)).data.saveCount == get(/databases/$(database)/documents/logs/$(logId)).data.saveCount - 1)
                       || !exists(/databases/$(database)/documents/logs/$(logId))
-                      || !canReadLog(get(/databases/$(database)/documents/logs/$(logId)).data)
                     );
       }
     }

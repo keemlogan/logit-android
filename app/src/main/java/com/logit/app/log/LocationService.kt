@@ -216,12 +216,13 @@ class LocationService : Service() {
         createNotificationChannel()
 
         val notificationIntent = Intent(this, MainActivity::class.java).apply {
+            action = ACTION_NOTIF_LOGGING
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_log_tab", true)
         }
         val pendingIntent = PendingIntent.getActivity(
             this,
-            0,
+            NOTIFICATION_ID,
             notificationIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -305,6 +306,7 @@ class LocationService : Service() {
         createStaysNotificationChannel()
 
         val intent = Intent(this, MainActivity::class.java).apply {
+            action = ACTION_NOTIF_STAY
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_add_spot", true)
             putExtra("lat", lat)
@@ -312,7 +314,7 @@ class LocationService : Service() {
         }
         val pendingIntent = PendingIntent.getActivity(
             this,
-            0,
+            STAY_NOTIFICATION_ID,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -354,6 +356,8 @@ class LocationService : Service() {
     companion object {
         private const val ACTION_START = "com.logit.app.action.START_LOGGING"
         private const val ACTION_STOP = "com.logit.app.action.STOP_LOGGING"
+        private const val ACTION_NOTIF_LOGGING = "com.logit.app.action.NOTIF_LOGGING"
+        private const val ACTION_NOTIF_STAY = "com.logit.app.action.NOTIF_STAY"
         private const val NOTIFICATION_ID = 1001
         private const val STAY_NOTIFICATION_ID = 1003
         private const val CHANNEL_ID = "logging_channel"

@@ -127,7 +127,8 @@ class TransportSegmentAdapter(
         // Merge button
         val btnMerge = Button(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            text = context.getString(R.string.merge)
+            text = context.getString(R.string.transport_merge_up)
+            contentDescription = context.getString(R.string.transport_merge_up_desc)
             setTextAppearance(R.style.TextAppearance_Logit_Note)
             setTextColor(ContextCompat.getColor(context, R.color.navy_muted))
         }

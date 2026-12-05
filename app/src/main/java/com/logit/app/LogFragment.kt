@@ -148,7 +148,24 @@ class LogFragment : Fragment() {
             if (stoppedRecording != null) {
                 lastRecordedPoint = stoppedRecording.points.lastOrNull() ?: lastRecordedPoint
                 LocationService.stop(requireContext())
-                (requireActivity() as? MainActivity)?.push(PublishFragment())
+                if (stoppedRecording.points.size < 2) {
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.log_dialog_no_route_title)
+                        .setMessage(R.string.log_dialog_no_route_message)
+                        .setCancelable(false)
+                        .setNegativeButton(R.string.log_dialog_no_route_keep) { dialog, _ ->
+                            dialog.dismiss()
+                            LogSession.resume(requireContext(), stoppedRecording)
+                        }
+                        .setPositiveButton(R.string.discard) { dialog, _ ->
+                            dialog.dismiss()
+                            LogSession.clearFinished(requireContext())
+                            binding.btnFinish.isEnabled = true
+                        }
+                        .show()
+                } else {
+                    (requireActivity() as? MainActivity)?.push(PublishFragment())
+                }
             }
         }
 

@@ -116,6 +116,36 @@
 
             </LinearLayout>
 
+            <!-- TRANSPORT -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TRANSPORT"
+                    android:textAppearance="@style/TextAppearance.Logit.FieldLabel"
+                    android:layout_marginBottom="4dp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerSegments"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/line"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="4dp" />
+            </LinearLayout>
+
             <!-- Form Container with 16dp side margins -->
             <LinearLayout
                 android:layout_width="match_parent"

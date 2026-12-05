@@ -11,6 +11,8 @@ import com.google.firebase.storage.FirebaseStorage
 import com.logit.app.data.Repositories
 import com.logit.app.data.firestore.FirestoreUsers
 import com.logit.app.data.model.LogEntry
+import com.logit.app.data.model.Segment
+import com.logit.app.data.model.TransportMode
 import com.logit.app.data.model.Visibility
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.log.LogSession
@@ -43,6 +45,59 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
     var title: String = "Afternoon walk"
     var caption: String = ""
     val selectedTags = mutableSetOf<String>()
+
+    var segments: List<Segment> = emptyList()
+        get() {
+            if (field.isEmpty() && LogSession.finished?.segments != null) {
+                field = LogSession.finished?.segments ?: emptyList()
+            }
+            return field
+        }
+        set(value) {
+            field = value
+        }
+
+    fun updateSegmentMode(context: android.content.Context, index: Int, mode: TransportMode) {
+        val currentSegments = segments.toMutableList()
+        if (index in currentSegments.indices) {
+            currentSegments[index] = currentSegments[index].copy(mode = mode)
+            segments = mergeAdjacent(currentSegments)
+            LogSession.updateFinishedSegments(context, segments)
+        }
+    }
+
+    fun mergeSegment(context: android.content.Context, index: Int) {
+        segments = mergeSegmentHelper(segments, index)
+        LogSession.updateFinishedSegments(context, segments)
+    }
+
+    private fun mergeSegmentHelper(segments: List<Segment>, index: Int): List<Segment> {
+        if (index <= 0 || index >= segments.size) return segments
+        val mutable = segments.toMutableList()
+        val prev = mutable[index - 1]
+        val curr = mutable[index]
+        mutable[index - 1] = prev.copy(to = curr.to)
+        mutable.removeAt(index)
+        return mergeAdjacent(mutable)
+    }
+
+    private fun mergeAdjacent(segments: List<Segment>): List<Segment> {
+        if (segments.isEmpty()) return emptyList()
+        val result = mutableListOf<Segment>()
+        for (seg in segments) {
+            if (result.isEmpty()) {
+                result.add(seg)
+            } else {
+                val last = result.last()
+                if (last.mode == seg.mode) {
+                    result[result.size - 1] = last.copy(to = seg.to)
+                } else {
+                    result.add(seg)
+                }
+            }
+        }
+        return result
+    }
 
     private val repository get() = Repositories.logs
 
@@ -179,7 +234,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                     tags = tags,
                     countryCode = countryCode,
                     route = recording.points,
-                    segments = recording.segments,
+                    segments = segments.ifEmpty { recording.segments },
                     spots = updatedSpots,
                     startedAt = recording.startedAt,
                     endedAt = recording.finishedAt,

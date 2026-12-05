@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logit - Shared Log</title>
+  <!-- Leaflet 1.9.4 CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="" />
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header / Brand -->
+    <header class="header">
+      <div class="brand">
+        <span class="logo-mark">📍</span>
+        <span class="brand-title">logit</span>
+      </div>
+    </header>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="state-card">
+      <div class="spinner"></div>
+      <p class="state-text">Loading log...</p>
+    </div>
+
+    <!-- Error / Not Available State -->
+    <div id="error-state" class="state-card hidden">
+      <p class="error-text">This log is not available.</p>
+    </div>
+
+    <!-- Log Content Container -->
+    <main id="log-content" class="log-content hidden">
+      <!-- Hero Map -->
+      <div class="map-card">
+        <div id="map"></div>
+      </div>
+
+      <!-- Main Log Details -->
+      <div class="content-body">
+        <!-- Author & Area/Date -->
+        <div class="author-bar">
+          <div id="author-avatar" class="avatar">--</div>
+          <div class="author-details">
+            <div id="author-name" class="author-name"></div>
+            <div id="author-meta" class="author-meta"></div>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <h1 id="log-title" class="log-title"></h1>
+
+        <!-- Caption -->
+        <p id="log-caption" class="log-caption hidden"></p>
+
+        <!-- Tags -->
+        <div id="tags-container" class="tags-container hidden"></div>
+
+        <!-- Stats Card -->
+        <div class="stats-card">
+          <div class="stat-col">
+            <span class="stat-label">DISTANCE</span>
+            <span id="stat-distance" class="stat-value">0 m</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-col">
+            <span class="stat-label">TIME</span>
+            <span id="stat-time" class="stat-value">0 min</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-col">
+            <span class="stat-label">SPOTS</span>
+            <span id="stat-spots" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <!-- Spots Timeline -->
+        <section id="spots-section" class="spots-section">
+          <h2 class="section-heading">SPOTS</h2>
+          <div id="spots-list" class="spots-list"></div>
+          <p id="no-spots-text" class="no-spots-text hidden">No spots added.</p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      Shared from logit
+    </footer>
+  </div>
+
+  <!-- Leaflet 1.9.4 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
+  <script src="/app.js"></script>
+</body>
+</html>

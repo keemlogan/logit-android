@@ -120,7 +120,7 @@ class LogCardAdapter(
 
             // Time stat (duration)
             binding.statTime.label.text = binding.root.context.getString(R.string.stat_time)
-            binding.statTime.value.text = Format.duration(log.durationMillis)
+            binding.statTime.value.text = Format.duration(binding.root.context, log.durationMillis)
 
             // Spots stat
             binding.statSpots.label.text = binding.root.context.getString(R.string.stat_spots)

@@ -198,7 +198,8 @@ class HistoryFragment : Fragment() {
     }
 
     private fun setupDatePicker() {
-        val dateFormat = SimpleDateFormat("EEE, MMM d", Locale.US)
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd")
+        val dateFormat = SimpleDateFormat(pattern, Locale.getDefault())
         binding.btnDate.text = dateFormat.format(selectedCalendar.time)
 
         binding.btnDate.setOnClickListener {
@@ -313,7 +314,8 @@ class HistoryFragment : Fragment() {
 
     private fun loadHistoryData() {
         val dayCal = selectedCalendar
-        val dateFormat = SimpleDateFormat("EEE, MMM d", Locale.US)
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd")
+        val dateFormat = SimpleDateFormat(pattern, Locale.getDefault())
         val dayText = dateFormat.format(dayCal.time)
         binding.btnDate.text = dayText
 
@@ -359,7 +361,7 @@ class HistoryFragment : Fragment() {
 
             binding.statTime.label.text = getString(R.string.stat_time)
             val durationMillis = (endTime - startTime).coerceAtLeast(0L)
-            binding.statTime.value.text = Format.duration(durationMillis)
+            binding.statTime.value.text = Format.duration(requireContext(), durationMillis)
             binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
             binding.statPoints.label.text = getString(R.string.history_stat_points)

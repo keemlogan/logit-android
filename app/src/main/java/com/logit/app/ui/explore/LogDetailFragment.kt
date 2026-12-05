@@ -268,7 +268,7 @@ class LogDetailFragment : Fragment() {
         binding.statDistance.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         binding.statTime.label.text = getString(R.string.stat_time)
-        binding.statTime.value.text = Format.duration(log.durationMillis)
+        binding.statTime.value.text = Format.duration(requireContext(), log.durationMillis)
         binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         binding.statSpots.label.text = getString(R.string.stat_spots)
@@ -307,10 +307,8 @@ class LogDetailFragment : Fragment() {
                 spotBinding.tvSpotNumber.text = getString(R.string.stat_count_format, index + 1)
                 spotBinding.tvSpotTitle.text = spot.title
 
-                val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
-                val timeStr = Instant.ofEpochMilli(spot.time)
-                    .atZone(ZoneId.systemDefault())
-                    .format(formatter)
+                val timeFormat = android.text.format.DateFormat.getTimeFormat(requireContext())
+                val timeStr = timeFormat.format(java.util.Date(spot.time))
                 spotBinding.tvSpotTime.text = timeStr
 
                 if (index == log.spots.size - 1) {

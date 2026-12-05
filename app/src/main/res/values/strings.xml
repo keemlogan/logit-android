@@ -53,6 +53,8 @@
     <string name="delete">Delete</string>
     <string name="settings">Settings</string>
     <string name="merge">Merge</string>
+    <string name="duration_h_m">%1$dh %2$02dm</string>
+    <string name="duration_min">%1$d min</string>
     <string name="section_transport">TRANSPORT</string>
     <string name="section_title">TITLE</string>
     <string name="section_caption">CAPTION</string>

@@ -70,7 +70,7 @@
                 app:startIconDrawable="@drawable/ic_globe"
                 app:startIconTint="@color/navy_muted">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                <com.logit.app.ui.explore.CountryField
                     android:id="@+id/country"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

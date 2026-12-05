@@ -140,11 +140,12 @@ class HistoryService : Service() {
         createNotificationChannel()
 
         val notificationIntent = Intent(this, MainActivity::class.java).apply {
+            action = ACTION_NOTIF_HISTORY
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
             this,
-            0,
+            NOTIFICATION_ID,
             notificationIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -226,6 +227,7 @@ class HistoryService : Service() {
     companion object {
         private const val ACTION_START = "com.logit.app.action.START_HISTORY"
         private const val ACTION_STOP = "com.logit.app.action.STOP_HISTORY"
+        private const val ACTION_NOTIF_HISTORY = "com.logit.app.action.NOTIF_HISTORY"
         private const val NOTIFICATION_ID = 1002
         private const val CHANNEL_ID = "history_channel"
 

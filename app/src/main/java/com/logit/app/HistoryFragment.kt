@@ -62,6 +62,8 @@ class HistoryFragment : Fragment() {
 
     private var selectedCalendar: Calendar = Calendar.getInstance()
 
+    private var isPosting = false
+
     private val viewModel: HistoryViewModel by viewModels()
 
     private val repository get() = Repositories.logs
@@ -91,9 +93,11 @@ class HistoryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (savedInstanceState != null && savedInstanceState.containsKey("selected_date_ms")) {
-            selectedCalendar = Calendar.getInstance().apply {
-                timeInMillis = savedInstanceState.getLong("selected_date_ms")
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey("selected_date_ms")) {
+                selectedCalendar = Calendar.getInstance().apply {
+                    timeInMillis = savedInstanceState.getLong("selected_date_ms")
+                }
             }
         }
 
@@ -188,10 +192,6 @@ class HistoryFragment : Fragment() {
         }
 
         binding.btnPostHistory.setOnClickListener {
-            tryPostHistory()
-        }
-
-        binding.containerPostHistory.setOnClickListener {
             tryPostHistory()
         }
 
@@ -412,6 +412,7 @@ class HistoryFragment : Fragment() {
     }
 
     private fun tryPostHistory() {
+        if (isPosting) return
         val dayCal = selectedCalendar
 
         val startCal = (dayCal.clone() as Calendar).apply {
@@ -460,6 +461,7 @@ class HistoryFragment : Fragment() {
     }
 
     private fun postHistoryLog(startTime: Long, endTime: Long, historyPoints: List<HistoryPointEntity>) {
+        if (isPosting) return
         val points = historyPoints.map { GeoPoint(it.lat, it.lng) }
         val title = viewModel.title.trim()
         if (title.isEmpty()) {
@@ -470,9 +472,10 @@ class HistoryFragment : Fragment() {
             return
         }
 
+        isPosting = true
+        setPostButtonEnabled(false, null)
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                setPostButtonEnabled(false, null)
                 progressBar?.visibility = View.VISIBLE
 
                 var totalDist = 0.0
@@ -553,7 +556,9 @@ class HistoryFragment : Fragment() {
 
                 val confirmed = repository.publish(logEntry)
 
-                if (_binding == null) return@launch
+                if (_binding == null) {
+                    return@launch
+                }
 
                 (requireActivity() as? MainActivity)?.reloadFeed()
                 (requireActivity() as? MainActivity)?.reloadExplore()
@@ -584,14 +589,15 @@ class HistoryFragment : Fragment() {
                         .setTextColor(Color.WHITE)
                         .show()
                 }
+            } finally {
+                isPosting = false
             }
         }
     }
 
     private fun setPostButtonEnabled(enabled: Boolean, reason: String? = null) {
-        binding.btnPostHistory.isEnabled = enabled
-        binding.btnPostHistory.isClickable = enabled
-        if (enabled || reason == null) {
+        binding.btnPostHistory.isEnabled = enabled && !isPosting
+        if (enabled || reason == null || isPosting) {
             binding.tvPostReason.visibility = View.GONE
         } else {
             binding.tvPostReason.visibility = View.VISIBLE

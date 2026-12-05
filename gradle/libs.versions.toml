@@ -14,6 +14,7 @@ coroutinesAndroid = "1.8.1"
 recyclerview = "1.3.2"
 playServicesLocation = "21.3.0"
 playServicesMaps = "20.1.0"
+places = "4.1.0"
 secretsGradlePlugin = "2.0.1"
 coil = "2.7.0"
 room = "2.8.5"
@@ -37,6 +38,7 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
+places = { group = "com.google.android.libraries.places", name = "places", version.ref = "places" }
 coil = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }

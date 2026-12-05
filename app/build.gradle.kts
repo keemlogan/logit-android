@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.play.services.location)
     implementation(libs.play.services.maps)
+    implementation(libs.places)
     implementation(libs.coil)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

@@ -179,6 +179,18 @@ class FirestoreLogRepository(
         return result != null
     }
 
+    override suspend fun update(log: LogEntry): Boolean {
+        val map = logToMap(log)
+        val result = withTimeoutOrNull(10_000) {
+            db.collection("logs")
+                .document(log.id)
+                .set(map, com.google.firebase.firestore.SetOptions.merge())
+                .await()
+            true
+        }
+        return result != null
+    }
+
     private fun logToMap(log: LogEntry): Map<String, Any?> {
         return mapOf(
             "id" to log.id,

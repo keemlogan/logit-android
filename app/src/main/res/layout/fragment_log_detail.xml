@@ -47,6 +47,22 @@
                 tools:ignore="UseAppTint" />
 
             <ImageButton
+                android:id="@+id/btnEdit"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="top|end"
+                android:layout_marginEnd="60dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_round_white_inset"
+                android:elevation="2dp"
+                android:padding="12dp"
+                android:src="@drawable/ic_edit"
+                android:tint="@color/navy"
+                android:contentDescription="Edit"
+                android:visibility="gone"
+                tools:ignore="UseAppTint" />
+
+            <ImageButton
                 android:id="@+id/btnShare"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

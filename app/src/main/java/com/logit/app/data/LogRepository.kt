@@ -11,4 +11,5 @@ interface LogRepository {
     suspend fun profileLogs(viewerId: String, authorId: String): List<LogEntry>
     suspend fun log(id: String): LogEntry?
     suspend fun publish(log: LogEntry): Boolean
+    suspend fun update(log: LogEntry): Boolean
 }

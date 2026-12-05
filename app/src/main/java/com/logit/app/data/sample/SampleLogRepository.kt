@@ -60,6 +60,11 @@ class SampleLogRepository : LogRepository {
         SampleLogs.add(log)
         return true
     }
+
+    override suspend fun update(log: LogEntry): Boolean {
+        SampleLogs.update(log)
+        return true
+    }
 }
 
 object SampleLogs {
@@ -413,5 +418,14 @@ object SampleLogs {
 
     fun add(log: LogEntry) {
         mutableAll.add(0, log)
+    }
+
+    fun update(log: LogEntry) {
+        val index = mutableAll.indexOfFirst { it.id == log.id }
+        if (index != -1) {
+            mutableAll[index] = log
+        } else {
+            mutableAll.add(0, log)
+        }
     }
 }

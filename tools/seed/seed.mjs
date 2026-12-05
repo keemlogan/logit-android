@@ -1,8 +1,10 @@
 import { initializeApp, cert, applicationDefault } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import crypto from 'crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,6 +29,8 @@ if (serviceAccountPath) {
 
 initializeApp(appOptions);
 const db = getFirestore();
+const storage = getStorage();
+const bucket = storage.bucket('logit-mp-1109.firebasestorage.app');
 
 // Read input data files relative to seed script directory
 const usersPath = path.join(__dirname, 'users.json');
@@ -75,21 +79,45 @@ async function seed() {
   }
 
   // 3. Write logs/{id}
-  console.log(`Seeding ${logs.length} logs...`);
+  console.log(`Seeding ${logs.length} logs and uploading photos...`);
   for (const log of logs) {
     const logRef = db.collection('logs').doc(log.id);
-    const spots = (log.spots || []).map(spot => ({
-      id: spot.id,
-      title: spot.title,
-      location: {
-        lat: spot.location.lat,
-        lng: spot.location.lng
-      },
-      time: spot.time,
-      photoUrl: spot.photoUrl && spot.photoUrl.trim() !== '' ? spot.photoUrl : null,
-      type: spot.type || null,
-      note: spot.note || null
-    }));
+    const spots = [];
+
+    for (const spot of (log.spots || [])) {
+      let photoUrl = spot.photoUrl && spot.photoUrl.trim() !== '' ? spot.photoUrl : null;
+      const localPhotoPath = path.join(__dirname, 'photos', log.id, `${spot.id}.jpg`);
+
+      if (fs.existsSync(localPhotoPath)) {
+        const destination = `photos/seed/${log.id}/${spot.id}.jpg`;
+        const token = crypto.randomUUID();
+        console.log(`Uploading photo: ${destination}`);
+        await bucket.upload(localPhotoPath, {
+          destination: destination,
+          metadata: {
+            contentType: 'image/jpeg',
+            metadata: {
+              firebaseStorageDownloadTokens: token
+            }
+          }
+        });
+        const encodedPath = encodeURIComponent(destination);
+        photoUrl = `https://firebasestorage.googleapis.com/v0/b/logit-mp-1109.firebasestorage.app/o/${encodedPath}?alt=media&token=${token}`;
+      }
+
+      spots.push({
+        id: spot.id,
+        title: spot.title,
+        location: {
+          lat: spot.location.lat,
+          lng: spot.location.lng
+        },
+        time: spot.time,
+        photoUrl: photoUrl,
+        type: spot.type || null,
+        note: spot.note || null
+      });
+    }
 
     const logData = {
       id: log.id,

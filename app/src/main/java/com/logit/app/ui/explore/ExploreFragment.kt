@@ -197,7 +197,8 @@ class ExploreFragment : Fragment() {
         }
     }
 
-    private fun loadLogs(countryCode: String) {
+    internal fun loadLogs(countryCode: String = viewModel.currentCountryCode) {
+        if (_binding == null) return
         loadJob?.cancel()
         snackbar?.dismiss()
         snackbar = null
@@ -321,6 +322,10 @@ class ExploreFragment : Fragment() {
                 it.country.clearFocus()
                 it.country.dismissDropDown()
                 resolveTypedCountry()
+            }
+        } else {
+            if (_binding != null && currentSortOrder == SortOrder.LESSER_KNOWN) {
+                refreshList()
             }
         }
     }

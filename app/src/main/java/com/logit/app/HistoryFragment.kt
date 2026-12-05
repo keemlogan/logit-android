@@ -488,6 +488,7 @@ class HistoryFragment : Fragment() {
                 if (_binding == null) return@launch
 
                 (requireActivity() as? MainActivity)?.reloadFeed()
+                (requireActivity() as? MainActivity)?.reloadExplore()
 
                 val fm = requireActivity().supportFragmentManager
                 fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)

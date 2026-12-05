@@ -164,6 +164,7 @@ class PublishFragment : Fragment() {
                             binding.btnPublish.text = "Publish log"
 
                             (requireActivity() as? MainActivity)?.reloadFeed()
+                            (requireActivity() as? MainActivity)?.reloadExplore()
 
                             val fm = requireActivity().supportFragmentManager
                             fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)

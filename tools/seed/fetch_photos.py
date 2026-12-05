@@ -6,6 +6,7 @@ import time
 import urllib.request
 import urllib.parse
 import urllib.error
+import sys
 
 USER_AGENT = "logit-student-project/1.0 (course project)"
 
@@ -90,6 +91,23 @@ def save_credits(credits_list, credits_json_path, credits_md_path):
         for item in credits_list:
             f.write(f"| `{item['file']}` | {item['title']} | {item['author']} | {item['license']} | [Source]({item['sourceUrl']}) |\n")
 
+def parse_only_arg():
+    only_logs = None
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        if args[i] == '--only' and i + 1 < len(args):
+            val = args[i+1]
+            only_logs = set(v.strip() for v in val.replace(',', ' ').split() if v.strip())
+            i += 2
+        elif args[i].startswith('--only='):
+            val = args[i].split('=', 1)[1]
+            only_logs = set(v.strip() for v in val.replace(',', ' ').split() if v.strip())
+            i += 1
+        else:
+            i += 1
+    return only_logs
+
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     logs_path = os.path.join(base_dir, 'logs.json')
@@ -106,7 +124,7 @@ def main():
 
     os.makedirs(photos_dir, exist_ok=True)
 
-    used_images = set()
+    used_titles = set()
     credits_list = []
 
     if os.path.exists(credits_json_path):
@@ -114,14 +132,20 @@ def main():
             with open(credits_json_path, 'r', encoding='utf-8') as f:
                 credits_list = json.load(f)
                 for item in credits_list:
-                    if 'url' in item:
-                        used_images.add(item['url'])
+                    title_val = item.get('title')
+                    if title_val:
+                        used_titles.add(title_val)
             print(f"Loaded {len(credits_list)} existing credits from {credits_json_path}")
         except Exception as e:
             print(f"Error loading {credits_json_path}: {e}")
 
+    only_logs = parse_only_arg()
+
     for log in logs:
         log_id = log.get('id')
+        if only_logs and log_id not in only_logs:
+            continue
+
         spots = log.get('spots', [])
         log_photos_dir = os.path.join(photos_dir, log_id)
 
@@ -182,9 +206,11 @@ def main():
             for pageid, page_info in pages.items():
                 imageinfo_list = page_info.get('imageinfo', [])
                 title = page_info.get('title', '')
+                if not title or title in used_titles:
+                    continue
                 for info in imageinfo_list:
                     file_url = info.get('url') or info.get('thumburl')
-                    if not file_url or file_url in used_images:
+                    if not file_url:
                         continue
 
                     mime = info.get('mime', '')
@@ -233,7 +259,7 @@ def main():
                 print(f"  Download error: {e}")
                 continue
 
-            used_images.add(download_url)
+            used_titles.add(selected_image['title'])
             rel_file_path = f"photos/{log_id}/{spot_id}.jpg"
 
             credits_list.append({
@@ -241,8 +267,7 @@ def main():
                 'title': selected_image['title'],
                 'author': selected_image['author'],
                 'license': selected_image['license'],
-                'sourceUrl': selected_image['descriptionurl'],
-                'url': download_url
+                'sourceUrl': selected_image['descriptionurl']
             })
 
             try:

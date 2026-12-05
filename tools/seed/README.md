@@ -16,7 +16,7 @@ npm install
 To fetch Wikimedia Commons photos for seed spots and generate attribution credits (`photos/credits.json` and `PHOTO_CREDITS.md`):
 
 ```bash
-python3 fetch_photos.py
+python3 fetch_photos.py [--only log_02,log_33]
 ```
 
 This downloads suitable CC0, Public domain, CC BY, or CC BY-SA JPEG images (at least 800px wide) into `photos/{log id}/{spot id}.jpg`.
@@ -47,5 +47,5 @@ node seed.mjs
 To reorder log spots using nearest-neighbor and fetch walking routes from OSRM, run:
 
 ```bash
-python3 fix_routes.py
+python3 fix_routes.py [--only log_02,log_33]
 ```

@@ -220,6 +220,8 @@
     <string name="edit_log_error_load_failed">Couldn\'t load this log.</string>
     <string name="edit_log_error_save_failed">Couldn\'t save changes. Check your connection.</string>
     <string name="edit_log_dialog_discard_message">Discard changes?</string>
+    <string name="edit_log_saved">Saved.</string>
+    <string name="edit_log_error_permission">You can\'t save this Log right now. Try again.</string>
 
     <!-- History screen -->
     <string name="history_switch_title">Keep location history on this phone</string>

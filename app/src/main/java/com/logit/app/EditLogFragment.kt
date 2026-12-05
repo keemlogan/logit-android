@@ -503,7 +503,24 @@ class EditLogFragment : Fragment() {
                     visibility = selectedVisibility
                 )
 
-                val confirmed = Repositories.logs.update(updatedLog)
+                val confirmed = try {
+                    Repositories.logs.update(updatedLog)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    if (e is com.google.firebase.firestore.FirebaseFirestoreException && e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED ||
+                        e.message?.contains("PERMISSION_DENIED") == true) {
+                        binding.progressBar.visibility = View.GONE
+                        binding.btnSave.isEnabled = true
+                        binding.btnSaveTop.isEnabled = true
+                        isSaving = false
+                        Snackbar.make(binding.root, getString(R.string.edit_log_error_permission), Snackbar.LENGTH_LONG)
+                            .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                            .setTextColor(Color.WHITE)
+                            .show()
+                        return@launch
+                    }
+                    throw e
+                }
 
                 (requireActivity() as? MainActivity)?.reloadFeed()
                 (requireActivity() as? MainActivity)?.reloadExplore()
@@ -511,10 +528,12 @@ class EditLogFragment : Fragment() {
                 parentFragmentManager.setFragmentResult("edit_log_request", Bundle())
                 requireActivity().supportFragmentManager.popBackStack()
 
-                val message = if (!confirmed) {
-                    getString(R.string.profile_saved_offline)
-                } else if (photoSkipped) {
-                    getString(R.string.publish_photo_skipped)
+                val message = if (confirmed) {
+                    if (photoSkipped) {
+                        getString(R.string.publish_photo_skipped)
+                    } else {
+                        getString(R.string.edit_log_saved)
+                    }
                 } else {
                     getString(R.string.profile_saved_offline)
                 }
@@ -571,10 +590,12 @@ class EditLogFragment : Fragment() {
                 }
                 .setPositiveButton(R.string.discard) { dialog, _ ->
                     dialog.dismiss()
+                    parentFragmentManager.setFragmentResult("edit_log_request", Bundle())
                     requireActivity().supportFragmentManager.popBackStack()
                 }
                 .show()
         } else {
+            parentFragmentManager.setFragmentResult("edit_log_request", Bundle())
             requireActivity().supportFragmentManager.popBackStack()
         }
     }

@@ -27,6 +27,7 @@ import com.logit.app.data.model.SpotType
 import com.logit.app.data.model.Visibility
 import com.logit.app.data.sample.SampleUsers
 import com.logit.app.databinding.FragmentEditLogBinding
+import com.logit.app.util.Tags
 import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.util.Format
 import com.logit.app.util.PhotoCompressor
@@ -167,16 +168,26 @@ class EditLogFragment : Fragment() {
         }
 
         // Setup tags
+        val normalizedTags = viewModel.selectedTags.map { Tags.normalizeTag(it) }
+        viewModel.selectedTags.clear()
+        viewModel.selectedTags.addAll(normalizedTags)
+
+        val keys = Tags.ALL_KEYS
         for (i in 0 until binding.chipGroupTags.childCount) {
             val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
-            if (chip != null) {
+            if (chip != null && i in keys.indices) {
+                val key = keys[i]
+                chip.tag = key
+                Tags.getLabelRes(key)?.let { resId ->
+                    chip.text = getString(resId)
+                }
                 chip.setOnCheckedChangeListener(null)
-                chip.isChecked = viewModel.selectedTags.contains(chip.text.toString())
+                chip.isChecked = viewModel.selectedTags.contains(key)
                 chip.setOnCheckedChangeListener { _, isChecked ->
                     if (isChecked) {
-                        viewModel.selectedTags.add(chip.text.toString())
+                        viewModel.selectedTags.add(key)
                     } else {
-                        viewModel.selectedTags.remove(chip.text.toString())
+                        viewModel.selectedTags.remove(key)
                     }
                 }
             }
@@ -389,7 +400,9 @@ class EditLogFragment : Fragment() {
         for (i in 0 until binding.chipGroupTags.childCount) {
             val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
             if (chip?.isChecked == true) {
-                newTags.add(chip.text.toString())
+                (chip.tag as? String)?.let { key ->
+                    newTags.add(key)
+                }
             }
         }
 

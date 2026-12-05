@@ -27,8 +27,6 @@ import com.logit.app.log.LogSession
 import com.logit.app.util.Format
 import com.logit.app.util.Tags
 import kotlinx.coroutines.launch
-import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 class PublishFragment : Fragment() {
 
@@ -152,10 +150,7 @@ class PublishFragment : Fragment() {
 
             binding.statTime.label.text = getString(R.string.stat_time)
             val durationMillis = (recording.finishedAt - recording.startedAt).coerceAtLeast(0L)
-            val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis).coerceAtLeast(0L)
-            val hours = totalMinutes / 60
-            val minutes = totalMinutes % 60
-            binding.statTime.value.text = String.format(Locale.US, "%dh %02dm", hours, minutes)
+            binding.statTime.value.text = Format.duration(durationMillis)
             binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
             binding.statSpots.label.text = getString(R.string.stat_spots)

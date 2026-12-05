@@ -26,7 +26,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_back"
             android:tint="@color/navy"
-            android:contentDescription="@null"
+            android:contentDescription="@string/back"
             tools:ignore="UseAppTint" />
 
         <TextView
@@ -329,7 +329,7 @@
                         android:layout_height="24dp"
                         android:src="@drawable/ic_plus"
                         android:tint="@color/navy"
-                        android:contentDescription="@null"
+                        android:contentDescription="@string/back"
                         tools:ignore="UseAppTint" />
 
                     <TextView

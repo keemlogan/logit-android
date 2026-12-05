@@ -379,10 +379,26 @@ class EditLogFragment : Fragment() {
     private fun openAddSpotSheet() {
         val log = loadedLog ?: return
         val pinLoc = log.route.lastOrNull() ?: log.route.firstOrNull() ?: GeoPoint(37.6254, 127.0731)
+
+        val spotTime = if (log.route.isNotEmpty()) {
+            val nearestIndex = log.route.indices.minByOrNull { i ->
+                com.logit.app.util.distanceMeters(log.route[i], pinLoc)
+            } ?: 0
+            if (log.route.size <= 1) {
+                log.endedAt
+            } else {
+                val fraction = nearestIndex.toDouble() / (log.route.size - 1)
+                log.startedAt + ((log.endedAt - log.startedAt) * fraction).toLong()
+            }
+        } else {
+            log.endedAt
+        }
+
         AddSpotSheet.newInstanceForEdit(
             lat = pinLoc.lat,
             lng = pinLoc.lng,
-            requestKey = "edit_log_spot_request"
+            requestKey = "edit_log_spot_request",
+            spotTime = spotTime
         ).show(parentFragmentManager, "AddSpotSheet")
     }
 

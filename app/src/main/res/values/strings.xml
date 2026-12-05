@@ -170,6 +170,7 @@
 
     <!-- Add Spot sheet -->
     <string name="add_spot_title">Add spot</string>
+    <string name="edit_spot_title">Edit spot</string>
     <string name="add_spot_btn_add">Add</string>
     <string name="add_spot_remove_photo">Remove photo</string>
     <string name="add_spot_label_title">Title</string>

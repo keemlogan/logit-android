@@ -7,12 +7,12 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputLayout
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.data.model.Segment
@@ -32,6 +32,7 @@ class TransportSegmentAdapter(
     private val availableModes = listOf(
         TransportMode.WALK,
         TransportMode.BIKE,
+        TransportMode.VEHICLE,
         TransportMode.CAR,
         TransportMode.BUS,
         TransportMode.SUBWAY,
@@ -46,7 +47,7 @@ class TransportSegmentAdapter(
         notifyDataSetChanged()
     }
 
-    class ViewHolder(val container: LinearLayout, val colorDot: View, val tvDistance: TextView, val autoComplete: AutoCompleteTextView, val btnMerge: Button) : RecyclerView.ViewHolder(container)
+    class ViewHolder(val container: LinearLayout, val colorDot: View, val tvDistance: TextView, val autoComplete: MaterialAutoCompleteTextView, val btnMerge: Button) : RecyclerView.ViewHolder(container)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val density = context.resources.displayMetrics.density
@@ -81,7 +82,7 @@ class TransportSegmentAdapter(
         }
         root.addView(tvDistance)
 
-        // Dropdown / AutoCompleteTextView inside TextInputLayout
+        // Dropdown / MaterialAutoCompleteTextView inside TextInputLayout
         val textInputLayout = TextInputLayout(context, null, com.google.android.material.R.attr.textInputStyle).apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = (8 * density).toInt()
@@ -89,13 +90,15 @@ class TransportSegmentAdapter(
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
             boxStrokeColor = ContextCompat.getColor(context, R.color.navy)
             setBoxCornerRadii(8f * density, 8f * density, 8f * density, 8f * density)
+            endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU
         }
 
-        val autoComplete = AutoCompleteTextView(context).apply {
+        val autoComplete = MaterialAutoCompleteTextView(context).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setTextAppearance(R.style.TextAppearance_Logit_Body)
             isFocusable = false
             isClickable = true
+            setOnClickListener { showDropDown() }
         }
         textInputLayout.addView(autoComplete)
         root.addView(textInputLayout)

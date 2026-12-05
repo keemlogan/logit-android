@@ -133,6 +133,13 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val isEditMode = !arguments?.getString(ARG_EDIT_SPOT_ID).isNullOrEmpty()
+        if (isEditMode) {
+            binding.tvSheetTitle.text = getString(R.string.edit_spot_title)
+            binding.btnAdd.text = getString(R.string.save)
+            binding.tvLocationHint.text = getString(R.string.add_spot_location_hint_moved)
+        }
+
         savedInstanceState?.let { bundle ->
             photoUri = bundle.getParcelableCompat("photo_uri")
             pendingCameraUri = bundle.getParcelableCompat("pending_camera_uri")
@@ -462,7 +469,8 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             lat: Double,
             lng: Double,
             spot: Spot? = null,
-            requestKey: String = "add_spot_result"
+            requestKey: String = "add_spot_result",
+            spotTime: Long? = null
         ): AddSpotSheet {
             return AddSpotSheet().apply {
                 arguments = Bundle().apply {
@@ -476,6 +484,9 @@ class AddSpotSheet : BottomSheetDialogFragment() {
                         it.note?.let { n -> putString(ARG_EDIT_SPOT_NOTE, n) }
                         it.photoUrl?.let { p -> putString(ARG_EDIT_SPOT_PHOTO_URL, p) }
                         putLong(ARG_EDIT_SPOT_TIME, it.time)
+                    }
+                    if (spot == null && spotTime != null) {
+                        putLong(ARG_EDIT_SPOT_TIME, spotTime)
                     }
                 }
             }

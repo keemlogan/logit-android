@@ -5,8 +5,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -38,14 +40,8 @@ class ExploreFragment : Fragment() {
     private val repository get() = Repositories.logs
     private var allLogs: List<LogEntry> = emptyList()
     private var currentSortOrder: SortOrder = SortOrder.LESSER_KNOWN
-    private var selectedTag: String? = null
     private lateinit var adapter: LogCardAdapter
-    private var userPickedCountry = false
-    private var currentCountryCode: String = run {
-        val defaultRegion = Locale.getDefault().country
-        val country = if (defaultRegion.isNotEmpty()) Countries.byCode(defaultRegion) else null
-        country?.code ?: "KR"
-    }
+    private val viewModel: ExploreViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -60,7 +56,20 @@ class ExploreFragment : Fragment() {
 
         savedInstanceState?.let { bundle ->
             bundle.getString(KEY_COUNTRY_CODE)?.let {
-                currentCountryCode = it
+                viewModel.currentCountryCode = it
+            }
+            viewModel.userPickedCountry = bundle.getBoolean(KEY_USER_PICKED_COUNTRY, viewModel.userPickedCountry)
+        }
+
+        if (savedInstanceState == null) {
+            val savedCode = getSavedCountryCode(requireContext())
+            if (savedCode != null) {
+                viewModel.currentCountryCode = savedCode
+                viewModel.userPickedCountry = true
+            } else {
+                val defaultRegion = Locale.getDefault().country
+                val country = if (defaultRegion.isNotEmpty()) Countries.byCode(defaultRegion) else null
+                viewModel.currentCountryCode = country?.code ?: "KR"
             }
         }
 
@@ -97,14 +106,30 @@ class ExploreFragment : Fragment() {
 
         val countryAdapter = CountryAdapter(requireContext())
         binding.country.setAdapter(countryAdapter)
+        binding.country.imeOptions = EditorInfo.IME_ACTION_DONE
+        binding.country.isSingleLine = true
 
-        Countries.byCode(currentCountryCode)?.let { defaultCountry ->
+        Countries.byCode(viewModel.currentCountryCode)?.let { defaultCountry ->
             binding.country.setText(defaultCountry.toString(), false)
         }
 
         binding.country.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) {
                 binding.country.post { _binding?.country?.selectAll() }
+            } else {
+                resolveTypedCountry()
+            }
+        }
+
+        binding.country.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO) {
+                resolveTypedCountry()
+                binding.country.clearFocus()
+                val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(binding.country.windowToken, 0)
+                true
+            } else {
+                false
             }
         }
 
@@ -114,13 +139,14 @@ class ExploreFragment : Fragment() {
 
         binding.country.setOnItemClickListener { parent, _, position, _ ->
             val country = parent.getItemAtPosition(position) as Country
-            userPickedCountry = true
-            currentCountryCode = country.code
+            viewModel.userPickedCountry = true
+            viewModel.currentCountryCode = country.code
+            saveCountryCode(requireContext(), country.code)
             binding.country.clearFocus()
             val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.hideSoftInputFromWindow(binding.country.windowToken, 0)
-            selectedTag = null
-            loadLogs(currentCountryCode)
+            viewModel.selectedTag = null
+            loadLogs(viewModel.currentCountryCode)
         }
 
         binding.sortChips.setOnCheckedStateChangeListener { _, checkedIds ->
@@ -136,7 +162,7 @@ class ExploreFragment : Fragment() {
 
         binding.tagChips.setOnCheckedStateChangeListener { _, checkedIds ->
             val checkedId = checkedIds.firstOrNull()
-            selectedTag = if (checkedId != null && checkedId != View.NO_ID) {
+            viewModel.selectedTag = if (checkedId != null && checkedId != View.NO_ID) {
                 binding.tagChips.findViewById<Chip>(checkedId)?.tag as? String
             } else {
                 null
@@ -149,19 +175,19 @@ class ExploreFragment : Fragment() {
             refreshList()
         }
 
-        loadLogs(currentCountryCode)
+        loadLogs(viewModel.currentCountryCode)
 
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null && getSavedCountryCode(requireContext()) == null) {
             viewLifecycleOwner.lifecycleScope.launch {
                 val ctx = context ?: return@launch
                 val detectedCode = CountryDetector.detect(ctx)
-                if (!userPickedCountry && _binding != null) {
-                    currentCountryCode = detectedCode
+                if (!viewModel.userPickedCountry && _binding != null) {
+                    viewModel.currentCountryCode = detectedCode
                     Countries.byCode(detectedCode)?.let { detectedCountry ->
                         binding.country.setText(detectedCountry.toString(), false)
                     }
-                    selectedTag = null
-                    loadLogs(currentCountryCode)
+                    viewModel.selectedTag = null
+                    loadLogs(viewModel.currentCountryCode)
                 }
             }
         }
@@ -184,11 +210,14 @@ class ExploreFragment : Fragment() {
                 val distinctTags = allLogs.flatMap { it.tags }.distinct().sorted()
                 for (tag in distinctTags) {
                     val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as Chip
-                    chip.id = View.generateViewId()
+                    chip.id = viewModel.getTagId(tag)
                     chip.text = "#$tag"
                     chip.tag = tag
                     chip.isCheckable = true
                     chip.isCheckedIconVisible = false
+                    if (tag == viewModel.selectedTag) {
+                        chip.isChecked = true
+                    }
                     binding.tagChips.addView(chip)
                 }
 
@@ -197,8 +226,11 @@ class ExploreFragment : Fragment() {
                 if (e is CancellationException) throw e
                 _binding?.progressBar?.visibility = View.GONE
                 if (_binding == null) return@launch
-                binding.empty.text = getString(R.string.no_public_logs_empty)
-                showLogs(emptyList())
+                binding.empty.visibility = View.GONE
+                binding.list.visibility = View.GONE
+                adapter.submitList(emptyList())
+                binding.note.text = ""
+                binding.shuffle.visibility = View.GONE
                 if (!isHidden) {
                     _binding?.root?.let { view ->
                         val anchor = activity?.findViewById<View>(R.id.bottomNav)
@@ -222,16 +254,16 @@ class ExploreFragment : Fragment() {
     }
 
     private fun filterByTag(logs: List<LogEntry>): List<LogEntry> {
-        return if (selectedTag != null) {
-            logs.filter { log -> selectedTag in log.tags }
+        return if (viewModel.selectedTag != null) {
+            logs.filter { log -> viewModel.selectedTag in log.tags }
         } else {
             logs
         }
     }
 
     private fun updateNote(count: Int) {
-        val country = Countries.byCode(currentCountryCode)
-        val countryName = country?.english ?: currentCountryCode
+        val country = Countries.byCode(viewModel.currentCountryCode)
+        val countryName = country?.english ?: viewModel.currentCountryCode
         val countText = resources.getQuantityString(R.plurals.public_logs_count, count, count, countryName)
         binding.note.text = if (currentSortOrder == SortOrder.LESSER_KNOWN) {
             countText + getString(R.string.lesser_known_note_suffix)
@@ -260,9 +292,20 @@ class ExploreFragment : Fragment() {
         }
     }
 
+    private fun getSavedCountryCode(context: Context): String? {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_CHOSEN_COUNTRY_CODE, null)
+    }
+
+    private fun saveCountryCode(context: Context, code: String) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_CHOSEN_COUNTRY_CODE, code).apply()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(KEY_COUNTRY_CODE, currentCountryCode)
+        outState.putString(KEY_COUNTRY_CODE, viewModel.currentCountryCode)
+        outState.putBoolean(KEY_USER_PICKED_COUNTRY, viewModel.userPickedCountry)
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -270,6 +313,34 @@ class ExploreFragment : Fragment() {
         if (hidden) {
             snackbar?.dismiss()
             snackbar = null
+            _binding?.let {
+                it.country.clearFocus()
+                it.country.dismissDropDown()
+                resolveTypedCountry()
+            }
+        }
+    }
+
+    private fun resolveTypedCountry() {
+        val raw = binding.country.text.toString()
+        val cleaned = raw.substringBefore(" · ").trim()
+        val matchedCountry = Countries.all.find {
+            it.toString().equals(cleaned, ignoreCase = true) ||
+            it.english.equals(cleaned, ignoreCase = true) ||
+            it.korean.equals(cleaned, ignoreCase = true) ||
+            it.code.equals(cleaned, ignoreCase = true)
+        }
+        if (matchedCountry != null && matchedCountry.code != viewModel.currentCountryCode) {
+            viewModel.userPickedCountry = true
+            viewModel.currentCountryCode = matchedCountry.code
+            saveCountryCode(requireContext(), viewModel.currentCountryCode)
+            binding.country.setText(matchedCountry.toString(), false)
+            viewModel.selectedTag = null
+            loadLogs(viewModel.currentCountryCode)
+        } else {
+            Countries.byCode(viewModel.currentCountryCode)?.let { country ->
+                binding.country.setText(country.toString(), false)
+            }
         }
     }
 
@@ -284,5 +355,8 @@ class ExploreFragment : Fragment() {
 
     companion object {
         private const val KEY_COUNTRY_CODE = "key_country_code"
+        private const val KEY_USER_PICKED_COUNTRY = "key_user_picked_country"
+        private const val PREFS_NAME = "explore_prefs"
+        private const val KEY_CHOSEN_COUNTRY_CODE = "key_chosen_country_code"
     }
 }

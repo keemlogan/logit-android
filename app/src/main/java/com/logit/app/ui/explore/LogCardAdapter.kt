@@ -208,8 +208,8 @@ class LogCardAdapter(
                         } else {
                             180f
                         }
-                        val mapWidthDp = widthDp - 80f
-                        val mapHeightDp = heightDp - 80f
+                        val mapWidthDp = widthDp - 24f
+                        val mapHeightDp = heightDp - 24f
 
                         val bounds = builder.build()
                         val south = bounds.southwest.latitude
@@ -236,12 +236,12 @@ class LogCardAdapter(
                     for ((index, spot) in spotsWithPhotos) {
                         val number = index + 1
                         val photoUrl = spot.photoUrl ?: continue
-                        val bitmap = CardMap.loadBitmapWithCoil(context, photoUrl, 36f)
+                        val bitmap = CardMap.loadBitmapWithCoil(context, photoUrl, 32f)
                         if (currentLogId == logId && googleMap == map) {
                             val marker = markerMap[index]
                             if (marker != null) {
                                 if (bitmap != null) {
-                                    marker.setIcon(MapStyle.photoPin(context, bitmap, number))
+                                    marker.setIcon(CardMap.photoPin(context, bitmap, number))
                                 } else {
                                     marker.setIcon(MapStyle.spotPin(context, number))
                                 }

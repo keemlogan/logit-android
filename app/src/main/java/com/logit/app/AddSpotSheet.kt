@@ -357,20 +357,31 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         val chipGroup = binding.chipGroupSuggestions
         chipGroup.removeAllViews()
 
-        val nearbySpots = NearbyNames.getNearbyPinnedSpots(currentGeoPoint)
         val addedTitles = mutableSetOf<String>()
 
-        for (suggestion in nearbySpots) {
-            if (addedTitles.add(suggestion.title.lowercase())) {
-                addSuggestionChip(suggestion)
-            }
-        }
-
         viewLifecycleOwner.lifecycleScope.launch {
-            val streetSuggestion = NearbyNames.getStreetNameSuggestion(requireContext(), currentGeoPoint)
-            if (streetSuggestion != null && addedTitles.add(streetSuggestion.title.lowercase())) {
-                if (_binding != null) {
-                    addSuggestionChip(streetSuggestion)
+            val places = NearbyNames.placeSuggestions(requireContext(), currentGeoPoint).take(3)
+            if (_binding == null) return@launch
+
+            for (suggestion in places) {
+                if (addedTitles.add(suggestion.title.lowercase())) {
+                    addSuggestionChip(suggestion)
+                }
+            }
+
+            val nearbySpots = NearbyNames.getNearbyPinnedSpots(currentGeoPoint)
+            for (suggestion in nearbySpots) {
+                if (addedTitles.add(suggestion.title.lowercase())) {
+                    addSuggestionChip(suggestion)
+                }
+            }
+
+            if (places.isEmpty()) {
+                val streetSuggestion = NearbyNames.getStreetNameSuggestion(requireContext(), currentGeoPoint)
+                if (streetSuggestion != null && addedTitles.add(streetSuggestion.title.lowercase())) {
+                    if (_binding != null) {
+                        addSuggestionChip(streetSuggestion)
+                    }
                 }
             }
         }

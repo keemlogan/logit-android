@@ -2,10 +2,16 @@ package com.logit.app.log
 
 import android.content.Context
 import android.location.Geocoder
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.libraries.places.api.Places
+import com.google.android.libraries.places.api.model.CircularBounds
+import com.google.android.libraries.places.api.model.Place
+import com.google.android.libraries.places.api.net.SearchNearbyRequest
 import com.logit.app.data.model.GeoPoint
 import com.logit.app.data.sample.SampleLogs
 import com.logit.app.util.distanceMeters
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
@@ -58,6 +64,33 @@ object NearbyNames {
             } catch (e: Exception) {
                 null
             }
+        }
+    }
+
+    suspend fun placeSuggestions(context: Context, point: GeoPoint): List<SpotSuggestion> {
+        return try {
+            val placesClient = Places.createClient(context)
+            val center = LatLng(point.lat, point.lng)
+            val circle = CircularBounds.newInstance(center, 150.0)
+            val placeFields = listOf(
+                Place.Field.ID,
+                Place.Field.DISPLAY_NAME,
+                Place.Field.LOCATION
+            )
+            val request = SearchNearbyRequest.builder(circle, placeFields)
+                .setMaxResultCount(5)
+                .setRankPreference(SearchNearbyRequest.RankPreference.DISTANCE)
+                .build()
+
+            val response = placesClient.searchNearby(request).await()
+            response.places.mapNotNull { place ->
+                val title = place.displayName ?: place.name ?: return@mapNotNull null
+                val spotLoc = place.location?.let { GeoPoint(it.latitude, it.longitude) } ?: point
+                val dist = distanceMeters(point, spotLoc)
+                SpotSuggestion(title, dist)
+            }
+        } catch (e: Exception) {
+            emptyList()
         }
     }
 }

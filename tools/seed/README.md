@@ -11,6 +11,16 @@ cd tools/seed
 npm install
 ```
 
+## Fetching Spot Photos
+
+To fetch Wikimedia Commons photos for seed spots and generate attribution credits (`photos/credits.json` and `PHOTO_CREDITS.md`):
+
+```bash
+python3 fetch_photos.py
+```
+
+This downloads suitable CC0, Public domain, CC BY, or CC BY-SA JPEG images (at least 800px wide) into `photos/{log id}/{spot id}.jpg`.
+
 ## Running the Seed Script
 
 ### Option 1: Using a Service Account JSON File
@@ -30,7 +40,7 @@ gcloud auth application-default login
 node seed.mjs
 ```
 
-> **Note:** The script uses `.set()` with explicit document IDs, making it idempotent (safe to run multiple times without creating duplicates).
+> **Note:** During seeding, `seed.mjs` automatically uploads each local photo in `photos/` to Firebase Storage under `photos/seed/{log id}/{spot id}.jpg` in the default bucket (`logit-mp-1109.firebasestorage.app`), attaches a `firebaseStorageDownloadTokens` metadata token, and sets the spot's `photoUrl`. The script uses `.set()` with explicit document IDs, making it idempotent (safe to run multiple times without creating duplicates).
 
 ## Fixing Log Routes
 

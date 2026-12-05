@@ -21,3 +21,8 @@ keys/
 
 # Demo recordings
 demo/*.mp4
+
+# Seed tools caches, photos, and node_modules
+tools/seed/.route_cache/
+tools/seed/photos/**/*.jpg
+tools/seed/node_modules/

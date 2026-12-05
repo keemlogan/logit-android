@@ -17,6 +17,17 @@ object Format {
         }
     }
 
+    fun duration(context: Context, millis: Long): String {
+        val hours = TimeUnit.MILLISECONDS.toHours(millis)
+        val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60
+        return if (hours > 0) {
+            context.getString(R.string.duration_h_m, hours, minutes)
+        } else {
+            val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(millis).coerceAtLeast(1L)
+            context.getString(R.string.duration_min, totalMinutes)
+        }
+    }
+
     fun duration(millis: Long): String {
         val hours = TimeUnit.MILLISECONDS.toHours(millis)
         val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60

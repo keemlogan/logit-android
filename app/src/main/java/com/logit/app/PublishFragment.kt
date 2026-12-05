@@ -150,7 +150,7 @@ class PublishFragment : Fragment() {
 
             binding.statTime.label.text = getString(R.string.stat_time)
             val durationMillis = (recording.finishedAt - recording.startedAt).coerceAtLeast(0L)
-            binding.statTime.value.text = Format.duration(durationMillis)
+            binding.statTime.value.text = Format.duration(requireContext(), durationMillis)
             binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
             binding.statSpots.label.text = getString(R.string.stat_spots)

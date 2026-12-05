@@ -51,7 +51,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.TimeUnit
 
 class HistoryFragment : Fragment() {
 
@@ -283,10 +282,10 @@ class HistoryFragment : Fragment() {
 
     private fun setupVisibilityRows() {
         val rows = listOf(
-            Triple(binding.rowFriends, Visibility.FRIENDS, Triple("Friends", "People you follow each other with", R.drawable.ic_users)),
-            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple("Followers", "Anyone who follows you", R.drawable.ic_user)),
-            Triple(binding.rowPublic, Visibility.PUBLIC, Triple("Public", "Everyone, and shown in Explore", R.drawable.ic_globe)),
-            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple("Only me", "Just you", R.drawable.ic_lock))
+            Triple(binding.rowFriends, Visibility.FRIENDS, Triple(getString(R.string.visibility_friends), getString(R.string.visibility_friends_desc), R.drawable.ic_users)),
+            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple(getString(R.string.visibility_followers), getString(R.string.visibility_followers_desc), R.drawable.ic_user)),
+            Triple(binding.rowPublic, Visibility.PUBLIC, Triple(getString(R.string.visibility_public), getString(R.string.visibility_public_desc), R.drawable.ic_globe)),
+            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple(getString(R.string.visibility_only_me), getString(R.string.visibility_only_me_desc), R.drawable.ic_lock))
         )
 
         rows.forEach { (row, visibility, data) ->
@@ -305,9 +304,11 @@ class HistoryFragment : Fragment() {
     }
 
     private fun formatTime(hour: Int, minute: Int): String {
-        val h = if (hour == 0) 12 else if (hour > 12) hour - 12 else hour
-        val amPm = if (hour < 12) "AM" else "PM"
-        return String.format(Locale.US, "%d:%02d %s", h, minute, amPm)
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+        }
+        return android.text.format.DateFormat.getTimeFormat(requireContext()).format(cal.time)
     }
 
     private fun loadHistoryData() {
@@ -358,10 +359,7 @@ class HistoryFragment : Fragment() {
 
             binding.statTime.label.text = getString(R.string.stat_time)
             val durationMillis = (endTime - startTime).coerceAtLeast(0L)
-            val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis).coerceAtLeast(0L)
-            val hours = totalMinutes / 60
-            val minutes = totalMinutes % 60
-            binding.statTime.value.text = getString(R.string.duration_hours_minutes, hours, minutes)
+            binding.statTime.value.text = Format.duration(durationMillis)
             binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
             binding.statPoints.label.text = getString(R.string.history_stat_points)
@@ -387,9 +385,9 @@ class HistoryFragment : Fragment() {
             }
 
             val defaultTitle = if (!area.isNullOrEmpty()) {
-                "$dayText in $area"
+                getString(R.string.history_default_title_area, dayText, area)
             } else {
-                "$dayText's walk"
+                getString(R.string.history_default_title_walk, dayText)
             }
 
             if (!viewModel.isTitleManuallyEdited || dayText != viewModel.lastDayText) {

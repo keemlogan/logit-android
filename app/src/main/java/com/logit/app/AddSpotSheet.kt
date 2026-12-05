@@ -449,11 +449,11 @@ class AddSpotSheet : BottomSheetDialogFragment() {
         }
         if (hasTypedSomething()) {
             MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Discard this spot?")
-                .setNegativeButton("Keep editing") { dialog, _ ->
+                .setTitle(R.string.add_spot_dialog_discard_title)
+                .setNegativeButton(R.string.keep_editing) { dialog, _ ->
                     dialog.dismiss()
                 }
-                .setPositiveButton("Discard") { dialog, _ ->
+                .setPositiveButton(R.string.discard) { dialog, _ ->
                     dialog.dismiss()
                     isDiscardConfirmed = true
                     dismiss()

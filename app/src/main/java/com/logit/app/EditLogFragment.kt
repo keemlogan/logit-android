@@ -37,7 +37,6 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 class EditLogFragment : Fragment() {
 
@@ -221,10 +220,7 @@ class EditLogFragment : Fragment() {
 
         binding.statTime.label.text = getString(R.string.stat_time)
         val durationMillis = (log.endedAt - log.startedAt).coerceAtLeast(0L)
-        val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMillis).coerceAtLeast(0L)
-        val hours = totalMinutes / 60
-        val minutes = totalMinutes % 60
-        binding.statTime.value.text = getString(R.string.duration_hours_minutes, hours, minutes)
+        binding.statTime.value.text = Format.duration(durationMillis)
         binding.statTime.value.setTextAppearance(requireContext(), R.style.TextAppearance_Logit_StatValue_Small)
 
         binding.statSpots.label.text = getString(R.string.stat_spots)
@@ -237,10 +233,10 @@ class EditLogFragment : Fragment() {
 
     private fun setupVisibilityRows() {
         val rows = listOf(
-            Triple(binding.rowFriends, Visibility.FRIENDS, Triple("Friends", "People you follow each other with", R.drawable.ic_users)),
-            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple("Followers", "Anyone who follows you", R.drawable.ic_user)),
-            Triple(binding.rowPublic, Visibility.PUBLIC, Triple("Public", "Everyone, and shown in Explore", R.drawable.ic_globe)),
-            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple("Only me", "Just you", R.drawable.ic_lock))
+            Triple(binding.rowFriends, Visibility.FRIENDS, Triple(getString(R.string.visibility_friends), getString(R.string.visibility_friends_desc), R.drawable.ic_users)),
+            Triple(binding.rowFollowers, Visibility.FOLLOWERS, Triple(getString(R.string.visibility_followers), getString(R.string.visibility_followers_desc), R.drawable.ic_user)),
+            Triple(binding.rowPublic, Visibility.PUBLIC, Triple(getString(R.string.visibility_public), getString(R.string.visibility_public_desc), R.drawable.ic_globe)),
+            Triple(binding.rowOnlyMe, Visibility.ONLY_ME, Triple(getString(R.string.visibility_only_me), getString(R.string.visibility_only_me_desc), R.drawable.ic_lock))
         )
 
         rows.forEach { (row, visibility, data) ->

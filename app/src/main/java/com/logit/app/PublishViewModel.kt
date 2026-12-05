@@ -126,19 +126,25 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
             var photoSkipped = false
             try {
                 val firstPoint = recording.points.firstOrNull()
-                val countryCode = if (firstPoint != null) {
+                val (countryCode, area) = if (firstPoint != null) {
                     withContext(Dispatchers.IO) {
                         try {
                             val geocoder = Geocoder(context, Locale.getDefault())
                             val addresses = geocoder.getFromLocation(firstPoint.lat, firstPoint.lng, 1)
-                            addresses?.firstOrNull()?.countryCode ?: "KR"
+                            val address = addresses?.firstOrNull()
+                            val cc = address?.countryCode ?: "KR"
+                            val ar = address?.subLocality?.takeIf { it.isNotBlank() }
+                                ?: address?.locality?.takeIf { it.isNotBlank() }
+                                ?: address?.adminArea?.takeIf { it.isNotBlank() }
+                                ?: ""
+                            Pair(cc, ar)
                         } catch (e: Exception) {
                             if (e is CancellationException) throw e
-                            "KR"
+                            Pair("KR", "")
                         }
                     }
                 } else {
-                    "KR"
+                    Pair("KR", "")
                 }
 
                 val logId = "log_${System.currentTimeMillis()}"
@@ -234,6 +240,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                     caption = caption,
                     tags = tags,
                     countryCode = countryCode,
+                    area = area,
                     route = recording.points,
                     segments = segments.ifEmpty { recording.segments },
                     spots = updatedSpots,

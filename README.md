@@ -4,7 +4,7 @@ Logit is a travel app where you record your route and the spots you visit on a m
 
 ## Tabs & Features
 
-- **Explore**: Browse public logs and trending explorations across countries and regions. Supports Save and Share (public logs only, as a link).
+- **Explore**: Browse public logs and lesser-known explorations across countries and regions (lesser-known Logs get 3× the chance to come first). Supports Save and Share (public logs only, as a link).
 - **Log**: Core tracking hub. Includes idle state, active tracking with live metrics, Add spot (title, location, type, photo), Finish and Publish (title, caption, tags, visibility), From history (post a past time range from on-device history), and stay notification (after 10 minutes within 100m, "Add a spot?").
 - **Feed**: Activity stream of logs from followed users and friends, with recording peek bar.
 - **Profile**: Personal user dashboard with stats, bio, Follow, user logs list, and sign out.
@@ -47,6 +47,12 @@ Run unit tests with:
 ```bash
 ./gradlew testDebugUnitTest
 ```
+
+## Changes from the Plan
+
+- Google sign-in was not added (needs an OAuth consent screen and every teammate's debug SHA-1; email sign-in covers the course needs).
+- Photos use Firebase Storage instead of Cloudflare R2 (same Firebase project, security rules, no extra worker or keys).
+- Debug builds use a 1-minute stay notification for the demo, release builds use 10 minutes.
 
 ## Team
 

@@ -10,6 +10,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -17,7 +18,11 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.chip.Chip
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.CompositeDateValidator
+import com.google.android.material.datepicker.DateValidatorPointBackward
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -38,7 +43,6 @@ import com.logit.app.util.SegmentBuilder
 import com.logit.app.util.distanceMeters
 import com.logit.app.util.mergeShort
 import com.logit.app.util.modeForSpeed
-import android.widget.LinearLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -46,6 +50,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 class HistoryFragment : Fragment() {
@@ -54,6 +59,8 @@ class HistoryFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var progressBar: com.google.android.material.progressindicator.LinearProgressIndicator? = null
+
+    private var selectedCalendar: Calendar = Calendar.getInstance()
 
     private val viewModel: HistoryViewModel by viewModels()
 
@@ -83,6 +90,12 @@ class HistoryFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        if (savedInstanceState != null && savedInstanceState.containsKey("selected_date_ms")) {
+            selectedCalendar = Calendar.getInstance().apply {
+                timeInMillis = savedInstanceState.getLong("selected_date_ms")
+            }
+        }
 
         val pBar = com.google.android.material.progressindicator.LinearProgressIndicator(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -127,7 +140,7 @@ class HistoryFragment : Fragment() {
             }
         }
 
-        setupDayChips()
+        setupDatePicker()
         setupVisibilityRows()
 
         binding.etTitle.setText(viewModel.title)
@@ -185,44 +198,87 @@ class HistoryFragment : Fragment() {
         loadHistoryData()
     }
 
-    private fun setupDayChips() {
-        val chipGroup = binding.chipGroupDay
-        chipGroup.removeAllViews()
-
+    private fun setupDatePicker() {
         val dateFormat = SimpleDateFormat("EEE, MMM d", Locale.US)
+        binding.btnDate.text = dateFormat.format(selectedCalendar.time)
 
-        val days = listOf(
-            Calendar.getInstance(),
-            Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) },
-            Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -2) },
-            Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -3) }
-        )
-
-        days.forEachIndexed { index, cal ->
-            val chip = layoutInflater.inflate(R.layout.item_pill_chip, chipGroup, false) as Chip
-            chip.id = View.generateViewId()
-            chip.text = when (index) {
-                0 -> "Today"
-                1 -> "Yesterday"
-                else -> dateFormat.format(cal.time)
-            }
-            chip.tag = cal.clone() as Calendar
-            chip.isCheckable = true
-            chip.isCheckedIconVisible = false
-            if (index == viewModel.selectedDayIndex) {
-                chip.isChecked = true
-            }
-            chipGroup.addView(chip)
+        binding.btnDate.setOnClickListener {
+            showDatePicker()
         }
+    }
 
-        chipGroup.setOnCheckedChangeListener { group, checkedId ->
-            val checkedChip = group.findViewById<Chip>(checkedId)
-            if (checkedChip != null) {
-                viewModel.selectedDayIndex = group.indexOfChild(checkedChip)
-            }
-            viewModel.isTitleManuallyEdited = false
-            loadHistoryData()
+    private fun showDatePicker() {
+        val localToday = Calendar.getInstance()
+        val year = localToday.get(Calendar.YEAR)
+        val month = localToday.get(Calendar.MONTH)
+        val dayOfMonth = localToday.get(Calendar.DAY_OF_MONTH)
+
+        val todayUtcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(year, month, dayOfMonth)
         }
+        val todayUtcMs = todayUtcCal.timeInMillis
+
+        val minUtcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(year, month, dayOfMonth)
+            add(Calendar.DAY_OF_MONTH, -29)
+        }
+        val minUtcMs = minUtcCal.timeInMillis
+
+        val selYear = selectedCalendar.get(Calendar.YEAR)
+        val selMonth = selectedCalendar.get(Calendar.MONTH)
+        val selDay = selectedCalendar.get(Calendar.DAY_OF_MONTH)
+
+        val selUtcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(selYear, selMonth, selDay)
+        }
+        val selectedUtcMs = selUtcCal.timeInMillis.coerceIn(minUtcMs, todayUtcMs)
+
+        val constraints = CalendarConstraints.Builder()
+            .setStart(minUtcMs)
+            .setEnd(todayUtcMs)
+            .setOpenAt(selectedUtcMs)
+            .setValidator(
+                CompositeDateValidator.allOf(
+                    listOf(
+                        DateValidatorPointForward.from(minUtcMs),
+                        DateValidatorPointBackward.before(todayUtcMs)
+                    )
+                )
+            )
+            .build()
+
+        val datePicker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Select date")
+            .setSelection(selectedUtcMs)
+            .setCalendarConstraints(constraints)
+            .build()
+
+        datePicker.addOnPositiveButtonClickListener { selectionMs ->
+            if (selectionMs != null) {
+                val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                    timeInMillis = selectionMs
+                }
+                val y = utcCal.get(Calendar.YEAR)
+                val m = utcCal.get(Calendar.MONTH)
+                val d = utcCal.get(Calendar.DAY_OF_MONTH)
+
+                selectedCalendar = Calendar.getInstance().apply {
+                    set(Calendar.YEAR, y)
+                    set(Calendar.MONTH, m)
+                    set(Calendar.DAY_OF_MONTH, d)
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                viewModel.isTitleManuallyEdited = false
+                loadHistoryData()
+            }
+        }
+        datePicker.show(childFragmentManager, "datePicker")
     }
 
     private fun setupVisibilityRows() {
@@ -255,20 +311,22 @@ class HistoryFragment : Fragment() {
     }
 
     private fun loadHistoryData() {
-        val checkedChipId = binding.chipGroupDay.checkedChipId
-        val selectedChip = binding.chipGroupDay.findViewById<Chip>(checkedChipId)
-        val dayCal = (selectedChip?.tag as? Calendar) ?: Calendar.getInstance()
-        val dayText = selectedChip?.text?.toString() ?: "Yesterday"
+        val dayCal = selectedCalendar
+        val dateFormat = SimpleDateFormat("EEE, MMM d", Locale.US)
+        val dayText = dateFormat.format(dayCal.time)
+        binding.btnDate.text = dayText
 
         val startCal = (dayCal.clone() as Calendar).apply {
             set(Calendar.HOUR_OF_DAY, viewModel.startHour)
             set(Calendar.MINUTE, viewModel.startMinute)
             set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
         val endCal = (dayCal.clone() as Calendar).apply {
             set(Calendar.HOUR_OF_DAY, viewModel.endHour)
             set(Calendar.MINUTE, viewModel.endMinute)
             set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
 
         val startTime = startCal.timeInMillis
@@ -351,19 +409,19 @@ class HistoryFragment : Fragment() {
     }
 
     private fun tryPostHistory() {
-        val checkedChipId = binding.chipGroupDay.checkedChipId
-        val selectedChip = binding.chipGroupDay.findViewById<Chip>(checkedChipId)
-        val dayCal = (selectedChip?.tag as? Calendar) ?: Calendar.getInstance()
+        val dayCal = selectedCalendar
 
         val startCal = (dayCal.clone() as Calendar).apply {
             set(Calendar.HOUR_OF_DAY, viewModel.startHour)
             set(Calendar.MINUTE, viewModel.startMinute)
             set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
         val endCal = (dayCal.clone() as Calendar).apply {
             set(Calendar.HOUR_OF_DAY, viewModel.endHour)
             set(Calendar.MINUTE, viewModel.endMinute)
             set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
 
         val startTime = startCal.timeInMillis
@@ -547,6 +605,11 @@ class HistoryFragment : Fragment() {
             .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
             .setTextColor(Color.WHITE)
             .show()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong("selected_date_ms", selectedCalendar.timeInMillis)
     }
 
     override fun onDestroyView() {

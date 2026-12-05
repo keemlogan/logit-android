@@ -240,94 +240,104 @@ class FirestoreLogRepository(
         )
     }
 
+    companion object {
+        fun parseLogMap(docId: String, map: Map<String, Any?>): LogEntry? {
+            return runCatching {
+                val id = (map["id"] as? String) ?: docId
+                val authorId = (map["authorId"] as? String) ?: ""
+                val authorName = (map["authorName"] as? String) ?: ""
+                val title = (map["title"] as? String) ?: ""
+                val caption = (map["caption"] as? String) ?: ""
+                @Suppress("UNCHECKED_CAST")
+                val tags = (map["tags"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
+                val countryCode = (map["countryCode"] as? String) ?: ""
+                val area = (map["area"] as? String) ?: ""
+
+                val rawRoute = map["route"] as? List<*>
+                val route = rawRoute?.mapNotNull { item ->
+                    when (item) {
+                        is Map<*, *> -> {
+                            val lat = (item["lat"] as? Number)?.toDouble() ?: 0.0
+                            val lng = (item["lng"] as? Number)?.toDouble() ?: 0.0
+                            GeoPoint(lat, lng)
+                        }
+                        is FirebaseGeoPoint -> {
+                            GeoPoint(item.latitude, item.longitude)
+                        }
+                        else -> null
+                    }
+                } ?: emptyList()
+
+                val rawSegments = map["segments"] as? List<*>
+                val segments = rawSegments?.mapNotNull { item ->
+                    val segMap = item as? Map<*, *> ?: return@mapNotNull null
+                    val from = (segMap["from"] as? Number)?.toInt() ?: 0
+                    val to = (segMap["to"] as? Number)?.toInt() ?: 0
+                    val modeStr = segMap["mode"] as? String
+                    val mode = modeStr?.let { runCatching { TransportMode.valueOf(it) }.getOrNull() } ?: TransportMode.WALK
+                    Segment(from, to, mode)
+                } ?: emptyList()
+
+                val rawSpots = map["spots"] as? List<*>
+                val spots = rawSpots?.mapNotNull { item ->
+                    val spotMap = item as? Map<*, *> ?: return@mapNotNull null
+                    val spotId = (spotMap["id"] as? String) ?: UUID.randomUUID().toString()
+                    val spotTitle = (spotMap["title"] as? String) ?: ""
+                    val locationObj = spotMap["location"]
+                    val loc = when (locationObj) {
+                        is Map<*, *> -> GeoPoint(
+                            (locationObj["lat"] as? Number)?.toDouble() ?: 0.0,
+                            (locationObj["lng"] as? Number)?.toDouble() ?: 0.0
+                        )
+                        is FirebaseGeoPoint -> GeoPoint(
+                            locationObj.latitude,
+                            locationObj.longitude
+                        )
+                        else -> GeoPoint(0.0, 0.0)
+                    }
+                    val time = (spotMap["time"] as? Number)?.toLong() ?: System.currentTimeMillis()
+                    val photoUrl = spotMap["photoUrl"] as? String
+                    val typeStr = spotMap["type"] as? String
+                    val type = typeStr?.let { runCatching { SpotType.valueOf(it) }.getOrNull() }
+                    val note = spotMap["note"] as? String
+                    Spot(spotId, spotTitle, loc, time, photoUrl, type, note)
+                } ?: emptyList()
+
+                val startedAt = (map["startedAt"] as? Number)?.toLong() ?: System.currentTimeMillis()
+                val endedAt = (map["endedAt"] as? Number)?.toLong() ?: System.currentTimeMillis()
+                val distanceMeters = (map["distanceMeters"] as? Number)?.toDouble() ?: 0.0
+                val visibilityStr = map["visibility"] as? String
+                val visibility = visibilityStr?.let { runCatching { Visibility.valueOf(it) }.getOrNull() } ?: Visibility.FOLLOWERS
+                val saveCount = (map["saveCount"] as? Number)?.toInt() ?: 0
+                val createdAt = (map["createdAt"] as? Number)?.toLong() ?: System.currentTimeMillis()
+
+                LogEntry(
+                    id = id,
+                    authorId = authorId,
+                    authorName = authorName,
+                    title = title,
+                    caption = caption,
+                    tags = tags,
+                    countryCode = countryCode,
+                    area = area,
+                    route = route,
+                    segments = segments,
+                    spots = spots,
+                    startedAt = startedAt,
+                    endedAt = endedAt,
+                    distanceMeters = distanceMeters,
+                    visibility = visibility,
+                    saveCount = saveCount,
+                    createdAt = createdAt
+                )
+            }.getOrNull()
+        }
+    }
+
     private fun DocumentSnapshot.toLogEntry(): LogEntry? {
         if (!exists()) return null
-        val id = getString("id") ?: id
-        val authorId = getString("authorId") ?: ""
-        val authorName = getString("authorName") ?: ""
-        val title = getString("title") ?: ""
-        val caption = getString("caption") ?: ""
-        @Suppress("UNCHECKED_CAST")
-        val tags = (get("tags") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
-        val countryCode = getString("countryCode") ?: ""
-        val area = getString("area") ?: ""
-
-        val rawRoute = get("route") as? List<*>
-        val route = rawRoute?.mapNotNull { item ->
-            when (item) {
-                is Map<*, *> -> {
-                    val lat = (item["lat"] as? Number)?.toDouble() ?: 0.0
-                    val lng = (item["lng"] as? Number)?.toDouble() ?: 0.0
-                    GeoPoint(lat, lng)
-                }
-                is FirebaseGeoPoint -> {
-                    GeoPoint(item.latitude, item.longitude)
-                }
-                else -> null
-            }
-        } ?: emptyList()
-
-        val rawSegments = get("segments") as? List<*>
-        val segments = rawSegments?.mapNotNull { item ->
-            val map = item as? Map<*, *> ?: return@mapNotNull null
-            val from = (map["from"] as? Number)?.toInt() ?: 0
-            val to = (map["to"] as? Number)?.toInt() ?: 0
-            val modeStr = map["mode"] as? String
-            val mode = modeStr?.let { runCatching { TransportMode.valueOf(it) }.getOrNull() } ?: TransportMode.WALK
-            Segment(from, to, mode)
-        } ?: emptyList()
-
-        val rawSpots = get("spots") as? List<*>
-        val spots = rawSpots?.mapNotNull { item ->
-            val map = item as? Map<*, *> ?: return@mapNotNull null
-            val spotId = map["id"] as? String ?: UUID.randomUUID().toString()
-            val spotTitle = map["title"] as? String ?: ""
-            val locationObj = map["location"]
-            val loc = when (locationObj) {
-                is Map<*, *> -> GeoPoint(
-                    (locationObj["lat"] as? Number)?.toDouble() ?: 0.0,
-                    (locationObj["lng"] as? Number)?.toDouble() ?: 0.0
-                )
-                is FirebaseGeoPoint -> GeoPoint(
-                    locationObj.latitude,
-                    locationObj.longitude
-                )
-                else -> GeoPoint(0.0, 0.0)
-            }
-            val time = (map["time"] as? Number)?.toLong() ?: System.currentTimeMillis()
-            val photoUrl = map["photoUrl"] as? String
-            val typeStr = map["type"] as? String
-            val type = typeStr?.let { runCatching { SpotType.valueOf(it) }.getOrNull() }
-            val note = map["note"] as? String
-            Spot(spotId, spotTitle, loc, time, photoUrl, type, note)
-        } ?: emptyList()
-
-        val startedAt = getLong("startedAt") ?: System.currentTimeMillis()
-        val endedAt = getLong("endedAt") ?: System.currentTimeMillis()
-        val distanceMeters = getDouble("distanceMeters") ?: 0.0
-        val visibilityStr = getString("visibility")
-        val visibility = visibilityStr?.let { runCatching { Visibility.valueOf(it) }.getOrNull() } ?: Visibility.FOLLOWERS
-        val saveCount = getLong("saveCount")?.toInt() ?: 0
-        val createdAt = getLong("createdAt") ?: System.currentTimeMillis()
-
-        return LogEntry(
-            id = id,
-            authorId = authorId,
-            authorName = authorName,
-            title = title,
-            caption = caption,
-            tags = tags,
-            countryCode = countryCode,
-            area = area,
-            route = route,
-            segments = segments,
-            spots = spots,
-            startedAt = startedAt,
-            endedAt = endedAt,
-            distanceMeters = distanceMeters,
-            visibility = visibility,
-            saveCount = saveCount,
-            createdAt = createdAt
-        )
+        return runCatching {
+            parseLogMap(id, data ?: emptyMap())
+        }.getOrNull()
     }
 }

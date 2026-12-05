@@ -25,6 +25,7 @@ import com.logit.app.databinding.FragmentPublishBinding
 import com.logit.app.databinding.ItemPublishSpotBinding
 import com.logit.app.log.LogSession
 import com.logit.app.util.Format
+import com.logit.app.util.Tags
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -100,15 +101,21 @@ class PublishFragment : Fragment() {
         })
 
         // Restore tags
+        val keys = Tags.ALL_KEYS
         for (i in 0 until binding.chipGroupTags.childCount) {
             val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
-            if (chip != null) {
-                chip.isChecked = viewModel.selectedTags.contains(chip.text.toString())
+            if (chip != null && i in keys.indices) {
+                val key = keys[i]
+                chip.tag = key
+                Tags.getLabelRes(key)?.let { resId ->
+                    chip.text = getString(resId)
+                }
+                chip.isChecked = viewModel.selectedTags.contains(key)
                 chip.setOnCheckedChangeListener { _, isChecked ->
                     if (isChecked) {
-                        viewModel.selectedTags.add(chip.text.toString())
+                        viewModel.selectedTags.add(key)
                     } else {
-                        viewModel.selectedTags.remove(chip.text.toString())
+                        viewModel.selectedTags.remove(key)
                     }
                 }
             }
@@ -355,7 +362,9 @@ class PublishFragment : Fragment() {
         for (i in 0 until binding.chipGroupTags.childCount) {
             val chip = binding.chipGroupTags.getChildAt(i) as? com.google.android.material.chip.Chip
             if (chip?.isChecked == true) {
-                tags.add(chip.text.toString())
+                (chip.tag as? String)?.let { key ->
+                    tags.add(key)
+                }
             }
         }
 

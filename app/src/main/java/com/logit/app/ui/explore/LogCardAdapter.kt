@@ -22,6 +22,7 @@ import com.logit.app.ui.common.CardMap
 import com.logit.app.ui.common.MapStyle
 import com.logit.app.ui.common.TransportStyle
 import com.logit.app.util.Format
+import com.logit.app.util.Tags
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -126,7 +127,11 @@ class LogCardAdapter(
             binding.statSpots.value.text = binding.root.context.getString(R.string.stat_count_format, log.spots.size)
 
             // Tags
-            binding.tags.text = log.tags.joinToString(" ") { binding.root.context.getString(R.string.explore_tag_format, it) }
+            val context = binding.root.context
+            binding.tags.text = log.tags.joinToString(" ") { tag ->
+                val displayLabel = Tags.getDisplayLabel(context, tag)
+                context.getString(R.string.explore_tag_format, displayLabel)
+            }
             binding.tags.visibility = if (log.tags.isEmpty()) View.GONE else View.VISIBLE
 
             // Share

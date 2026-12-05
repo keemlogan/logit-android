@@ -23,6 +23,7 @@ import com.logit.app.data.Repositories
 import com.logit.app.data.model.LogEntry
 import com.logit.app.databinding.FragmentExploreBinding
 import com.logit.app.util.ShareLinks
+import com.logit.app.util.Tags
 import com.logit.app.util.showLoadErrorSnackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -212,11 +213,15 @@ class ExploreFragment : Fragment() {
 
                 // Populate tag chips
                 binding.tagChips.removeAllViews()
-                val distinctTags = allLogs.flatMap { it.tags }.distinct().sorted()
+                val distinctTags = allLogs.flatMap { log ->
+                    log.tags.map { Tags.normalizeTag(it) }
+                }.distinct().sorted()
+
                 for (tag in distinctTags) {
                     val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as Chip
                     chip.id = viewModel.getTagId(tag)
-                    chip.text = getString(R.string.explore_tag_format, tag)
+                    val displayLabel = Tags.getDisplayLabel(requireContext(), tag)
+                    chip.text = getString(R.string.explore_tag_format, displayLabel)
                     chip.tag = tag
                     chip.isCheckable = true
                     chip.isCheckedIconVisible = false
@@ -259,10 +264,9 @@ class ExploreFragment : Fragment() {
     }
 
     private fun filterByTag(logs: List<LogEntry>): List<LogEntry> {
-        return if (viewModel.selectedTag != null) {
-            logs.filter { log -> viewModel.selectedTag in log.tags }
-        } else {
-            logs
+        val selected = viewModel.selectedTag ?: return logs
+        return logs.filter { log ->
+            log.tags.any { tag -> Tags.normalizeTag(tag) == selected }
         }
     }
 

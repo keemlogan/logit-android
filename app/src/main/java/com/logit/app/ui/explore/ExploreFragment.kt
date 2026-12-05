@@ -238,21 +238,13 @@ class ExploreFragment : Fragment() {
                 if (_binding == null) return@launch
                 binding.empty.visibility = View.GONE
                 binding.list.visibility = View.GONE
+                binding.errorLayout.visibility = View.VISIBLE
+                binding.btnRetry.setOnClickListener {
+                    loadLogs(countryCode)
+                }
                 adapter.submitList(emptyList())
                 binding.note.text = ""
                 binding.shuffle.visibility = View.GONE
-                if (!isHidden) {
-                    _binding?.root?.let { view ->
-                        val anchor = activity?.findViewById<View>(R.id.bottomNav)
-                        snackbar = showLoadErrorSnackbar(
-                            view = view,
-                            message = getString(R.string.explore_error_load_failed),
-                            anchorView = anchor
-                        ) {
-                            loadLogs(countryCode)
-                        }
-                    }
-                }
             }
         }
     }
@@ -283,6 +275,7 @@ class ExploreFragment : Fragment() {
     }
 
     private fun showLogs(logs: List<LogEntry>) {
+        binding.errorLayout.visibility = View.GONE
         val isEmpty = logs.isEmpty()
         binding.empty.visibility = if (isEmpty) View.VISIBLE else View.GONE
         binding.list.visibility = if (isEmpty) View.GONE else View.VISIBLE

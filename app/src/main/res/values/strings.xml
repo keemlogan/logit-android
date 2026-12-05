@@ -4,7 +4,7 @@
     <string name="tab_log">Log</string>
     <string name="tab_feed">Feed</string>
     <string name="tab_profile">Profile</string>
-    <string name="sort_lesser_known">Lesser-known first</string>
+    <string name="sort_lesser_known">Hidden gems first</string>
     <string name="sort_latest">Latest</string>
     <string name="sort_fewest_saves">Fewest saves</string>
     <string name="sort_most_saves">Most saves</string>
@@ -164,7 +164,12 @@
     <string name="log_from_history_hint">Forgot to press Start? Pick a time range and post it.</string>
     <string name="log_btn_add_spot">Add spot</string>
     <string name="log_btn_finish">Finish</string>
-    <string name="log_dialog_discard_title">Discard this log?</string>
+    <string name="log_dialog_discard_title">Unfinished log</string>
+    <string name="log_dialog_no_route_title">No route yet</string>
+    <string name="log_dialog_no_route_message">Keep logging or discard?</string>
+    <string name="log_dialog_no_route_keep">Keep logging</string>
+    <string name="transport_merge_up">Merge up</string>
+    <string name="transport_merge_up_desc">Merge with the part above</string>
     <string name="log_dialog_discard_message">You have an unposted log. Continue editing or discard and start a new one?</string>
     <string name="log_dialog_discard_continue">Continue</string>
     <string name="log_dialog_discard_and_start">Discard and start</string>

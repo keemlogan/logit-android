@@ -276,6 +276,15 @@ object LogSession {
         return rec
     }
 
+    fun resume(context: Context, rec: Recording) {
+        clearFinished(context)
+        _recording.value = rec.copy(finishedAt = 0L)
+        val ctx = context.applicationContext ?: appContext
+        if (ctx != null) {
+            LocationService.start(ctx)
+        }
+    }
+
     fun clearFinished(context: Context? = null) {
         val ctx = context?.applicationContext ?: appContext
         val rec = finished

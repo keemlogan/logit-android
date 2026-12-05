@@ -26,6 +26,10 @@ class FirestoreLogRepository(
             .get()
             .await()
 
+        if (snapshot.isEmpty && snapshot.metadata.isFromCache) {
+            throw java.io.IOException("offline")
+        }
+
         return snapshot.documents
             .mapNotNull { it.toLogEntry() }
             .sortedByDescending { it.createdAt }
@@ -59,6 +63,7 @@ class FirestoreLogRepository(
             .await()
         allLogs.addAll(myLogsSnapshot.documents.mapNotNull { it.toLogEntry() })
 
+        val followeeQuerySnapshots = mutableListOf<com.google.firebase.firestore.QuerySnapshot>()
         // 2. One query per author I follow
         for (followeeId in followeeIds) {
             val isMutual = followerIdsOfViewer.contains(followeeId)
@@ -74,7 +79,12 @@ class FirestoreLogRepository(
                 .get()
                 .await()
 
+            followeeQuerySnapshots.add(snapshot)
             allLogs.addAll(snapshot.documents.mapNotNull { it.toLogEntry() })
+        }
+
+        if (allLogs.isEmpty() && myLogsSnapshot.metadata.isFromCache && followeeQuerySnapshots.all { it.isEmpty && it.metadata.isFromCache }) {
+            throw java.io.IOException("offline")
         }
 
         return allLogs.distinctBy { it.id }.sortedByDescending { it.createdAt }
@@ -116,6 +126,10 @@ class FirestoreLogRepository(
         }
 
         val snapshot = query.get().await()
+
+        if (snapshot.isEmpty && snapshot.metadata.isFromCache) {
+            throw java.io.IOException("offline")
+        }
 
         return snapshot.documents
             .mapNotNull { it.toLogEntry() }

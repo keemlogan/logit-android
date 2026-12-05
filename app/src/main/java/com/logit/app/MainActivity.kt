@@ -396,6 +396,10 @@ class MainActivity : AppCompatActivity() {
         feedFragment.loadLogs()
     }
 
+    internal fun reloadExplore() {
+        exploreFragment.loadLogs()
+    }
+
     companion object {
         private const val KEY_SELECTED_TAB = "KEY_SELECTED_TAB"
         private const val TAG_EXPLORE = "EXPLORE"

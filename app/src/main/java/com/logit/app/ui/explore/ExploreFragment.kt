@@ -323,10 +323,12 @@ class ExploreFragment : Fragment() {
                 it.country.dismissDropDown()
                 resolveTypedCountry()
             }
-        } else {
-            if (_binding != null && currentSortOrder == SortOrder.LESSER_KNOWN) {
-                refreshList()
-            }
+        }
+    }
+
+    fun reshuffle() {
+        if (_binding != null && currentSortOrder == SortOrder.LESSER_KNOWN) {
+            refreshList()
         }
     }
 

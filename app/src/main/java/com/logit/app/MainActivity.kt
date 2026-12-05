@@ -354,6 +354,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tabId: Int) {
+        val previousTabId = currentTabId
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         currentTabId = tabId
         binding.tabExplore.isSelected = (tabId == R.id.tabExplore)
@@ -368,6 +369,9 @@ class MainActivity : AppCompatActivity() {
                     .hide(logFragment)
                     .hide(feedFragment)
                     .hide(profileFragment)
+                if (previousTabId != R.id.tabExplore) {
+                    exploreFragment.reshuffle()
+                }
             }
             R.id.tabLog -> {
                 transaction.hide(exploreFragment)

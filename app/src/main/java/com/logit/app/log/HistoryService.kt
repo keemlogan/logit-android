@@ -197,10 +197,11 @@ class HistoryService : Service() {
         if (isLocationUpdatesActive) return
         try {
             val locationRequest = LocationRequest.Builder(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                Priority.PRIORITY_HIGH_ACCURACY,
                 UPDATE_INTERVAL_MS
             )
                 .setMinUpdateDistanceMeters(MIN_DISTANCE_METERS)
+                .setMinUpdateIntervalMillis(60_000)
                 .build()
             fusedLocationClient.requestLocationUpdates(
                 locationRequest,

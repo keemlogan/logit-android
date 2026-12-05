@@ -7,7 +7,7 @@ import com.logit.app.R
 
 fun showLoadErrorSnackbar(
     view: View,
-    message: String = "Couldn't load logs. Check your connection.",
+    message: String = view.context.getString(R.string.explore_error_load_failed),
     anchorView: View? = null,
     onRetry: (() -> Unit)? = null
 ): Snackbar {
@@ -17,7 +17,7 @@ fun showLoadErrorSnackbar(
         .setTextColor(ContextCompat.getColor(context, R.color.white))
     if (onRetry != null) {
         snackbar.setActionTextColor(ContextCompat.getColor(context, R.color.amber))
-            .setAction("Retry") {
+            .setAction(context.getString(R.string.retry)) {
                 if (view.isAttachedToWindow) {
                     onRetry()
                 }

@@ -56,14 +56,14 @@ class SignInActivity : AppCompatActivity() {
 
             var hasError = false
             if (email.isEmpty()) {
-                binding.emailTextInputLayout.error = "Email is required"
+                binding.emailTextInputLayout.error = getString(R.string.signin_error_email_required)
                 hasError = true
             } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                binding.emailTextInputLayout.error = "Enter a valid email."
+                binding.emailTextInputLayout.error = getString(R.string.signin_error_email_invalid)
                 hasError = true
             }
             if (password.isEmpty()) {
-                binding.passwordTextInputLayout.error = "Password is required"
+                binding.passwordTextInputLayout.error = getString(R.string.signin_error_password_required)
                 hasError = true
             }
             if (hasError) return@setOnClickListener
@@ -92,28 +92,28 @@ class SignInActivity : AppCompatActivity() {
                     finish()
                 } else {
                     val exception = task.exception
-                    val errorMsg = when (exception) {
-                        is com.google.firebase.auth.FirebaseAuthWeakPasswordException -> "Password must be at least 6 characters."
+                    val errorMsgRes = when (exception) {
+                        is com.google.firebase.auth.FirebaseAuthWeakPasswordException -> R.string.signin_error_password_min_length
                         is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException -> {
-                            if (isSignUpMode) "Enter a valid email." else "Wrong email or password."
+                            if (isSignUpMode) R.string.signin_error_email_invalid else R.string.signin_error_wrong_credentials
                         }
-                        is com.google.firebase.auth.FirebaseAuthUserCollisionException -> "That email is already used."
-                        is com.google.firebase.FirebaseNetworkException -> "Check your connection."
+                        is com.google.firebase.auth.FirebaseAuthUserCollisionException -> R.string.signin_error_email_already_used
+                        is com.google.firebase.FirebaseNetworkException -> R.string.signin_error_network
                         else -> {
                             val msg = exception?.localizedMessage?.lowercase() ?: ""
                             when {
-                                msg.contains("network") || msg.contains("connect") || msg.contains("internet") -> "Check your connection."
-                                msg.contains("already in use") || msg.contains("collision") -> "That email is already used."
-                                msg.contains("password") && (msg.contains("weak") || msg.contains("short") || msg.contains("6")) -> "Password must be at least 6 characters."
-                                msg.contains("email") || msg.contains("invalid") || msg.contains("bad") -> "Enter a valid email."
-                                else -> "Wrong email or password."
+                                msg.contains("network") || msg.contains("connect") || msg.contains("internet") -> R.string.signin_error_network
+                                msg.contains("already in use") || msg.contains("collision") -> R.string.signin_error_email_already_used
+                                msg.contains("password") && (msg.contains("weak") || msg.contains("short") || msg.contains("6")) -> R.string.signin_error_password_min_length
+                                msg.contains("email") || msg.contains("invalid") || msg.contains("bad") -> R.string.signin_error_email_invalid
+                                else -> R.string.signin_error_wrong_credentials
                             }
                         }
                     }
-                    if (errorMsg == "Password must be at least 6 characters.") {
-                        binding.passwordTextInputLayout.error = errorMsg
+                    if (errorMsgRes == R.string.signin_error_password_min_length) {
+                        binding.passwordTextInputLayout.error = getString(errorMsgRes)
                     } else {
-                        binding.emailTextInputLayout.error = errorMsg
+                        binding.emailTextInputLayout.error = getString(errorMsgRes)
                     }
                 }
             }

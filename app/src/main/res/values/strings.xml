@@ -39,6 +39,13 @@
     <string name="follows_you">Follows you</string>
     <string name="mutual_note">You follow each other, so you also see %1$s\'s Friends-only logs.</string>
 
+    <!-- Common -->
+    <string name="stat_distance">Distance</string>
+    <string name="stat_time">Time</string>
+    <string name="stat_spots">Spots</string>
+    <string name="retry">Retry</string>
+    <string name="edit">Edit</string>
+
     <!-- Sign In / Sign Up -->
     <string name="sign_in_tagline">Log the way you walked, and the places on it.</string>
     <string name="email">Email</string>
@@ -48,4 +55,53 @@
     <string name="create_account_action">Create account</string>
     <string name="have_account">I have an account</string>
     <string name="sign_out">Sign out</string>
+    <string name="signin_error_email_required">Email is required</string>
+    <string name="signin_error_email_invalid">Enter a valid email.</string>
+    <string name="signin_error_password_required">Password is required</string>
+    <string name="signin_error_password_min_length">Password must be at least 6 characters.</string>
+    <string name="signin_error_wrong_credentials">Wrong email or password.</string>
+    <string name="signin_error_email_already_used">That email is already used.</string>
+    <string name="signin_error_network">Check your connection.</string>
+
+    <!-- Explore -->
+    <string name="explore_error_load_failed">Couldn\'t load logs. Check your connection.</string>
+    <string name="explore_note_lesser_known">%1$s. Lesser-known logs get 3× the chance to come first, reshuffled every visit.</string>
+    <string name="explore_note_standard">%1$s.</string>
+    <string name="explore_tag_format">#%1$s</string>
+
+    <!-- Log Card -->
+    <string name="log_card_area_visibility">%1$s · %2$s</string>
+    <string name="log_card_lesser_known">Lesser-known</string>
+    <string name="log_card_footer_caught_up">You\'re all caught up.</string>
+
+    <!-- Log Detail -->
+    <string name="log_detail_error_load_failed">Couldn\'t load this log. Check your connection.</string>
+    <string name="log_detail_transport_format">%1$s %2$s</string>
+    <string name="log_detail_area_visibility">%1$s · %2$s</string>
+    <string name="log_detail_insight_hint">Only you can see these numbers</string>
+    <string name="log_detail_not_available">This log is no longer available.</string>
+
+    <!-- Feed -->
+    <string name="feed_error_load_failed">Couldn\'t load your feed. Check your connection.</string>
+    <string name="feed_peek_logging">Logging · %1$s</string>
+    <string name="feed_peek_back_to_map">Back to map ›</string>
+    <string name="feed_empty">Follow people to see their logs here.</string>
+
+    <!-- Profile -->
+    <string name="profile_username_format">\@%1$s</string>
+    <string name="profile_share_text">Follow \@%1$s on logit</string>
+    <string name="profile_saved_offline">Saved. It will sync when you\'re back online.</string>
+    <string name="profile_dialog_unfollow_title">Unfollow \@%1$s?</string>
+    <string name="profile_unfollow">Unfollow</string>
+    <string name="profile_empty_load_failed">Couldn\'t load this profile.</string>
+    <string name="profile_error_load_failed">Couldn\'t load this profile. Check your connection.</string>
+    <string name="profile_dialog_sign_out_message">Sign out? A log in progress or not posted yet will be discarded.</string>
+    <string name="profile_edit_bio_hint">Write a short bio</string>
+    <string name="profile_edit_bio_title">Edit bio</string>
+    <string name="profile_error_save_bio_failed">Couldn\'t save your bio. Check your connection.</string>
+
+    <!-- Share -->
+    <string name="share_error_only_public">Only public logs can be shared by link</string>
+    <string name="share_text_format">%1$s on logit: %2$s</string>
+    <string name="share_chooser_title">Share log</string>
 </resources>

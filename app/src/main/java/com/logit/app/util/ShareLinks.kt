@@ -20,7 +20,7 @@ object ShareLinks {
         if (log.visibility != Visibility.PUBLIC) {
             val view = anchorView ?: (context as? Activity)?.findViewById(android.R.id.content)
             view?.let {
-                Snackbar.make(it, "Only public logs can be shared by link", Snackbar.LENGTH_SHORT)
+                Snackbar.make(it, context.getString(R.string.share_error_only_public), Snackbar.LENGTH_SHORT)
                     .setBackgroundTint(ContextCompat.getColor(context, R.color.navy))
                     .setTextColor(ContextCompat.getColor(context, R.color.white))
                     .show()
@@ -29,12 +29,12 @@ object ShareLinks {
         }
         val baseUrl = context.getString(R.string.share_base_url)
         val link = linkFor(baseUrl, log)
-        val text = "${log.title} on logit: $link"
+        val text = context.getString(R.string.share_text_format, log.title, link)
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             putExtra(Intent.EXTRA_TEXT, text)
             type = "text/plain"
         }
-        val chooserIntent = Intent.createChooser(sendIntent, "Share log")
+        val chooserIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_chooser_title))
         context.startActivity(chooserIntent)
     }
 }

@@ -149,7 +149,7 @@ class FeedFragment : Fragment() {
                         val anchor = activity?.findViewById<View>(R.id.bottomNav)
                         snackbar = showLoadErrorSnackbar(
                             view = view,
-                            message = "Couldn't load your feed. Check your connection.",
+                            message = getString(R.string.feed_error_load_failed),
                             anchorView = anchor
                         ) {
                             loadLogs()
@@ -182,7 +182,7 @@ class FeedFragment : Fragment() {
         peekTimerJob = viewLifecycleOwner.lifecycleScope.launch {
             while (true) {
                 val elapsedMillis = System.currentTimeMillis() - startedAt
-                _binding?.peekText?.text = "Logging · ${formatHms(elapsedMillis)}"
+                _binding?.peekText?.text = getString(R.string.feed_peek_logging, formatHms(elapsedMillis))
                 delay(1000L)
             }
         }

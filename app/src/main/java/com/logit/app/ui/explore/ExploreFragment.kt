@@ -216,7 +216,7 @@ class ExploreFragment : Fragment() {
                 for (tag in distinctTags) {
                     val chip = LayoutInflater.from(requireContext()).inflate(R.layout.item_tag_chip, binding.tagChips, false) as Chip
                     chip.id = viewModel.getTagId(tag)
-                    chip.text = "#$tag"
+                    chip.text = getString(R.string.explore_tag_format, tag)
                     chip.tag = tag
                     chip.isCheckable = true
                     chip.isCheckedIconVisible = false
@@ -241,7 +241,7 @@ class ExploreFragment : Fragment() {
                         val anchor = activity?.findViewById<View>(R.id.bottomNav)
                         snackbar = showLoadErrorSnackbar(
                             view = view,
-                            message = "Couldn't load logs. Check your connection.",
+                            message = getString(R.string.explore_error_load_failed),
                             anchorView = anchor
                         ) {
                             loadLogs(countryCode)
@@ -271,9 +271,9 @@ class ExploreFragment : Fragment() {
         val countryName = country?.english ?: viewModel.currentCountryCode
         val countText = resources.getQuantityString(R.plurals.public_logs_count, count, count, countryName)
         binding.note.text = if (currentSortOrder == SortOrder.LESSER_KNOWN) {
-            countText + getString(R.string.lesser_known_note_suffix)
+            getString(R.string.explore_note_lesser_known, countText)
         } else {
-            "$countText."
+            getString(R.string.explore_note_standard, countText)
         }
         binding.shuffle.visibility = if (currentSortOrder == SortOrder.LESSER_KNOWN) View.VISIBLE else View.GONE
     }

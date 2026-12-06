@@ -73,7 +73,7 @@
             android:orientation="vertical"
             android:paddingBottom="32dp">
 
-            <com.logit.app.ui.common.RouteView
+            <com.logit.app.ui.common.RouteMapView
                 android:id="@+id/routePreview"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"

@@ -27,13 +27,21 @@ class RouteMapView @JvmOverloads constructor(
     private var pendingSpots: List<GeoPoint> = emptyList()
     private var pendingSegments: List<Segment> = emptyList()
 
+    var onMapClick: (() -> Unit)? = null
+
     init {
         addView(mapView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         mapView.onCreate(null)
         mapView.getMapAsync { map ->
             googleMap = map
             map.uiSettings.isMapToolbarEnabled = false
-            map.setOnMapClickListener {}
+            map.setOnMapClickListener {
+                onMapClick?.invoke()
+            }
+            map.setOnMarkerClickListener {
+                onMapClick?.invoke()
+                true
+            }
             renderRoute()
         }
     }
@@ -51,7 +59,13 @@ class RouteMapView @JvmOverloads constructor(
 
         map.clear()
         map.uiSettings.isMapToolbarEnabled = false
-        map.setOnMapClickListener {}
+        map.setOnMapClickListener {
+            onMapClick?.invoke()
+        }
+        map.setOnMarkerClickListener {
+            onMapClick?.invoke()
+            true
+        }
 
         val route = pendingRoute
         val spots = pendingSpots

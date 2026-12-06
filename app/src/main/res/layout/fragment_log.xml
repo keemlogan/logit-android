@@ -90,8 +90,33 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- My Location Button -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/btnMyLocation"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="2dp"
+        app:strokeColor="@color/line"
+        app:strokeWidth="1dp"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/my_location"
+            android:src="@drawable/ic_my_location"
+            app:tint="@color/navy" />
+    </com.google.android.material.card.MaterialCardView>
+
     <!-- Bottom White Panel -->
     <LinearLayout
+        android:id="@+id/bottomPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"

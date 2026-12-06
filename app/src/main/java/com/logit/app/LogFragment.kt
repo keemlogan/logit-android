@@ -83,6 +83,110 @@ class LogFragment : Fragment() {
         pendingLocationReadyAction = null
     }
 
+    private var followMe = true
+    private var locationCancellationTokenSource: com.google.android.gms.tasks.CancellationTokenSource? = null
+
+    private fun moveToMyLocation(animate: Boolean) {
+        if (!isAdded || _binding == null) return
+        val map = googleMap ?: return
+        if (!animate && LogSession.recording.value != null) return
+
+        if (!animate) {
+            val target = lastRecordedPoint?.let { LatLng(it.lat, it.lng) } ?: LatLng(37.6254, 127.0731)
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, 16f))
+        }
+
+        val hasLocationPermission = ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!hasLocationPermission) {
+            if (animate) {
+                val showRationale = androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(
+                    requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION
+                )
+                showLocationDeniedSnackbar(permanentlyDenied = !showRationale)
+            }
+            return
+        }
+
+        val fetchAction = {
+            try {
+                val fusedClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(requireContext())
+                locationCancellationTokenSource?.cancel()
+                locationCancellationTokenSource = com.google.android.gms.tasks.CancellationTokenSource()
+
+                fusedClient.lastLocation.addOnSuccessListener { lastLoc ->
+                    if (!isAdded || _binding == null || googleMap != map) return@addOnSuccessListener
+                    if (!animate && LogSession.recording.value != null) return@addOnSuccessListener
+
+                    if (lastLoc != null) {
+                        val latLng = LatLng(lastLoc.latitude, lastLoc.longitude)
+                        if (animate) {
+                            map.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
+                        } else {
+                            map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
+                        }
+                        if (meMarker == null) {
+                            meMarker = map.addMarker(
+                                MarkerOptions()
+                                    .position(latLng)
+                                    .icon(MapStyle.meDot(requireContext()))
+                                    .anchor(0.5f, 0.5f)
+                                    .flat(true)
+                            )
+                        } else {
+                            meMarker?.position = latLng
+                        }
+                    }
+
+                    fusedClient.getCurrentLocation(
+                        com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                        locationCancellationTokenSource!!.token
+                    ).addOnSuccessListener { location ->
+                        if (!isAdded || _binding == null || googleMap != map) return@addOnSuccessListener
+                        if (!animate && LogSession.recording.value != null) return@addOnSuccessListener
+
+                        if (location != null) {
+                            val latLng = LatLng(location.latitude, location.longitude)
+                            if (animate) {
+                                map.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
+                            } else {
+                                map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
+                            }
+                            if (meMarker == null) {
+                                meMarker = map.addMarker(
+                                    MarkerOptions()
+                                        .position(latLng)
+                                        .icon(MapStyle.meDot(requireContext()))
+                                        .anchor(0.5f, 0.5f)
+                                        .flat(true)
+                                )
+                            } else {
+                                meMarker?.position = latLng
+                            }
+                        }
+                    }
+                }
+            } catch (_: SecurityException) {
+                // ignore
+            }
+        }
+
+        if (animate) {
+            ensureLocationSettings {
+                fetchAction()
+            }
+        } else {
+            if (!isDeviceLocationOn()) {
+                return
+            }
+            fetchAction()
+        }
+    }
+
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -203,17 +307,60 @@ class LogFragment : Fragment() {
             (requireActivity() as? MainActivity)?.selectTab(R.id.tabFeed)
         }
 
+        var lastBottomPadding = -1
+        binding.bottomPanel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val panelHeight = binding.bottomPanel.height
+            if (panelHeight > 0) {
+                val params = binding.btnMyLocation.layoutParams as android.widget.FrameLayout.LayoutParams
+                val marginPx = (12 * resources.displayMetrics.density).toInt()
+                params.bottomMargin = panelHeight + marginPx
+                binding.btnMyLocation.layoutParams = params
+                if (panelHeight != lastBottomPadding) {
+                    lastBottomPadding = panelHeight
+                    googleMap?.setPadding(0, 0, 0, panelHeight)
+                    if (LogSession.recording.value == null && meMarker != null) {
+                        googleMap?.moveCamera(CameraUpdateFactory.newLatLng(meMarker!!.position))
+                    }
+                }
+            }
+        }
+
+        binding.btnMyLocation.setOnClickListener {
+            followMe = true
+            val recording = LogSession.recording.value
+            if (recording != null && recording.points.isNotEmpty()) {
+                val latest = recording.points.last()
+                googleMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latest.lat, latest.lng), 16f))
+            } else {
+                moveToMyLocation(animate = true)
+            }
+        }
+
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as? SupportMapFragment
         mapFragment?.getMapAsync { map ->
             googleMap = map
+            val panelHeight = binding.bottomPanel.height
+            if (panelHeight > 0) {
+                map.setPadding(0, 0, 0, panelHeight)
+            }
             map.uiSettings.isMapToolbarEnabled = false
             map.uiSettings.isZoomControlsEnabled = false
+            map.setOnCameraMoveStartedListener { reason ->
+                if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) {
+                    followMe = false
+                }
+            }
             renderMapAndPills(LogSession.recording.value)
         }
 
+        var previousRecording: Recording? = null
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LogSession.recording.collect { recording ->
+                    if (recording != null && previousRecording == null) {
+                        followMe = true
+                    }
+                    previousRecording = recording
                     if (recording != null) {
                         binding.idlePanel.visibility = View.GONE
                         binding.recordingPanel.visibility = View.VISIBLE
@@ -267,7 +414,9 @@ class LogFragment : Fragment() {
                 } else {
                     meMarker?.position = latestLatLng
                 }
-                map.animateCamera(CameraUpdateFactory.newLatLngZoom(latestLatLng, 16f))
+                if (followMe) {
+                    map.animateCamera(CameraUpdateFactory.newLatLngZoom(latestLatLng, 16f))
+                }
             }
             val spots = recording.spots
             spots.forEachIndexed { index, spot ->
@@ -320,8 +469,7 @@ class LogFragment : Fragment() {
             }
             spotMarkers.values.forEach { it.remove() }
             spotMarkers.clear()
-            val target = lastRecordedPoint?.let { LatLng(it.lat, it.lng) } ?: LatLng(37.6254, 127.0731)
-            map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, 16f))
+            moveToMyLocation(animate = false)
         }
     }
 
@@ -516,6 +664,8 @@ class LogFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        locationCancellationTokenSource?.cancel()
+        locationCancellationTokenSource = null
         stopTimer()
         polylines.forEach { it.remove() }
         polylines.clear()

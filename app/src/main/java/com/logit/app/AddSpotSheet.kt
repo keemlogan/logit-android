@@ -19,8 +19,6 @@ import coil.load
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.Marker
-import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -46,8 +44,9 @@ class AddSpotSheet : BottomSheetDialogFragment() {
     private val binding get() = _binding!!
 
     private var googleMap: GoogleMap? = null
-    private var marker: Marker? = null
     private lateinit var currentGeoPoint: GeoPoint
+    private var usedFixedFallback = false
+    private var locationCancellationTokenSource: com.google.android.gms.tasks.CancellationTokenSource? = null
 
     private var photoUri: Uri? = null
     private var pendingCameraUri: Uri? = null
@@ -87,19 +86,24 @@ class AddSpotSheet : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val hasSavedState = savedInstanceState != null && savedInstanceState.containsKey("current_lat") && savedInstanceState.containsKey("current_lng")
+        val hasArgs = arguments != null && arguments?.containsKey("lat") == true && arguments?.containsKey("lng") == true
+        val recordingPoint = LogSession.recording.value?.points?.lastOrNull()
+        val finishedPoint = LogSession.finished?.points?.lastOrNull()
+
+        usedFixedFallback = !hasSavedState && !hasArgs && recordingPoint == null && finishedPoint == null
+
         currentGeoPoint = when {
-            savedInstanceState != null && savedInstanceState.containsKey("current_lat") && savedInstanceState.containsKey("current_lng") -> {
+            hasSavedState -> {
                 GeoPoint(savedInstanceState.getDouble("current_lat"), savedInstanceState.getDouble("current_lng"))
             }
-            arguments != null && arguments?.containsKey("lat") == true && arguments?.containsKey("lng") == true -> {
+            hasArgs -> {
                 val args = requireArguments()
                 GeoPoint(args.getDouble("lat"), args.getDouble("lng"))
             }
-            else -> {
-                LogSession.recording.value?.points?.lastOrNull()
-                    ?: LogSession.finished?.points?.lastOrNull()
-                    ?: GeoPoint(37.6254, 127.0731)
-            }
+            recordingPoint != null -> recordingPoint
+            finishedPoint != null -> finishedPoint
+            else -> GeoPoint(37.6254, 127.0731)
         }
     }
 
@@ -285,24 +289,64 @@ class AddSpotSheet : BottomSheetDialogFragment() {
             map.uiSettings.isZoomControlsEnabled = false
 
             val latLng = LatLng(currentGeoPoint.lat, currentGeoPoint.lng)
-            marker = map.addMarker(
-                MarkerOptions()
-                    .position(latLng)
-                    .icon(MapStyle.draggablePin(requireContext()))
-                    .anchor(0.5f, 26f / 28f)
-                    .draggable(true)
-            )
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f))
 
-            map.setOnMarkerDragListener(object : GoogleMap.OnMarkerDragListener {
-                override fun onMarkerDragStart(m: Marker) {}
-                override fun onMarkerDrag(m: Marker) {}
-                override fun onMarkerDragEnd(m: Marker) {
-                    currentGeoPoint = GeoPoint(m.position.latitude, m.position.longitude)
-                    binding.tvLocationHint.text = getString(R.string.add_spot_location_hint_moved)
+            var isUserGesture = false
+            map.setOnCameraMoveStartedListener { reason ->
+                if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) {
+                    isUserGesture = true
+                }
+            }
+            map.setOnCameraIdleListener {
+                if (isUserGesture) {
+                    isUserGesture = false
+                    val target = map.cameraPosition.target
+                    currentGeoPoint = GeoPoint(target.latitude, target.longitude)
+                    if (_binding != null) {
+                        binding.tvLocationHint.text = getString(R.string.add_spot_location_hint_moved)
+                    }
                     loadSuggestions()
                 }
-            })
+            }
+
+            if (usedFixedFallback) {
+                val hasLocationPermission = ContextCompat.checkSelfPermission(
+                    requireContext(), android.Manifest.permission.ACCESS_FINE_LOCATION
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                    requireContext(), android.Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+                if (hasLocationPermission) {
+                    try {
+                        val fusedClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(requireContext())
+                        locationCancellationTokenSource?.cancel()
+                        locationCancellationTokenSource = com.google.android.gms.tasks.CancellationTokenSource()
+
+                        fusedClient.lastLocation.addOnSuccessListener { lastLoc ->
+                            if (!isAdded || _binding == null || googleMap != map) return@addOnSuccessListener
+                            if (lastLoc != null) {
+                                currentGeoPoint = GeoPoint(lastLoc.latitude, lastLoc.longitude)
+                                val newLatLng = LatLng(lastLoc.latitude, lastLoc.longitude)
+                                map.moveCamera(CameraUpdateFactory.newLatLngZoom(newLatLng, 17f))
+                                loadSuggestions()
+                            }
+                        }
+
+                        fusedClient.getCurrentLocation(
+                            com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                            locationCancellationTokenSource!!.token
+                        ).addOnSuccessListener { location ->
+                            if (!isAdded || _binding == null || googleMap != map) return@addOnSuccessListener
+                            if (location != null) {
+                                currentGeoPoint = GeoPoint(location.latitude, location.longitude)
+                                val newLatLng = LatLng(location.latitude, location.longitude)
+                                map.moveCamera(CameraUpdateFactory.newLatLngZoom(newLatLng, 17f))
+                                loadSuggestions()
+                            }
+                        }
+                    } catch (_: Exception) {}
+                }
+            }
         }
 
         loadSuggestions()
@@ -466,11 +510,12 @@ class AddSpotSheet : BottomSheetDialogFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        locationCancellationTokenSource?.cancel()
+        locationCancellationTokenSource = null
         suggestionsJob?.cancel()
         suggestionsJob = null
         binding.mapView.onDestroy()
         googleMap = null
-        marker = null
         _binding = null
     }
 

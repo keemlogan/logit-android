@@ -196,10 +196,27 @@
                 app:strokeColor="@color/line"
                 app:strokeWidth="1dp">
 
-                <com.google.android.gms.maps.MapView
-                    android:id="@+id/mapView"
+                <com.logit.app.ui.common.MapTouchWrapper
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent">
+
+                    <com.google.android.gms.maps.MapView
+                        android:id="@+id/mapView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <ImageView
+                        android:id="@+id/centerPin"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:src="@drawable/ic_pin"
+                        android:layout_gravity="center"
+                        android:translationY="-18dp"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:contentDescription="@null" />
+
+                </com.logit.app.ui.common.MapTouchWrapper>
             </com.google.android.material.card.MaterialCardView>
 
             <TextView

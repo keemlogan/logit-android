@@ -271,4 +271,7 @@
     <string name="duration_hours_minutes">%1$d시간 %2$02d분</string>
     <string name="stat_count_format">%1$d</string>
     <string name="spot_meta_format">%1$s · %2$s</string>
+    <string name="location_off_dialog_title">위치를 켜 주세요</string>
+    <string name="location_off_dialog_message">휴대폰의 위치 기능이 꺼져 있어요. 경로를 기록하려면 위치를 켜 주세요.</string>
+    <string name="location_off_dialog_positive">설정 열기</string>
 </resources>

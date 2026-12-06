@@ -1,7 +1,19 @@
 package com.logit.app
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
+import android.content.IntentSender
+import androidx.activity.result.IntentSenderRequest
+import com.google.android.gms.common.api.ResolvableApiException
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
+import com.google.android.gms.location.Priority
+import android.location.LocationManager
+import android.provider.Settings
+import androidx.core.location.LocationManagerCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -55,6 +67,21 @@ class LogFragment : Fragment() {
     private val spotMarkers = mutableMapOf<String, Marker>()
     private var lastRecordedPoint: GeoPoint? = null
     private var permissionDeniedPermanently = false
+    private var pendingLocationReadyAction: (() -> Unit)? = null
+
+    private val locationSettingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            pendingLocationReadyAction?.invoke()
+        } else {
+            Snackbar.make(binding.root, R.string.log_location_off_snackbar, Snackbar.LENGTH_SHORT)
+                .setBackgroundTint(ContextCompat.getColor(requireContext(), R.color.navy))
+                .setTextColor(Color.WHITE)
+                .show()
+        }
+        pendingLocationReadyAction = null
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -63,7 +90,9 @@ class LogFragment : Fragment() {
         val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
         if (fineGranted || coarseGranted) {
             permissionDeniedPermanently = false
-            LocationService.start(requireContext())
+            ensureLocationSettings {
+                LocationService.start(requireContext())
+            }
         } else {
             val showRationale = androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(
                 requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION
@@ -160,6 +189,7 @@ class LogFragment : Fragment() {
                         .setPositiveButton(R.string.discard) { dialog, _ ->
                             dialog.dismiss()
                             LogSession.clearFinished(requireContext())
+                            refreshUnpublishedCard()
                             binding.btnFinish.isEnabled = true
                         }
                         .show()
@@ -349,7 +379,7 @@ class LogFragment : Fragment() {
             binding.pillFeed.visibility = View.VISIBLE
         } else {
             binding.pillStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white))
-            binding.pillStatusText.text = if (hasLocationPermission) getString(R.string.log_pill_gps_ready) else getString(R.string.log_pill_gps_off)
+            binding.pillStatusText.text = if (hasLocationPermission && isDeviceLocationOn()) getString(R.string.log_pill_gps_ready) else getString(R.string.log_pill_gps_off)
             binding.pillStatusText.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy))
             val dotDrawable = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -385,8 +415,54 @@ class LogFragment : Fragment() {
                 permissionLauncher.launch(requiredPermissions.toTypedArray())
             }
         } else {
-            LocationService.start(requireContext())
+            ensureLocationSettings {
+                LocationService.start(requireContext())
+            }
         }
+    }
+
+    private fun ensureLocationSettings(onReady: () -> Unit) {
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000L).build()
+        val settingsRequest = LocationSettingsRequest.Builder()
+            .addLocationRequest(locationRequest)
+            .setAlwaysShow(true)
+            .build()
+
+        LocationServices.getSettingsClient(requireActivity())
+            .checkLocationSettings(settingsRequest)
+            .addOnSuccessListener {
+                onReady()
+            }
+            .addOnFailureListener { exception ->
+                if (exception is ResolvableApiException) {
+                    try {
+                        pendingLocationReadyAction = onReady
+                        val intentSenderRequest = IntentSenderRequest.Builder(exception.resolution).build()
+                        locationSettingsLauncher.launch(intentSenderRequest)
+                    } catch (_: IntentSender.SendIntentException) {
+                        pendingLocationReadyAction = null
+                        showLocationOffDialog()
+                    }
+                } else {
+                    showLocationOffDialog()
+                }
+            }
+    }
+
+    private fun isDeviceLocationOn(): Boolean {
+        val locationManager = requireContext().getSystemService(LocationManager::class.java)
+        return locationManager != null && LocationManagerCompat.isLocationEnabled(locationManager)
+    }
+
+    private fun showLocationOffDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.location_off_dialog_title)
+            .setMessage(R.string.location_off_dialog_message)
+            .setPositiveButton(R.string.location_off_dialog_positive) { _, _ ->
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun showLocationDeniedSnackbar(permanentlyDenied: Boolean = false) {

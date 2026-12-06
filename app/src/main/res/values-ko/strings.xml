@@ -180,7 +180,7 @@
     <string name="add_spot_label_title">제목</string>
     <string name="add_spot_hint_title">스팟 제목</string>
     <string name="add_spot_label_location">위치</string>
-    <string name="add_spot_location_hint_default">GPS 기준. 위치가 약간 어긋나면 핀을 드래그하세요.</string>
+    <string name="add_spot_location_hint_default">지도를 움직여 핀을 스팟 위치에 맞추세요.</string>
     <string name="add_spot_location_hint_moved">수동으로 이동됨. 스팟이 여기에 고정되었습니다.</string>
     <string name="add_spot_section_optional">선택사항 · 건너뛰어도 됩니다</string>
     <string name="add_spot_label_type">유형</string>

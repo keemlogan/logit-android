@@ -183,7 +183,7 @@
     <string name="add_spot_label_title">Title</string>
     <string name="add_spot_hint_title">Spot title</string>
     <string name="add_spot_label_location">Location</string>
-    <string name="add_spot_location_hint_default">From GPS. Drag the pin if it is a little off.</string>
+    <string name="add_spot_location_hint_default">Move the map to put the pin on the spot.</string>
     <string name="add_spot_location_hint_moved">Moved by hand. The spot is pinned here.</string>
     <string name="add_spot_section_optional">Optional · skip any of these</string>
     <string name="add_spot_label_type">Type</string>

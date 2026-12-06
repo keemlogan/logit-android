@@ -274,4 +274,7 @@
     <string name="duration_hours_minutes">%1$dh %2$02dm</string>
     <string name="stat_count_format">%1$d</string>
     <string name="spot_meta_format">%1$s · %2$s</string>
+    <string name="location_off_dialog_title">Turn on location</string>
+    <string name="location_off_dialog_message">Location is turned off on this phone. Turn it on to record your route.</string>
+    <string name="location_off_dialog_positive">Open settings</string>
 </resources>

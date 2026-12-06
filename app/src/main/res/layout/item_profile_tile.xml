@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:background="@color/map_bg">
 
-    <com.logit.app.ui.common.RouteView
+    <com.logit.app.ui.common.RouteMapView
         android:id="@+id/routeView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

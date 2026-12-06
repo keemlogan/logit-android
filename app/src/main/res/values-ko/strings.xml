@@ -275,4 +275,8 @@
     <string name="location_off_dialog_message">휴대폰의 위치 기능이 꺼져 있어요. 경로를 기록하려면 위치를 켜 주세요.</string>
     <string name="location_off_dialog_positive">설정 열기</string>
     <string name="my_location">내 위치</string>
+
+    <string name="follow_list_followers_title">팔로워</string>
+    <string name="follow_list_following_title">팔로잉</string>
+    <string name="follow_list_empty">아직 아무도 없어요.</string>
 </resources>

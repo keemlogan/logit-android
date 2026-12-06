@@ -61,4 +61,24 @@ object FirestoreFollows {
         }
         return snapshot?.size() ?: 0
     }
+
+    suspend fun followerIds(userId: String): List<String> {
+        val snapshot = withTimeoutOrNull(5_000) {
+            db.collection("follows")
+                .whereEqualTo("followeeId", userId)
+                .get()
+                .await()
+        }
+        return snapshot?.documents?.mapNotNull { it.getString("followerId") } ?: emptyList()
+    }
+
+    suspend fun followingIds(userId: String): List<String> {
+        val snapshot = withTimeoutOrNull(5_000) {
+            db.collection("follows")
+                .whereEqualTo("followerId", userId)
+                .get()
+                .await()
+        }
+        return snapshot?.documents?.mapNotNull { it.getString("followeeId") } ?: emptyList()
+    }
 }

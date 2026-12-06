@@ -47,6 +47,14 @@ object SampleFollows {
         return followingMap.filter { (id, targets) -> id != userId && targets.contains(userId) }.keys.size
     }
 
+    fun followingIds(userId: String): List<String> {
+        return followingMap[userId]?.toList() ?: emptyList()
+    }
+
+    fun followerIds(userId: String): List<String> {
+        return followingMap.filter { (id, targets) -> id != userId && targets.contains(userId) }.keys.toList()
+    }
+
     fun toggleFollow(targetId: String) {
         val myFollowing = followingMap.getOrPut(SampleUsers.ME.id) { mutableSetOf() }
         if (myFollowing.contains(targetId)) {

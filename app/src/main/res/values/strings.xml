@@ -278,4 +278,8 @@
     <string name="location_off_dialog_message">Location is turned off on this phone. Turn it on to record your route.</string>
     <string name="location_off_dialog_positive">Open settings</string>
     <string name="my_location">My location</string>
+
+    <string name="follow_list_followers_title">Followers</string>
+    <string name="follow_list_following_title">Following</string>
+    <string name="follow_list_empty">No one yet.</string>
 </resources>

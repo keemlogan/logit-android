@@ -211,6 +211,13 @@ class ProfileFragment : Fragment() {
                 binding.tvFollowersValue.text = getString(R.string.stat_count_format, followersCount)
                 binding.tvFollowingValue.text = getString(R.string.stat_count_format, followingCount)
 
+                binding.layoutFollowers.setOnClickListener {
+                    showFollowsListDialog(isFollowers = true)
+                }
+                binding.layoutFollowing.setOnClickListener {
+                    showFollowsListDialog(isFollowers = false)
+                }
+
                 // Meta
                 val firstName = profile.displayName.split(" ").firstOrNull() ?: profile.displayName
                 binding.tvFollowsYouTag.visibility = if (!isOwnProfile && doesFollowMe) View.VISIBLE else View.GONE
@@ -478,6 +485,49 @@ class ProfileFragment : Fragment() {
                 }
             }
             .show()
+    }
+
+    private fun showFollowsListDialog(isFollowers: Boolean) {
+        val titleRes = if (isFollowers) R.string.follow_list_followers_title else R.string.follow_list_following_title
+        val isSignedIn = FirebaseAuth.getInstance().currentUser != null
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val users = try {
+                if (isSignedIn) {
+                    val ids = if (isFollowers) FirestoreFollows.followerIds(userId) else FirestoreFollows.followingIds(userId)
+                    ids.mapNotNull { id ->
+                        try {
+                            withTimeoutOrNull(5_000) { FirestoreUsers.get(id) }
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                } else {
+                    val ids = if (isFollowers) SampleFollows.followerIds(userId) else SampleFollows.followingIds(userId)
+                    ids.mapNotNull { id -> SampleUsers.get(id) }
+                }
+            } catch (_: Exception) {
+                emptyList()
+            }
+
+            if (_binding == null) return@launch
+
+            val builder = MaterialAlertDialogBuilder(requireContext())
+                .setTitle(titleRes)
+
+            if (users.isEmpty()) {
+                builder.setMessage(getString(R.string.follow_list_empty))
+                    .setPositiveButton(android.R.string.ok, null)
+            } else {
+                val items = users.map { "${it.displayName} (@${it.username})" }.toTypedArray()
+                builder.setItems(items) { dialog, which ->
+                    dialog.dismiss()
+                    val targetUser = users[which]
+                    (requireActivity() as? MainActivity)?.push(newInstance(targetUser.id))
+                }
+            }
+            builder.show()
+        }
     }
 
     companion object {

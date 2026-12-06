@@ -24,8 +24,9 @@ class ProfileTileAdapter(
 
     inner class TileViewHolder(val binding: ItemProfileTileBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(log: LogEntry) {
-            binding.routeView.setRoute(log.route, log.spots.map { it.location })
+            binding.routeView.setRoute(log.route, log.spots.map { it.location }, log.segments)
             binding.tvTitle.text = log.title
+            binding.routeView.onMapClick = { onItemClick(log) }
             binding.root.setOnClickListener {
                 onItemClick(log)
             }
